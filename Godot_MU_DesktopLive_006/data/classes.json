@@ -1,0 +1,32 @@
+[
+ {
+  "class": "DW",
+  "name_en": "Dark Wizard",
+  "name_vn": "Phù Thủy",
+  "project": "Godot_MU_DarkWizard_001"
+ },
+ {
+  "class": "DK",
+  "name_en": "Dark Knight",
+  "name_vn": "Chiến Binh",
+  "project": "Godot_MU_DarkKnight_002"
+ },
+ {
+  "class": "ELF",
+  "name_en": "Fairy Elf",
+  "name_vn": "Tiên Nữ",
+  "project": "Godot_MU_FairyElf_003"
+ },
+ {
+  "class": "MG",
+  "name_en": "Magic Gladiator",
+  "name_vn": "Đấu Sĩ",
+  "project": "Godot_MU_MagicGladiator_004"
+ },
+ {
+  "class": "DL",
+  "name_en": "Dark Lord",
+  "name_vn": "Chúa Tể",
+  "project": "Godot_MU_DarkLord_005"
+ }
+]

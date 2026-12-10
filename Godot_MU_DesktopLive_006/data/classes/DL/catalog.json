@@ -1,0 +1,2984 @@
+{
+ "class": "DL",
+ "name_en": "Dark Lord",
+ "name_vn": "Chúa Tể",
+ "fourth": "Empire Lord",
+ "female": false,
+ "bones": {
+  "right": 33,
+  "left": 42,
+  "back": 47
+ },
+ "slots": {
+  "helm": [
+   {
+    "id": "7_0",
+    "name": "Bronze Helm",
+    "group": 7,
+    "index": 0,
+    "file": "HelmMale01.bmd",
+    "glow": [
+     1.0,
+     0.717,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 19
+   },
+   {
+    "id": "7_5",
+    "name": "Leather Helm",
+    "group": 7,
+    "index": 5,
+    "file": "HelmMale06.bmd",
+    "glow": [
+     1.0,
+     0.589,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 73
+   },
+   {
+    "id": "7_6",
+    "name": "Scale Helm",
+    "group": 7,
+    "index": 6,
+    "file": "HelmMale07.bmd",
+    "glow": [
+     0.6,
+     0.8,
+     0.4
+    ],
+    "glow_src": "client",
+    "kb": 76
+   },
+   {
+    "id": "7_25",
+    "name": "Light Plate Mask",
+    "group": 7,
+    "index": 25,
+    "file": "HelmMale26.bmd",
+    "glow": [
+     0.35,
+     0.35,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 76
+   },
+   {
+    "id": "7_26",
+    "name": "Adamantine Mask",
+    "group": 7,
+    "index": 26,
+    "file": "HelmMale27.bmd",
+    "glow": [
+     0.47,
+     0.67,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 75
+   },
+   {
+    "id": "7_27",
+    "name": "Dark Steel Mask",
+    "group": 7,
+    "index": 27,
+    "file": "HelmMale28.bmd",
+    "glow": [
+     0.75,
+     0.65,
+     0.5
+    ],
+    "glow_src": "client",
+    "kb": 73
+   },
+   {
+    "id": "7_28",
+    "name": "Dark Master Mask",
+    "group": 7,
+    "index": 28,
+    "file": "HelmMale29.bmd",
+    "glow": [
+     0.2,
+     0.3,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 73
+   },
+   {
+    "id": "7_33",
+    "name": "Sunlight Mask",
+    "group": 7,
+    "index": 33,
+    "file": "HDK_HelmMale05.bmd",
+    "glow": [
+     0.45,
+     0.45,
+     0.23
+    ],
+    "glow_src": "client",
+    "kb": 86
+   },
+   {
+    "id": "7_38",
+    "name": "Glorious Mask",
+    "group": 7,
+    "index": 38,
+    "file": "CW_HelmMale05.bmd",
+    "glow": [
+     0.45,
+     0.45,
+     0.23
+    ],
+    "glow_src": "client",
+    "kb": 84
+   },
+   {
+    "id": "7_51",
+    "name": "Royal Mask",
+    "group": 7,
+    "index": 51,
+    "file": "HelmMale52.bmd",
+    "glow": [
+     0.7,
+     0.2,
+     0.2
+    ],
+    "glow_src": "client",
+    "kb": 91
+   },
+   {
+    "id": "7_58",
+    "name": "Ambition Mask",
+    "group": 7,
+    "index": 58,
+    "file": "HelmMale4005.bmd",
+    "glow": [
+     1.0,
+     0.406,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 43
+   },
+   {
+    "id": "7_62",
+    "name": "Scale Helm",
+    "group": 7,
+    "index": 62,
+    "file": "new_Helm01.bmd",
+    "glow": [
+     1.0,
+     0.674,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 86
+   },
+   {
+    "id": "7_66",
+    "name": "Dark Soul Helm",
+    "group": 7,
+    "index": 66,
+    "file": "new_Helm05.bmd",
+    "glow": [
+     1.0,
+     0.638,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 88
+   },
+   {
+    "id": "7_103",
+    "name": "Bloodangel Lord Helm",
+    "group": 7,
+    "index": 103,
+    "file": "HelmMale99_dark.bmd",
+    "glow": [
+     1.0,
+     0.512,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 60
+   },
+   {
+    "id": "7_111",
+    "name": "Soul Lord Helm",
+    "group": 7,
+    "index": 111,
+    "file": "HelmMale115_dark.bmd",
+    "glow": [
+     1.0,
+     0.23,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 203
+   },
+   {
+    "id": "7_143",
+    "name": "Darkangel Lord Helm",
+    "group": 7,
+    "index": 143,
+    "file": "HelmMale103_dark.bmd",
+    "glow": [
+     0.0,
+     0.406,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 90
+   },
+   {
+    "id": "7_155",
+    "name": "Holyangel Lord Helm",
+    "group": 7,
+    "index": 155,
+    "file": "HelmMale111_dark.bmd",
+    "glow": [
+     1.0,
+     0.593,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 93
+   },
+   {
+    "id": "7_169",
+    "name": "Blue Eye Lord Helm",
+    "group": 7,
+    "index": 169,
+    "file": "HelmMale119_dark.bmd",
+    "glow": [
+     0.0,
+     0.424,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 194
+   },
+   {
+    "id": "7_194",
+    "name": "Silver Heart Lord Helm",
+    "group": 7,
+    "index": 194,
+    "file": "HelmMale130.bmd",
+    "glow": [
+     1.0,
+     0.394,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 121
+   },
+   {
+    "id": "7_226",
+    "name": "Manticore Lord Helm",
+    "group": 7,
+    "index": 226,
+    "file": "HelmMale136_dark.bmd",
+    "glow": [
+     0.0,
+     1.0,
+     0.986
+    ],
+    "glow_src": "estimated",
+    "kb": 230
+   },
+   {
+    "id": "7_275",
+    "name": "Brilliant Lord Helm",
+    "group": 7,
+    "index": 275,
+    "file": "HelmMale149_dark.bmd",
+    "glow": [
+     0.0,
+     0.969,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 244
+   },
+   {
+    "id": "7_289",
+    "name": "Apocalypse Lord Helm",
+    "group": 7,
+    "index": 289,
+    "file": "HelmMale157.bmd",
+    "glow": [
+     1.0,
+     0.083,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 77
+   },
+   {
+    "id": "7_323",
+    "name": "Lightning Lord Helm",
+    "group": 7,
+    "index": 323,
+    "file": "HelmMale163.bmd",
+    "glow": [
+     0.0,
+     0.474,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 90
+   },
+   {
+    "id": "7_360",
+    "name": "Temple Guard Lord Helm",
+    "group": 7,
+    "index": 360,
+    "file": "HelmMale172_dark.bmd",
+    "glow": [
+     1.0,
+     0.564,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 206
+   },
+   {
+    "id": "7_415",
+    "name": "Imperial Lord Helm",
+    "group": 7,
+    "index": 415,
+    "file": "HelmMale177_dark.bmd",
+    "glow": [
+     1.0,
+     0.0,
+     0.278
+    ],
+    "glow_src": "estimated",
+    "kb": 209
+   }
+  ],
+  "armor": [
+   {
+    "id": "8_0",
+    "name": "Bronze Armor",
+    "group": 8,
+    "index": 0,
+    "file": "ArmorMale01.bmd",
+    "glow": [
+     1.0,
+     0.607,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 89
+   },
+   {
+    "id": "8_5",
+    "name": "Leather Armor",
+    "group": 8,
+    "index": 5,
+    "file": "ArmorMale06.bmd",
+    "glow": [
+     1.0,
+     0.532,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 87
+   },
+   {
+    "id": "8_6",
+    "name": "Scale Armor",
+    "group": 8,
+    "index": 6,
+    "file": "ArmorMale07.bmd",
+    "glow": [
+     0.6,
+     0.8,
+     0.4
+    ],
+    "glow_src": "client",
+    "kb": 43
+   },
+   {
+    "id": "8_25",
+    "name": "Light Plate Armor",
+    "group": 8,
+    "index": 25,
+    "file": "ArmorMale26.bmd",
+    "glow": [
+     0.35,
+     0.35,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 51
+   },
+   {
+    "id": "8_26",
+    "name": "Adamantine Armor",
+    "group": 8,
+    "index": 26,
+    "file": "ArmorMale27.bmd",
+    "glow": [
+     0.47,
+     0.67,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 38
+   },
+   {
+    "id": "8_27",
+    "name": "Dark Steel Armor",
+    "group": 8,
+    "index": 27,
+    "file": "ArmorMale28.bmd",
+    "glow": [
+     0.75,
+     0.65,
+     0.5
+    ],
+    "glow_src": "client",
+    "kb": 67
+   },
+   {
+    "id": "8_28",
+    "name": "Dark Master Armor",
+    "group": 8,
+    "index": 28,
+    "file": "ArmorMale29.bmd",
+    "glow": [
+     0.2,
+     0.3,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 70
+   },
+   {
+    "id": "8_33",
+    "name": "Sunlight Armor",
+    "group": 8,
+    "index": 33,
+    "file": "HDK_ArmorMale05.bmd",
+    "glow": [
+     0.45,
+     0.45,
+     0.23
+    ],
+    "glow_src": "client",
+    "kb": 87
+   },
+   {
+    "id": "8_38",
+    "name": "Glorious Armor",
+    "group": 8,
+    "index": 38,
+    "file": "CW_ArmorMale05.bmd",
+    "glow": [
+     0.45,
+     0.45,
+     0.23
+    ],
+    "glow_src": "client",
+    "kb": 49
+   },
+   {
+    "id": "8_51",
+    "name": "Royal Armor",
+    "group": 8,
+    "index": 51,
+    "file": "ArmorMale52.bmd",
+    "glow": [
+     0.7,
+     0.2,
+     0.2
+    ],
+    "glow_src": "client",
+    "kb": 115
+   },
+   {
+    "id": "8_58",
+    "name": "Ambition Armor",
+    "group": 8,
+    "index": 58,
+    "file": "ArmorMale4005.bmd",
+    "glow": [
+     1.0,
+     0.392,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 106
+   },
+   {
+    "id": "8_62",
+    "name": "Scale Armor",
+    "group": 8,
+    "index": 62,
+    "file": "new_Armor01.bmd",
+    "glow": [
+     1.0,
+     0.714,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 58
+   },
+   {
+    "id": "8_66",
+    "name": "Dark Soul Armor",
+    "group": 8,
+    "index": 66,
+    "file": "new_Armor05.bmd",
+    "glow": [
+     1.0,
+     0.62,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 70
+   },
+   {
+    "id": "8_103",
+    "name": "Bloodangel Lord Armor",
+    "group": 8,
+    "index": 103,
+    "file": "ArmorMale99.bmd",
+    "glow": [
+     1.0,
+     0.265,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 63
+   },
+   {
+    "id": "8_111",
+    "name": "Soul Lord Armor",
+    "group": 8,
+    "index": 111,
+    "file": "ArmorMale115.bmd",
+    "glow": [
+     1.0,
+     0.186,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 94
+   },
+   {
+    "id": "8_143",
+    "name": "Darkangel Lord Armor",
+    "group": 8,
+    "index": 143,
+    "file": "ArmorMale103.bmd",
+    "glow": [
+     0.0,
+     0.387,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 125
+   },
+   {
+    "id": "8_155",
+    "name": "Holyangel Lord Armor",
+    "group": 8,
+    "index": 155,
+    "file": "ArmorMale111.bmd",
+    "glow": [
+     1.0,
+     0.495,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 85
+   },
+   {
+    "id": "8_169",
+    "name": "Blue Eye Lord Armor",
+    "group": 8,
+    "index": 169,
+    "file": "ArmorMale119.bmd",
+    "glow": [
+     0.0,
+     0.545,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 115
+   },
+   {
+    "id": "8_194",
+    "name": "Silver Heart Lord Armor",
+    "group": 8,
+    "index": 194,
+    "file": "ArmorMale130.bmd",
+    "glow": [
+     1.0,
+     0.0,
+     0.955
+    ],
+    "glow_src": "estimated",
+    "kb": 539
+   },
+   {
+    "id": "8_226",
+    "name": "Manticore Lord Armor",
+    "group": 8,
+    "index": 226,
+    "file": "ArmorMale136.bmd",
+    "glow": [
+     0.0,
+     1.0,
+     0.091
+    ],
+    "glow_src": "estimated",
+    "kb": 239
+   },
+   {
+    "id": "8_275",
+    "name": "Brilliant Lord Armor",
+    "group": 8,
+    "index": 275,
+    "file": "ArmorMale149.bmd",
+    "glow": [
+     0.0,
+     0.936,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 169
+   },
+   {
+    "id": "8_289",
+    "name": "Apocalypse Lord Armor",
+    "group": 8,
+    "index": 289,
+    "file": "ArmorMale157.bmd",
+    "glow": [
+     1.0,
+     0.202,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 183
+   },
+   {
+    "id": "8_323",
+    "name": "Lightning Lord Armor",
+    "group": 8,
+    "index": 323,
+    "file": "ArmorMale163.bmd",
+    "glow": [
+     0.0,
+     0.46,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 222
+   },
+   {
+    "id": "8_360",
+    "name": "Temple Guard Lord Armor",
+    "group": 8,
+    "index": 360,
+    "file": "ArmorMale172.bmd",
+    "glow": [
+     1.0,
+     0.07,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 219
+   },
+   {
+    "id": "8_415",
+    "name": "Imperial Lord Armor",
+    "group": 8,
+    "index": 415,
+    "file": "ArmorMale177.bmd",
+    "glow": [
+     1.0,
+     0.0,
+     0.274
+    ],
+    "glow_src": "estimated",
+    "kb": 266
+   }
+  ],
+  "pants": [
+   {
+    "id": "9_0",
+    "name": "Bronze Pants",
+    "group": 9,
+    "index": 0,
+    "file": "PantMale01.bmd",
+    "glow": [
+     1.0,
+     0.619,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 42
+   },
+   {
+    "id": "9_5",
+    "name": "Leather Pants",
+    "group": 9,
+    "index": 5,
+    "file": "PantMale06.bmd",
+    "glow": [
+     1.0,
+     0.899,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 29
+   },
+   {
+    "id": "9_6",
+    "name": "Scale Pants",
+    "group": 9,
+    "index": 6,
+    "file": "PantMale07.bmd",
+    "glow": [
+     0.6,
+     0.8,
+     0.4
+    ],
+    "glow_src": "client",
+    "kb": 40
+   },
+   {
+    "id": "9_25",
+    "name": "Light Plate Pants",
+    "group": 9,
+    "index": 25,
+    "file": "PantMale26.bmd",
+    "glow": [
+     0.35,
+     0.35,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 22
+   },
+   {
+    "id": "9_26",
+    "name": "Adamantine Pants",
+    "group": 9,
+    "index": 26,
+    "file": "PantMale27.bmd",
+    "glow": [
+     0.47,
+     0.67,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 13
+   },
+   {
+    "id": "9_27",
+    "name": "Dark Steel Pants",
+    "group": 9,
+    "index": 27,
+    "file": "PantMale28.bmd",
+    "glow": [
+     0.75,
+     0.65,
+     0.5
+    ],
+    "glow_src": "client",
+    "kb": 32
+   },
+   {
+    "id": "9_28",
+    "name": "Dark Master Pants",
+    "group": 9,
+    "index": 28,
+    "file": "PantMale29.bmd",
+    "glow": [
+     0.2,
+     0.3,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 27
+   },
+   {
+    "id": "9_33",
+    "name": "Sunlight Pants",
+    "group": 9,
+    "index": 33,
+    "file": "HDK_PantMale05.bmd",
+    "glow": [
+     0.45,
+     0.45,
+     0.23
+    ],
+    "glow_src": "client",
+    "kb": 41
+   },
+   {
+    "id": "9_38",
+    "name": "Glorious Pants",
+    "group": 9,
+    "index": 38,
+    "file": "CW_PantMale05.bmd",
+    "glow": [
+     0.45,
+     0.45,
+     0.23
+    ],
+    "glow_src": "client",
+    "kb": 46
+   },
+   {
+    "id": "9_51",
+    "name": "Royal Pants",
+    "group": 9,
+    "index": 51,
+    "file": "PantMale52.bmd",
+    "glow": [
+     0.7,
+     0.2,
+     0.2
+    ],
+    "glow_src": "client",
+    "kb": 101
+   },
+   {
+    "id": "9_58",
+    "name": "Ambition Pants",
+    "group": 9,
+    "index": 58,
+    "file": "PantMale4005.bmd",
+    "glow": [
+     1.0,
+     0.202,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 92
+   },
+   {
+    "id": "9_62",
+    "name": "Scale Pants",
+    "group": 9,
+    "index": 62,
+    "file": "new_Pant01.bmd",
+    "glow": [
+     1.0,
+     0.597,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 52
+   },
+   {
+    "id": "9_66",
+    "name": "Dark Soul Pants",
+    "group": 9,
+    "index": 66,
+    "file": "new_Pant05.bmd",
+    "glow": [
+     1.0,
+     0.589,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 23
+   },
+   {
+    "id": "9_103",
+    "name": "Bloodangel Lord Pants",
+    "group": 9,
+    "index": 103,
+    "file": "PantMale99.bmd",
+    "glow": [
+     1,
+     0.5,
+     0
+    ],
+    "glow_src": "default",
+    "kb": 17
+   },
+   {
+    "id": "9_111",
+    "name": "Soul Lord Pants",
+    "group": 9,
+    "index": 111,
+    "file": "PantMale115.bmd",
+    "glow": [
+     1.0,
+     0.465,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 50
+   },
+   {
+    "id": "9_143",
+    "name": "Darkangel Lord Pants",
+    "group": 9,
+    "index": 143,
+    "file": "PantMale103.bmd",
+    "glow": [
+     0.0,
+     0.386,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 105
+   },
+   {
+    "id": "9_155",
+    "name": "Holyangel Lord Pants",
+    "group": 9,
+    "index": 155,
+    "file": "PantMale111.bmd",
+    "glow": [
+     1.0,
+     0.526,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 53
+   },
+   {
+    "id": "9_169",
+    "name": "Blue Eye Lord Pants",
+    "group": 9,
+    "index": 169,
+    "file": "PantMale119.bmd",
+    "glow": [
+     0.0,
+     0.607,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 142
+   },
+   {
+    "id": "9_194",
+    "name": "Silver Heart Lord Pants",
+    "group": 9,
+    "index": 194,
+    "file": "PantMale130.bmd",
+    "glow": [
+     0.791,
+     0.0,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 472
+   },
+   {
+    "id": "9_226",
+    "name": "Manticore Lord Pants",
+    "group": 9,
+    "index": 226,
+    "file": "PantMale136.bmd",
+    "glow": [
+     0.0,
+     1.0,
+     0.998
+    ],
+    "glow_src": "estimated",
+    "kb": 106
+   },
+   {
+    "id": "9_275",
+    "name": "Brilliant Lord Pants",
+    "group": 9,
+    "index": 275,
+    "file": "PantMale149.bmd",
+    "glow": [
+     0.0,
+     0.902,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 113
+   },
+   {
+    "id": "9_289",
+    "name": "Apocalypse Lord Pants",
+    "group": 9,
+    "index": 289,
+    "file": "PantMale157.bmd",
+    "glow": [
+     1.0,
+     0.201,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 179
+   },
+   {
+    "id": "9_323",
+    "name": "Lightning Lord Pants",
+    "group": 9,
+    "index": 323,
+    "file": "PantMale163.bmd",
+    "glow": [
+     0.0,
+     0.464,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 130
+   },
+   {
+    "id": "9_360",
+    "name": "Temple Guard Lord Pants",
+    "group": 9,
+    "index": 360,
+    "file": "PantMale172.bmd",
+    "glow": [
+     1.0,
+     0.57,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 187
+   },
+   {
+    "id": "9_415",
+    "name": "Imperial Lord Pants",
+    "group": 9,
+    "index": 415,
+    "file": "PantMale177.bmd",
+    "glow": [
+     1.0,
+     0.0,
+     0.048
+    ],
+    "glow_src": "estimated",
+    "kb": 206
+   }
+  ],
+  "gloves": [
+   {
+    "id": "10_0",
+    "name": "Bronze Gloves",
+    "group": 10,
+    "index": 0,
+    "file": "GloveMale01.bmd",
+    "glow": [
+     1.0,
+     0.67,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 17
+   },
+   {
+    "id": "10_5",
+    "name": "Leather Gloves",
+    "group": 10,
+    "index": 5,
+    "file": "GloveMale06.bmd",
+    "glow": [
+     1.0,
+     0.816,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 18
+   },
+   {
+    "id": "10_6",
+    "name": "Scale Gloves",
+    "group": 10,
+    "index": 6,
+    "file": "GloveMale07.bmd",
+    "glow": [
+     0.6,
+     0.8,
+     0.4
+    ],
+    "glow_src": "client",
+    "kb": 20
+   },
+   {
+    "id": "10_25",
+    "name": "Light Plate Gloves",
+    "group": 10,
+    "index": 25,
+    "file": "GloveMale26.bmd",
+    "glow": [
+     0.35,
+     0.35,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 14
+   },
+   {
+    "id": "10_26",
+    "name": "Adamantine Gloves",
+    "group": 10,
+    "index": 26,
+    "file": "GloveMale27.bmd",
+    "glow": [
+     0.47,
+     0.67,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 12
+   },
+   {
+    "id": "10_27",
+    "name": "Dark Steel Gloves",
+    "group": 10,
+    "index": 27,
+    "file": "GloveMale28.bmd",
+    "glow": [
+     0.75,
+     0.65,
+     0.5
+    ],
+    "glow_src": "client",
+    "kb": 17
+   },
+   {
+    "id": "10_28",
+    "name": "Dark Master Gloves",
+    "group": 10,
+    "index": 28,
+    "file": "GloveMale29.bmd",
+    "glow": [
+     0.2,
+     0.3,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 11
+   },
+   {
+    "id": "10_33",
+    "name": "Sunlight Gloves",
+    "group": 10,
+    "index": 33,
+    "file": "HDK_GloveMale05.bmd",
+    "glow": [
+     0.45,
+     0.45,
+     0.23
+    ],
+    "glow_src": "client",
+    "kb": 24
+   },
+   {
+    "id": "10_38",
+    "name": "Glorious Gloves",
+    "group": 10,
+    "index": 38,
+    "file": "CW_GloveMale05.bmd",
+    "glow": [
+     0.45,
+     0.45,
+     0.23
+    ],
+    "glow_src": "client",
+    "kb": 26
+   },
+   {
+    "id": "10_51",
+    "name": "Royal Gloves",
+    "group": 10,
+    "index": 51,
+    "file": "GloveMale52.bmd",
+    "glow": [
+     0.7,
+     0.2,
+     0.2
+    ],
+    "glow_src": "client",
+    "kb": 46
+   },
+   {
+    "id": "10_58",
+    "name": "Ambition Gloves",
+    "group": 10,
+    "index": 58,
+    "file": "GloveMale4005.bmd",
+    "glow": [
+     1.0,
+     0.34,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 42
+   },
+   {
+    "id": "10_62",
+    "name": "Scale Gloves",
+    "group": 10,
+    "index": 62,
+    "file": "new_Glove01.bmd",
+    "glow": [
+     1.0,
+     0.586,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 29
+   },
+   {
+    "id": "10_66",
+    "name": "Dark Soul Gloves",
+    "group": 10,
+    "index": 66,
+    "file": "new_Glove05.bmd",
+    "glow": [
+     1.0,
+     0.583,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 22
+   },
+   {
+    "id": "10_103",
+    "name": "Bloodangel Lord Gloves",
+    "group": 10,
+    "index": 103,
+    "file": "GloveMale99.bmd",
+    "glow": [
+     1.0,
+     0.493,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 31
+   },
+   {
+    "id": "10_111",
+    "name": "Soul Lord Gloves",
+    "group": 10,
+    "index": 111,
+    "file": "GloveMale115.bmd",
+    "glow": [
+     1.0,
+     0.271,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 139
+   },
+   {
+    "id": "10_143",
+    "name": "Darkangel Lord Gloves",
+    "group": 10,
+    "index": 143,
+    "file": "GloveMale103.bmd",
+    "glow": [
+     0.0,
+     0.387,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 69
+   },
+   {
+    "id": "10_155",
+    "name": "Holyangel Lord Gloves",
+    "group": 10,
+    "index": 155,
+    "file": "GloveMale111.bmd",
+    "glow": [
+     1.0,
+     0.546,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 44
+   },
+   {
+    "id": "10_169",
+    "name": "Blue Eye Lord Gloves",
+    "group": 10,
+    "index": 169,
+    "file": "GloveMale119.bmd",
+    "glow": [
+     0.0,
+     0.464,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 77
+   },
+   {
+    "id": "10_194",
+    "name": "Silver Heart Lord Gloves",
+    "group": 10,
+    "index": 194,
+    "file": "GloveMale130.bmd",
+    "glow": [
+     1.0,
+     0.231,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 229
+   },
+   {
+    "id": "10_226",
+    "name": "Manticore Lord Gloves",
+    "group": 10,
+    "index": 226,
+    "file": "GloveMale136.bmd",
+    "glow": [
+     0.0,
+     0.891,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 73
+   },
+   {
+    "id": "10_275",
+    "name": "Brilliant Lord Gloves",
+    "group": 10,
+    "index": 275,
+    "file": "GloveMale149.bmd",
+    "glow": [
+     0.0,
+     0.903,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 92
+   },
+   {
+    "id": "10_289",
+    "name": "Apocalypse Lord Gloves",
+    "group": 10,
+    "index": 289,
+    "file": "GloveMale157.bmd",
+    "glow": [
+     1.0,
+     0.265,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 159
+   },
+   {
+    "id": "10_323",
+    "name": "Lightning Lord Gloves",
+    "group": 10,
+    "index": 323,
+    "file": "GloveMale163.bmd",
+    "glow": [
+     0.0,
+     0.466,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 90
+   },
+   {
+    "id": "10_360",
+    "name": "Temple Guard Lord Gloves",
+    "group": 10,
+    "index": 360,
+    "file": "GloveMale172.bmd",
+    "glow": [
+     1.0,
+     0.59,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 74
+   },
+   {
+    "id": "10_415",
+    "name": "Imperial Lord Gloves",
+    "group": 10,
+    "index": 415,
+    "file": "GloveMale177.bmd",
+    "glow": [
+     1.0,
+     0.0,
+     0.281
+    ],
+    "glow_src": "estimated",
+    "kb": 181
+   }
+  ],
+  "boots": [
+   {
+    "id": "11_0",
+    "name": "Bronze Boots",
+    "group": 11,
+    "index": 0,
+    "file": "BootMale01.bmd",
+    "glow": [
+     1.0,
+     0.64,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 15
+   },
+   {
+    "id": "11_5",
+    "name": "Leather Boots",
+    "group": 11,
+    "index": 5,
+    "file": "BootMale06.bmd",
+    "glow": [
+     1.0,
+     0.825,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 17
+   },
+   {
+    "id": "11_6",
+    "name": "Scale Boots",
+    "group": 11,
+    "index": 6,
+    "file": "BootMale07.bmd",
+    "glow": [
+     0.6,
+     0.8,
+     0.4
+    ],
+    "glow_src": "client",
+    "kb": 20
+   },
+   {
+    "id": "11_25",
+    "name": "Light Plate Boots",
+    "group": 11,
+    "index": 25,
+    "file": "BootMale26.bmd",
+    "glow": [
+     0.35,
+     0.35,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 15
+   },
+   {
+    "id": "11_26",
+    "name": "Adamantine Boots",
+    "group": 11,
+    "index": 26,
+    "file": "BootMale27.bmd",
+    "glow": [
+     0.47,
+     0.67,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 14
+   },
+   {
+    "id": "11_27",
+    "name": "Dark Steel Boots",
+    "group": 11,
+    "index": 27,
+    "file": "BootMale28.bmd",
+    "glow": [
+     0.75,
+     0.65,
+     0.5
+    ],
+    "glow_src": "client",
+    "kb": 23
+   },
+   {
+    "id": "11_28",
+    "name": "Dark Master Boots",
+    "group": 11,
+    "index": 28,
+    "file": "BootMale29.bmd",
+    "glow": [
+     0.2,
+     0.3,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 20
+   },
+   {
+    "id": "11_33",
+    "name": "Sunlight Boots",
+    "group": 11,
+    "index": 33,
+    "file": "HDK_BootMale05.bmd",
+    "glow": [
+     0.45,
+     0.45,
+     0.23
+    ],
+    "glow_src": "client",
+    "kb": 26
+   },
+   {
+    "id": "11_38",
+    "name": "Glorious Boots",
+    "group": 11,
+    "index": 38,
+    "file": "CW_BootMale05.bmd",
+    "glow": [
+     0.45,
+     0.45,
+     0.23
+    ],
+    "glow_src": "client",
+    "kb": 25
+   },
+   {
+    "id": "11_51",
+    "name": "Royal Boots",
+    "group": 11,
+    "index": 51,
+    "file": "BootMale52.bmd",
+    "glow": [
+     0.7,
+     0.2,
+     0.2
+    ],
+    "glow_src": "client",
+    "kb": 47
+   },
+   {
+    "id": "11_58",
+    "name": "Ambition Boots",
+    "group": 11,
+    "index": 58,
+    "file": "BootMale4005.bmd",
+    "glow": [
+     1.0,
+     0.365,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 44
+   },
+   {
+    "id": "11_62",
+    "name": "Scale Boots",
+    "group": 11,
+    "index": 62,
+    "file": "new_Boot01.bmd",
+    "glow": [
+     1.0,
+     0.677,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 30
+   },
+   {
+    "id": "11_66",
+    "name": "Dark Soul Boots",
+    "group": 11,
+    "index": 66,
+    "file": "new_Boot05.bmd",
+    "glow": [
+     1.0,
+     0.678,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 34
+   },
+   {
+    "id": "11_103",
+    "name": "Bloodangel Lord Boots",
+    "group": 11,
+    "index": 103,
+    "file": "BootMale99.bmd",
+    "glow": [
+     1.0,
+     0.432,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 43
+   },
+   {
+    "id": "11_111",
+    "name": "Soul Lord Boots",
+    "group": 11,
+    "index": 111,
+    "file": "BootMale115.bmd",
+    "glow": [
+     1.0,
+     0.434,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 40
+   },
+   {
+    "id": "11_143",
+    "name": "Darkangel Lord Boots",
+    "group": 11,
+    "index": 143,
+    "file": "BootMale103.bmd",
+    "glow": [
+     0.0,
+     0.388,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 69
+   },
+   {
+    "id": "11_155",
+    "name": "Holyangel Lord Boots",
+    "group": 11,
+    "index": 155,
+    "file": "BootMale111.bmd",
+    "glow": [
+     1.0,
+     0.461,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 43
+   },
+   {
+    "id": "11_169",
+    "name": "Blue Eye Lord Boots",
+    "group": 11,
+    "index": 169,
+    "file": "BootMale119.bmd",
+    "glow": [
+     0.0,
+     0.381,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 59
+   },
+   {
+    "id": "11_194",
+    "name": "Silver Heart Lord Boots",
+    "group": 11,
+    "index": 194,
+    "file": "BootMale130.bmd",
+    "glow": [
+     0.688,
+     0.0,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 147
+   },
+   {
+    "id": "11_226",
+    "name": "Manticore Lord Boots",
+    "group": 11,
+    "index": 226,
+    "file": "BootMale136.bmd",
+    "glow": [
+     0.0,
+     0.871,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 74
+   },
+   {
+    "id": "11_275",
+    "name": "Brilliant Lord Boots",
+    "group": 11,
+    "index": 275,
+    "file": "BootMale149.bmd",
+    "glow": [
+     0.0,
+     0.905,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 86
+   },
+   {
+    "id": "11_289",
+    "name": "Apocalypse Lord Boots",
+    "group": 11,
+    "index": 289,
+    "file": "BootMale157.bmd",
+    "glow": [
+     1.0,
+     0.176,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 62
+   },
+   {
+    "id": "11_323",
+    "name": "Lightning Lord Boots",
+    "group": 11,
+    "index": 323,
+    "file": "BootMale163.bmd",
+    "glow": [
+     0.0,
+     0.474,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 97
+   },
+   {
+    "id": "11_360",
+    "name": "Temple Guard Lord Boots",
+    "group": 11,
+    "index": 360,
+    "file": "BootMale172.bmd",
+    "glow": [
+     1.0,
+     0.561,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 94
+   },
+   {
+    "id": "11_415",
+    "name": "Imperial Lord Boots",
+    "group": 11,
+    "index": 415,
+    "file": "BootMale177.bmd",
+    "glow": [
+     1.0,
+     0.195,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 123
+   }
+  ],
+  "right": [
+   {
+    "id": "0_0",
+    "name": "Kris",
+    "group": 0,
+    "index": 0,
+    "file": "sword01.bmd",
+    "glow": [
+     1.0,
+     0.5,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 8
+   },
+   {
+    "id": "0_1",
+    "name": "Short Sword",
+    "group": 0,
+    "index": 1,
+    "file": "sword02.bmd",
+    "glow": [
+     1.0,
+     0.7,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 10
+   },
+   {
+    "id": "0_2",
+    "name": "Rapier",
+    "group": 0,
+    "index": 2,
+    "file": "sword03.bmd",
+    "glow": [
+     1.0,
+     0.541,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 8
+   },
+   {
+    "id": "0_3",
+    "name": "Katana",
+    "group": 0,
+    "index": 3,
+    "file": "sword04.bmd",
+    "glow": [
+     1.0,
+     0.0,
+     0.108
+    ],
+    "glow_src": "estimated",
+    "kb": 9
+   },
+   {
+    "id": "0_4",
+    "name": "Sword of Assassin",
+    "group": 0,
+    "index": 4,
+    "file": "sword05.bmd",
+    "glow": [
+     1.0,
+     0.352,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 10
+   },
+   {
+    "id": "0_5",
+    "name": "Blade",
+    "group": 0,
+    "index": 5,
+    "file": "sword06.bmd",
+    "glow": [
+     0.0,
+     0.105,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 21
+   },
+   {
+    "id": "0_6",
+    "name": "Gladius",
+    "group": 0,
+    "index": 6,
+    "file": "sword07.bmd",
+    "glow": [
+     1.0,
+     0.7,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 11
+   },
+   {
+    "id": "0_7",
+    "name": "Falchion",
+    "group": 0,
+    "index": 7,
+    "file": "sword08.bmd",
+    "glow": [
+     1,
+     0.5,
+     0
+    ],
+    "glow_src": "default",
+    "kb": 12
+   },
+   {
+    "id": "0_8",
+    "name": "Serpent Sword",
+    "group": 0,
+    "index": 8,
+    "file": "sword09.bmd",
+    "glow": [
+     1.0,
+     0.64,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 15
+   },
+   {
+    "id": "0_19",
+    "name": "Divine Sword of the Archangel",
+    "group": 0,
+    "index": 19,
+    "file": "sword20.bmd",
+    "glow": [
+     1.0,
+     0.513,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 20
+   },
+   {
+    "id": "0_41",
+    "name": "Pandora Pick (two-handed)",
+    "group": 0,
+    "index": 41,
+    "file": "cokcangki.bmd",
+    "glow": [
+     1.0,
+     0.364,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 40
+   },
+   {
+    "id": "0_51",
+    "name": "Blessed Divine Sword of the Archangel",
+    "group": 0,
+    "index": 51,
+    "file": "absolute02_sword.bmd",
+    "glow": [
+     0.332,
+     0.0,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 146
+   },
+   {
+    "id": "1_0",
+    "name": "Small Axe",
+    "group": 1,
+    "index": 0,
+    "file": "axe01.bmd",
+    "glow": [
+     1.0,
+     0.457,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 7
+   },
+   {
+    "id": "1_1",
+    "name": "Hand Axe",
+    "group": 1,
+    "index": 1,
+    "file": "axe02.bmd",
+    "glow": [
+     1.0,
+     0.391,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 8
+   },
+   {
+    "id": "1_2",
+    "name": "Double Axe",
+    "group": 1,
+    "index": 2,
+    "file": "axe03.bmd",
+    "glow": [
+     0.45,
+     1.0,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 13
+   },
+   {
+    "id": "1_3",
+    "name": "Tomahawk",
+    "group": 1,
+    "index": 3,
+    "file": "axe04.bmd",
+    "glow": [
+     1.0,
+     0.416,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 12
+   },
+   {
+    "id": "2_0",
+    "name": "Mace",
+    "group": 2,
+    "index": 0,
+    "file": "mace01.bmd",
+    "glow": [
+     1.0,
+     0.39,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 7
+   },
+   {
+    "id": "2_1",
+    "name": "Morning Star",
+    "group": 2,
+    "index": 1,
+    "file": "mace02.bmd",
+    "glow": [
+     1.0,
+     0.338,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 8
+   },
+   {
+    "id": "2_2",
+    "name": "Flail",
+    "group": 2,
+    "index": 2,
+    "file": "mace03.bmd",
+    "glow": [
+     1.0,
+     0.459,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 10
+   },
+   {
+    "id": "2_8",
+    "name": "Battle Scepter",
+    "group": 2,
+    "index": 8,
+    "file": "mace09.bmd",
+    "glow": [
+     0.5,
+     0.5,
+     0.8
+    ],
+    "glow_src": "client",
+    "kb": 30
+   },
+   {
+    "id": "2_9",
+    "name": "Master Scepter",
+    "group": 2,
+    "index": 9,
+    "file": "mace10.bmd",
+    "glow": [
+     0.75,
+     0.65,
+     0.5
+    ],
+    "glow_src": "client",
+    "kb": 50
+   },
+   {
+    "id": "2_10",
+    "name": "Great Scepter",
+    "group": 2,
+    "index": 10,
+    "file": "mace11.bmd",
+    "glow": [
+     0.47,
+     0.67,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 40
+   },
+   {
+    "id": "2_11",
+    "name": "Lord Scepter",
+    "group": 2,
+    "index": 11,
+    "file": "mace12.bmd",
+    "glow": [
+     0.0,
+     0.392,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 48
+   },
+   {
+    "id": "2_12",
+    "name": "Great Lord Scepter",
+    "group": 2,
+    "index": 12,
+    "file": "mace13.bmd",
+    "glow": [
+     0.8,
+     0.46,
+     0.25
+    ],
+    "glow_src": "client",
+    "kb": 85
+   },
+   {
+    "id": "2_13",
+    "name": "Divine Scepter of the Archangel",
+    "group": 2,
+    "index": 13,
+    "file": "saint.bmd",
+    "glow": [
+     1.0,
+     0.655,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 37
+   },
+   {
+    "id": "2_14",
+    "name": "Soleil Sceptor",
+    "group": 2,
+    "index": 14,
+    "file": "HDK_Mace.bmd",
+    "glow": [
+     0.45,
+     0.45,
+     0.23
+    ],
+    "glow_src": "client",
+    "kb": 53
+   },
+   {
+    "id": "2_15",
+    "name": "Shining Scepter",
+    "group": 2,
+    "index": 15,
+    "file": "CW_Mace.bmd",
+    "glow": [
+     0.45,
+     0.45,
+     0.23
+    ],
+    "glow_src": "client",
+    "kb": 31
+   },
+   {
+    "id": "2_17",
+    "name": "Absolute Scepter",
+    "group": 2,
+    "index": 17,
+    "file": "Mace_18.bmd",
+    "glow": [
+     0.7,
+     0.2,
+     0.2
+    ],
+    "glow_src": "client",
+    "kb": 66
+   },
+   {
+    "id": "2_18",
+    "name": "Striker Scepter",
+    "group": 2,
+    "index": 18,
+    "file": "gamble_safter01.bmd",
+    "glow": [
+     1,
+     1,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 76
+   },
+   {
+    "id": "2_19",
+    "name": "Thunderbolt",
+    "group": 2,
+    "index": 19,
+    "file": "thunder_bolt.bmd",
+    "glow": [
+     1,
+     0.5,
+     0
+    ],
+    "glow_src": "default",
+    "kb": 68
+   },
+   {
+    "id": "2_22",
+    "name": "Bloodangel Scepter",
+    "group": 2,
+    "index": 22,
+    "file": "booldangel_sapter.bmd",
+    "glow": [
+     1.0,
+     0.535,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 92
+   },
+   {
+    "id": "2_25",
+    "name": "Blessed Divine Scepter of the Archangel",
+    "group": 2,
+    "index": 25,
+    "file": "absolute_septer.bmd",
+    "glow": [
+     0.027,
+     0.0,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 273
+   },
+   {
+    "id": "2_26",
+    "name": "Darkangel Scepter",
+    "group": 2,
+    "index": 26,
+    "file": "Darkangel_Scepter.bmd",
+    "glow": [
+     1.0,
+     0.0,
+     0.737
+    ],
+    "glow_src": "estimated",
+    "kb": 82
+   },
+   {
+    "id": "2_27",
+    "name": "Holyangel Scepter",
+    "group": 2,
+    "index": 27,
+    "file": "HolyAngelSepter.bmd",
+    "glow": [
+     0.0,
+     0.939,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 133
+   },
+   {
+    "id": "2_36",
+    "name": "Soul Scepter",
+    "group": 2,
+    "index": 36,
+    "file": "seoulRoad_septer.bmd",
+    "glow": [
+     1.0,
+     0.373,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 98
+   },
+   {
+    "id": "2_40",
+    "name": "Blue Eye Scepter",
+    "group": 2,
+    "index": 40,
+    "file": "Blue_eye_road_secpter.bmd",
+    "glow": [
+     0.0,
+     0.713,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 111
+   },
+   {
+    "id": "2_42",
+    "name": "Silver Heart Scepter",
+    "group": 2,
+    "index": 42,
+    "file": "mastery_septera.bmd",
+    "glow": [
+     1.0,
+     0.0,
+     0.726
+    ],
+    "glow_src": "estimated",
+    "kb": 159
+   },
+   {
+    "id": "2_44",
+    "name": "Manticore Scepter",
+    "group": 2,
+    "index": 44,
+    "file": "mastery_darkoad7.bmd",
+    "glow": [
+     0.0,
+     0.562,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 515
+   },
+   {
+    "id": "2_46",
+    "name": "Brilliant Scepter",
+    "group": 2,
+    "index": 46,
+    "file": "8cha_mastery_septer.bmd",
+    "glow": [
+     1.0,
+     0.0,
+     0.364
+    ],
+    "glow_src": "estimated",
+    "kb": 114
+   },
+   {
+    "id": "2_48",
+    "name": "Apocalypse Scepter",
+    "group": 2,
+    "index": 48,
+    "file": "apocalypse_cepter.bmd",
+    "glow": [
+     1.0,
+     0.304,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 342
+   },
+   {
+    "id": "2_50",
+    "name": "Lightning Scepter",
+    "group": 2,
+    "index": 50,
+    "file": "lightning_scepter.bmd",
+    "glow": [
+     0.0,
+     0.479,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 577
+   },
+   {
+    "id": "2_52",
+    "name": "Temple Guard Scepter",
+    "group": 2,
+    "index": 52,
+    "file": "Templeguard_scepter.bmd",
+    "glow": [
+     1.0,
+     0.381,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 335
+   },
+   {
+    "id": "2_73",
+    "name": "Imperial Scepter",
+    "group": 2,
+    "index": 73,
+    "file": "Imperial_scepter.bmd",
+    "glow": [
+     1.0,
+     0.0,
+     0.549
+    ],
+    "glow_src": "estimated",
+    "kb": 242
+   }
+  ],
+  "left": [
+   {
+    "id": "6_0",
+    "name": "Small Shield",
+    "group": 6,
+    "index": 0,
+    "file": "shield01.bmd",
+    "glow": [
+     1.0,
+     0.519,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 7
+   },
+   {
+    "id": "6_1",
+    "name": "Horn Shield",
+    "group": 6,
+    "index": 1,
+    "file": "shield02.bmd",
+    "glow": [
+     1,
+     0.5,
+     0
+    ],
+    "glow_src": "default",
+    "kb": 7
+   },
+   {
+    "id": "6_2",
+    "name": "Kite Shield",
+    "group": 6,
+    "index": 2,
+    "file": "shield03.bmd",
+    "glow": [
+     1.0,
+     0.633,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 14
+   },
+   {
+    "id": "6_4",
+    "name": "Buckler",
+    "group": 6,
+    "index": 4,
+    "file": "shield05.bmd",
+    "glow": [
+     1,
+     0.5,
+     0
+    ],
+    "glow_src": "default",
+    "kb": 12
+   },
+   {
+    "id": "6_5",
+    "name": "Dragon Slayer Shield",
+    "group": 6,
+    "index": 5,
+    "file": "shield06.bmd",
+    "glow": [
+     1.0,
+     0.677,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 17
+   },
+   {
+    "id": "6_6",
+    "name": "Skull Shield",
+    "group": 6,
+    "index": 6,
+    "file": "shield07.bmd",
+    "glow": [
+     1.0,
+     0.291,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 12
+   },
+   {
+    "id": "6_7",
+    "name": "Spiked Shield",
+    "group": 6,
+    "index": 7,
+    "file": "shield08.bmd",
+    "glow": [
+     0.0,
+     0.922,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 14
+   },
+   {
+    "id": "6_8",
+    "name": "Tower Shield",
+    "group": 6,
+    "index": 8,
+    "file": "shield09.bmd",
+    "glow": [
+     1.0,
+     0.879,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 25
+   },
+   {
+    "id": "6_9",
+    "name": "Plate Shield",
+    "group": 6,
+    "index": 9,
+    "file": "shield10.bmd",
+    "glow": [
+     1,
+     0.5,
+     0
+    ],
+    "glow_src": "default",
+    "kb": 3
+   },
+   {
+    "id": "6_10",
+    "name": "Large Round Shield",
+    "group": 6,
+    "index": 10,
+    "file": "shield11.bmd",
+    "glow": [
+     1.0,
+     0.667,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 13
+   },
+   {
+    "id": "6_11",
+    "name": "Serpent Shield",
+    "group": 6,
+    "index": 11,
+    "file": "shield12.bmd",
+    "glow": [
+     1.0,
+     0.714,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 26
+   },
+   {
+    "id": "6_21",
+    "name": "Cross Shield",
+    "group": 6,
+    "index": 21,
+    "file": "crosssheild.bmd",
+    "glow": [
+     0.7,
+     0.3,
+     0.3
+    ],
+    "glow_src": "client",
+    "kb": 102
+   },
+   {
+    "id": "6_26",
+    "name": "Ambition Shield",
+    "group": 6,
+    "index": 26,
+    "file": "AmbitionShield.bmd",
+    "glow": [
+     1.0,
+     0.514,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 94
+   },
+   {
+    "id": "6_70",
+    "name": "Bloodangel Lord Shield",
+    "group": 6,
+    "index": 70,
+    "file": "Masteryshild_dk01.bmd",
+    "glow": [
+     1.0,
+     0.289,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 82
+   },
+   {
+    "id": "6_71",
+    "name": "Darkangel Lord Shield",
+    "group": 6,
+    "index": 71,
+    "file": "Masteryshild_dk02.bmd",
+    "glow": [
+     1.0,
+     0.098,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 151
+   },
+   {
+    "id": "6_72",
+    "name": "Holyangel Lord Shield",
+    "group": 6,
+    "index": 72,
+    "file": "Masteryshild_dk03.bmd",
+    "glow": [
+     0.0,
+     0.344,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 173
+   },
+   {
+    "id": "6_73",
+    "name": "Soul Lord Shield",
+    "group": 6,
+    "index": 73,
+    "file": "Masteryshild_dk04.bmd",
+    "glow": [
+     1.0,
+     0.083,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 145
+   },
+   {
+    "id": "6_74",
+    "name": "Blue Eye Lord Shield",
+    "group": 6,
+    "index": 74,
+    "file": "Masteryshild_dk05.bmd",
+    "glow": [
+     0.0,
+     0.411,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 162
+   },
+   {
+    "id": "6_75",
+    "name": "Silver Heart Lord Shield",
+    "group": 6,
+    "index": 75,
+    "file": "Masteryshild_dk06.bmd",
+    "glow": [
+     1.0,
+     0.0,
+     0.693
+    ],
+    "glow_src": "estimated",
+    "kb": 188
+   },
+   {
+    "id": "6_76",
+    "name": "Manticore Lord Shield",
+    "group": 6,
+    "index": 76,
+    "file": "blakcNightshild_7.bmd",
+    "glow": [
+     0.0,
+     0.433,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 183
+   },
+   {
+    "id": "6_77",
+    "name": "Brilliant Lord Shield",
+    "group": 6,
+    "index": 77,
+    "file": "matery_8chashild.bmd",
+    "glow": [
+     1.0,
+     0.286,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 110
+   },
+   {
+    "id": "6_78",
+    "name": "Apocalypse Lord Shield",
+    "group": 6,
+    "index": 78,
+    "file": "apocalypse_shield.bmd",
+    "glow": [
+     1.0,
+     0.29,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 365
+   },
+   {
+    "id": "6_82",
+    "name": "Lightning Lord Shield",
+    "group": 6,
+    "index": 82,
+    "file": "lightning_shield.bmd",
+    "glow": [
+     0.0,
+     0.283,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 418
+   },
+   {
+    "id": "6_86",
+    "name": "Temple Guard Lord Shield",
+    "group": 6,
+    "index": 86,
+    "file": "TempleGuard_shild.bmd",
+    "glow": [
+     1.0,
+     0.295,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 230
+   },
+   {
+    "id": "6_118",
+    "name": "Imperial Lord Shield",
+    "group": 6,
+    "index": 118,
+    "file": "Imperial_shield.bmd",
+    "glow": [
+     1.0,
+     0.0,
+     0.565
+    ],
+    "glow_src": "estimated",
+    "kb": 234
+   }
+  ],
+  "wing": [
+   {
+    "id": "12_29",
+    "name": "Growth Wings",
+    "group": 12,
+    "index": 29,
+    "file": "chaoswing_growth.bmd",
+    "glow": [
+     1.0,
+     0.241,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 80,
+    "no_level": true
+   },
+   {
+    "id": "12_40",
+    "name": "Cape of Emperor",
+    "group": 12,
+    "index": 40,
+    "file": "DarkLordRobe02.bmd",
+    "glow": [
+     1.0,
+     0.373,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 41,
+    "no_level": true
+   },
+   {
+    "id": "12_41",
+    "name": "Wing of Curse",
+    "group": 12,
+    "index": 41,
+    "file": "Wing42.bmd",
+    "glow": [
+     0.0,
+     0.079,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 38,
+    "no_level": true
+   },
+   {
+    "id": "12_130",
+    "name": "Small Cape of Lord",
+    "group": 12,
+    "index": 130,
+    "file": "DarkLordRobe.bmd",
+    "glow": [
+     1,
+     0.5,
+     0
+    ],
+    "glow_src": "default",
+    "kb": 12,
+    "no_level": true
+   },
+   {
+    "id": "12_184",
+    "name": "Cloak of Authority",
+    "group": 12,
+    "index": 184,
+    "file": "Wing505.bmd",
+    "glow": [
+     0.0,
+     0.13,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 243,
+    "no_level": true
+   },
+   {
+    "id": "12_262",
+    "name": "Cloak of Death",
+    "group": 12,
+    "index": 262,
+    "file": "cape_of_death.bmd",
+    "glow": [
+     1.0,
+     0.24,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 32,
+    "no_level": true
+   },
+   {
+    "id": "12_266",
+    "name": "Wings of Conqueror",
+    "group": 12,
+    "index": 266,
+    "file": "ConquerorWing.bmd",
+    "glow": [
+     1.0,
+     0.521,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 134,
+    "no_level": true
+   },
+   {
+    "id": "12_267",
+    "name": "Wings of Angel and Devil",
+    "group": 12,
+    "index": 267,
+    "file": "angel_devil_wing.bmd",
+    "glow": [
+     1.0,
+     0.142,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 131,
+    "no_level": true
+   },
+   {
+    "id": "12_418",
+    "name": "Cloak of Dominator",
+    "group": 12,
+    "index": 418,
+    "file": "Wing405.bmd",
+    "glow": [
+     1.0,
+     0.53,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 172,
+    "no_level": true
+   },
+   {
+    "id": "12_480",
+    "name": "Wings of Authority",
+    "group": 12,
+    "index": 480,
+    "file": "WingsOfPower.bmd",
+    "glow": [
+     1.0,
+     0.498,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 267,
+    "no_level": true
+   }
+  ]
+ },
+ "body_default": {
+  "helm": "body_DL_helm",
+  "armor": "body_DL_armor",
+  "pants": "body_DL_pants",
+  "gloves": "body_DL_gloves",
+  "boots": "body_DL_boots"
+ },
+ "default": {
+  "helm": "7_323",
+  "armor": "8_323",
+  "pants": "9_323",
+  "gloves": "10_323",
+  "boots": "11_323",
+  "right": "2_50",
+  "left": null,
+  "wing": "12_40"
+ },
+ "sprite_files": {},
+ "stance": {
+  "default": {
+   "ground": 1,
+   "fly": 11
+  },
+  "by_group": {
+   "0": {
+    "ground": 4,
+    "fly": 11
+   },
+   "1": {
+    "ground": 4,
+    "fly": 11
+   },
+   "2": {
+    "ground": 4,
+    "fly": 11
+   }
+  },
+  "by_item": {
+   "0_41": {
+    "ground": 5,
+    "fly": 11
+   }
+  }
+ },
+ "play_speed": {
+  "1": 0.28,
+  "4": 0.26,
+  "5": 0.24,
+  "11": 0.28,
+  "80": 0.25,
+  "82": 0.2,
+  "87": 0.3,
+  "152": 0.4,
+  "148": 0.29
+ },
+ "skills": [
+  {
+   "key": "fire_burst",
+   "en": "Fire Burst",
+   "vn": "Hỏa Bạo",
+   "action": 80,
+   "fx": "fire_burst",
+   "source": "client",
+   "tail": 0.8
+  },
+  {
+   "key": "earthshake",
+   "en": "Earthshake",
+   "vn": "Động Đất",
+   "action": 148,
+   "fx": "earthshake",
+   "source": "client",
+   "tail": 1.6
+  },
+  {
+   "key": "fire_scream",
+   "en": "Fire Scream",
+   "vn": "Hỏa Âm",
+   "action": 80,
+   "fx": "fire_scream",
+   "source": "client",
+   "tail": 1.2
+  },
+  {
+   "key": "chaotic_diseier",
+   "en": "Chaotic Diseier",
+   "vn": "Hỗn Loạn",
+   "action": 80,
+   "fx": "chaotic_diseier",
+   "source": "client",
+   "tail": 2.4
+  },
+  {
+   "key": "electric_spike",
+   "en": "Electric Spike",
+   "vn": "Gai Điện",
+   "action": 152,
+   "fx": "electric_spike",
+   "source": "client",
+   "tail": 0.6
+  }
+ ]
+}

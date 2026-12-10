@@ -1,0 +1,372 @@
+{
+ "DW": {
+  "_notes": "Timings: seconds from the cast start (action + effect start together). 1 tick = 0.04 s; lib.after(n) fires on tick n+1, every_tick hook i runs on tick i+1, objects spawned by a timer move on that same tick. Cross-checked with main.gd --probe (headless, seeds 1-3, targets -250/-500/-900 and (350,-700)). Distance-dependent skills carry 'ref' (the MU distance the hits were measured at, = the class default TARGET) and 'speed' (MU units/s): hit(d) ~= hits + (d - ref) / speed. range: classic Skill.txt 'distance' in tiles x 100 where known (not in the local MuMain dump: remembered classic/OpenMU values, so estimates), otherwise the reach of the effect geometry; melee 150-300. radius: from the effect geometry in fx_specs. weight: AI preference, 0 = never. DW (fx_DW.gd, fx_specs/DW.md): cast clock CLOCK=13 -> effects on tick 14 = 0.56 s. inferno: after(7) -> 0.32 s, 8 bombs on r 220 + flame wall to ~350 (DW.md s3). nova: 37-tick charge, release hook tick 38 + after(13) -> rays tick 52, 50 u/tick +5 -> 300 u at tick 56 = 2.24 s; radius estimated. ice_storm: 10 shards at target+100x +-150 from z 600-1050, land 0.84-1.35 s (probe). meteor_storm (ESTIMATED skill, DW.md s8: around the caster, 4 damage counters, range 6): meteors at after(9+4k), 9 ticks fall -> 0.72+0.16k; hits = meteors 0,2,4,6. soul_seeker (ESTIMATED, DW.md s8 range 7): 4 homing spirits 70 u/tick from tick 14, burst < 90 u from the target: ~0.8 s at 500, stragglers ~1.2-1.6 s. hellfire: circles at after(9) = 0.40 s on the caster, stones r 0-299. evil_spirit: 8 spirits from tick 14 orbit the caster at r ~400 (DW.md s6) for 49 ticks. decay: 2 bolts fall 6-17 ticks from tick 14 -> 0.76-1.05 s, poison cloud +-100. meteorite: tick 14 + 9 ticks of fall (47 u/tick from 400) = 0.88 s. lightning: bolt rebuilt to the target every tick 1-14 (0.04-0.56 s); hit set mid-bolt.",
+  "inferno": {
+   "use": "attack",
+   "range": 300,
+   "area": "around_self",
+   "radius": 350,
+   "hits": [
+    0.32
+   ],
+   "weight": 2
+  },
+  "nova": {
+   "use": "attack",
+   "range": 400,
+   "area": "around_self",
+   "radius": 500,
+   "hits": [
+    2.24
+   ],
+   "weight": 1
+  },
+  "ice_storm": {
+   "use": "attack",
+   "range": 600,
+   "area": "around_target",
+   "radius": 200,
+   "hits": [
+    0.88,
+    1.08,
+    1.28
+   ],
+   "weight": 2
+  },
+  "meteor_storm": {
+   "use": "attack",
+   "range": 400,
+   "area": "around_self",
+   "radius": 500,
+   "hits": [
+    0.72,
+    1.04,
+    1.36,
+    1.68
+   ],
+   "weight": 1
+  },
+  "soul_seeker": {
+   "use": "attack",
+   "range": 700,
+   "area": "around_target",
+   "radius": 150,
+   "hits": [
+    0.8,
+    1.2
+   ],
+   "weight": 2,
+   "ref": 500,
+   "speed": 1750
+  },
+  "hellfire": {
+   "use": "attack",
+   "range": 250,
+   "area": "around_self",
+   "radius": 300,
+   "hits": [
+    0.4
+   ],
+   "weight": 1
+  },
+  "evil_spirit": {
+   "use": "attack",
+   "range": 400,
+   "area": "around_self",
+   "radius": 450,
+   "hits": [
+    0.8,
+    1.2,
+    1.6
+   ],
+   "weight": 2
+  },
+  "decay": {
+   "use": "attack",
+   "range": 600,
+   "area": "around_target",
+   "radius": 200,
+   "hits": [
+    0.84,
+    1.0
+   ],
+   "weight": 2
+  },
+  "meteorite": {
+   "use": "attack",
+   "range": 600,
+   "area": "target",
+   "radius": 0,
+   "hits": [
+    0.88
+   ],
+   "weight": 3
+  },
+  "lightning": {
+   "use": "attack",
+   "range": 600,
+   "area": "target",
+   "radius": 0,
+   "hits": [
+    0.3
+   ],
+   "weight": 3
+  }
+ },
+ "DK": {
+  "_notes": "Timings: seconds from the cast start (action + effect start together). 1 tick = 0.04 s; lib.after(n) fires on tick n+1, every_tick hook i runs on tick i+1, objects spawned by a timer move on that same tick. Cross-checked with main.gd --probe (headless, seeds 1-3, targets -250/-500/-900 and (350,-700)). Distance-dependent skills carry 'ref' (the MU distance the hits were measured at, = the class default TARGET) and 'speed' (MU units/s): hit(d) ~= hits + (d - ref) / speed. range: classic Skill.txt 'distance' in tiles x 100 where known (not in the local MuMain dump: remembered classic/OpenMU values, so estimates), otherwise the reach of the effect geometry; melee 150-300. radius: from the effect geometry in fx_specs. weight: AI preference, 0 = never. DK (fx_DK.gd, fx_specs/DK_ELF.md s0-5), all melee and caster-relative. twisting_slash: wheel weapons from after(13) = 0.56 s, orbit r 150 (180 two-handed) for 25 ticks. rageful_blow: fury strike after(2), impact at its LT 11 = tick 12 = 0.48 s, cracks 5 x ~370 u. death_stab: streaks AT 2-8, blue helix carriers AT 6-12 from the weapon +300 forward -> hit ~0.4 s. impale: riding spears AT 13-14 at 145 forward = 0.54 s. combo: death stab + combo burst on the caster at AT 12 = 0.48 s.",
+  "twisting_slash": {
+   "use": "attack",
+   "range": 200,
+   "area": "around_self",
+   "radius": 250,
+   "hits": [
+    0.6,
+    0.9
+   ],
+   "weight": 3
+  },
+  "rageful_blow": {
+   "use": "attack",
+   "range": 300,
+   "area": "around_self",
+   "radius": 400,
+   "hits": [
+    0.48
+   ],
+   "weight": 2
+  },
+  "death_stab": {
+   "use": "attack",
+   "range": 250,
+   "area": "target",
+   "radius": 100,
+   "hits": [
+    0.4
+   ],
+   "weight": 3
+  },
+  "impale": {
+   "use": "attack",
+   "range": 300,
+   "area": "line",
+   "radius": 100,
+   "hits": [
+    0.54
+   ],
+   "weight": 2
+  },
+  "combo": {
+   "use": "attack",
+   "range": 250,
+   "area": "target",
+   "radius": 100,
+   "hits": [
+    0.4,
+    0.48
+   ],
+   "weight": 1
+  }
+ },
+ "ELF": {
+  "_notes": "Timings: seconds from the cast start (action + effect start together). 1 tick = 0.04 s; lib.after(n) fires on tick n+1, every_tick hook i runs on tick i+1, objects spawned by a timer move on that same tick. Cross-checked with main.gd --probe (headless, seeds 1-3, targets -250/-500/-900 and (350,-700)). Distance-dependent skills carry 'ref' (the MU distance the hits were measured at, = the class default TARGET) and 'speed' (MU units/s): hit(d) ~= hits + (d - ref) / speed. range: classic Skill.txt 'distance' in tiles x 100 where known (not in the local MuMain dump: remembered classic/OpenMU values, so estimates), otherwise the reach of the effect geometry; melee 150-300. radius: from the effect geometry in fx_specs. weight: AI preference, 0 = never. ELF (fx_ELF.gd, fx_specs/DK_ELF.md s6-11): default TARGET 600 ahead. Arrows start 60 ahead and fly 70 u/tick (1750 u/s, ~2100 u life), aimed along target_yaw(). triple_shot: limit switch tick 14 -> reaches 600 at tick 21 = 0.84 s; fan +-15 deg. multi_shot: blade volleys on ticks 1,3,..,11, 6 yaws +-7/21/35 deg, arrows reach 600 at ticks 9-19 (only the +-7 deg ones cross a target straight ahead). ice_arrow: freezes when the arrow is 100 short of the target -> tick 18 = 0.72 s at 600. penetration: arrow at after(3) = tick 4, reaches 600 at tick 11 = 0.44 s, pierces. greater_defense / greater_damage: party buffs, magic circle + aura at tick 14 = 0.56 s, aura shown 6 s.",
+  "triple_shot": {
+   "use": "attack",
+   "range": 600,
+   "area": "line",
+   "radius": 120,
+   "hits": [
+    0.84
+   ],
+   "weight": 3,
+   "ref": 600,
+   "speed": 1750
+  },
+  "multi_shot": {
+   "use": "attack",
+   "range": 600,
+   "area": "line",
+   "radius": 250,
+   "hits": [
+    0.44,
+    0.6,
+    0.76
+   ],
+   "weight": 2,
+   "ref": 600,
+   "speed": 1750
+  },
+  "ice_arrow": {
+   "use": "attack",
+   "range": 800,
+   "area": "target",
+   "radius": 0,
+   "hits": [
+    0.72
+   ],
+   "weight": 2,
+   "ref": 600,
+   "speed": 1750
+  },
+  "penetration": {
+   "use": "attack",
+   "range": 800,
+   "area": "line",
+   "radius": 80,
+   "hits": [
+    0.44
+   ],
+   "weight": 2,
+   "ref": 600,
+   "speed": 1750
+  },
+  "greater_defense": {
+   "use": "buff",
+   "range": 0,
+   "area": "around_self",
+   "radius": 0,
+   "hits": [
+    0.56
+   ],
+   "weight": 1
+  },
+  "greater_damage": {
+   "use": "buff",
+   "range": 0,
+   "area": "around_self",
+   "radius": 0,
+   "hits": [
+    0.56
+   ],
+   "weight": 1
+  }
+ },
+ "MG": {
+  "_notes": "Timings: seconds from the cast start (action + effect start together). 1 tick = 0.04 s; lib.after(n) fires on tick n+1, every_tick hook i runs on tick i+1, objects spawned by a timer move on that same tick. Cross-checked with main.gd --probe (headless, seeds 1-3, targets -250/-500/-900 and (350,-700)). Distance-dependent skills carry 'ref' (the MU distance the hits were measured at, = the class default TARGET) and 'speed' (MU units/s): hit(d) ~= hits + (d - ref) / speed. range: classic Skill.txt 'distance' in tiles x 100 where known (not in the local MuMain dump: remembered classic/OpenMU values, so estimates), otherwise the reach of the effect geometry; melee 150-300. radius: from the effect geometry in fx_specs. weight: AI preference, 0 = never. MG (fx_MG.gd, fx_specs/MG_DL.md MG part). power_slash: 5 emitters (yaw +-40/20/0 around target_yaw()) at 60 u/tick from tick 1 -> 500 u at tick 9 = 0.36 s, 1200 u reach. fire_slash: action 65 frame 3 (6 keys/s) = tick 13, joint force tick 14-16 on a r 145 half circle in front. twisting_slash: wheels ticks 14-18, orbit r 150 for 25 ticks. flame_strike: action 184 @0.69 frames 5-13 = 0.29-0.75 s, blade ~350 long. gigantic_storm: action 183 frame > 7 at tick 13 = 0.52 s, 5 pillars on a r 200 pentagon round the caster for 20 ticks (MG_DL.md: centred on the caster). spiral_slash: flares at action 136 frames 2.3 (tick 6) and 5 (tick 13), arcs on a r 200 sphere.",
+  "power_slash": {
+   "use": "attack",
+   "range": 500,
+   "area": "line",
+   "radius": 250,
+   "hits": [
+    0.36
+   ],
+   "weight": 3,
+   "ref": 500,
+   "speed": 1500
+  },
+  "fire_slash": {
+   "use": "attack",
+   "range": 200,
+   "area": "around_self",
+   "radius": 250,
+   "hits": [
+    0.6
+   ],
+   "weight": 2
+  },
+  "twisting_slash": {
+   "use": "attack",
+   "range": 200,
+   "area": "around_self",
+   "radius": 250,
+   "hits": [
+    0.6,
+    0.9
+   ],
+   "weight": 2
+  },
+  "flame_strike": {
+   "use": "attack",
+   "range": 250,
+   "area": "around_self",
+   "radius": 350,
+   "hits": [
+    0.35,
+    0.6
+   ],
+   "weight": 2
+  },
+  "gigantic_storm": {
+   "use": "attack",
+   "range": 300,
+   "area": "around_self",
+   "radius": 350,
+   "hits": [
+    0.6,
+    0.9,
+    1.2
+   ],
+   "weight": 1
+  },
+  "spiral_slash": {
+   "use": "attack",
+   "range": 200,
+   "area": "around_self",
+   "radius": 250,
+   "hits": [
+    0.4,
+    0.7
+   ],
+   "weight": 2
+  }
+ },
+ "DL": {
+  "_notes": "Timings: seconds from the cast start (action + effect start together). 1 tick = 0.04 s; lib.after(n) fires on tick n+1, every_tick hook i runs on tick i+1, objects spawned by a timer move on that same tick. Cross-checked with main.gd --probe (headless, seeds 1-3, targets -250/-500/-900 and (350,-700)). Distance-dependent skills carry 'ref' (the MU distance the hits were measured at, = the class default TARGET) and 'speed' (MU units/s): hit(d) ~= hits + (d - ref) / speed. range: classic Skill.txt 'distance' in tiles x 100 where known (not in the local MuMain dump: remembered classic/OpenMU values, so estimates), otherwise the reach of the effect geometry; melee 150-300. radius: from the effect geometry in fx_specs. weight: AI preference, 0 = never. DL (fx_DL.gd, fx_specs/MG_DL.md DL part). fire_burst: 3 homing darts at tick 12 (0.48 s), 26 u/step, 1 then 2 then 3 steps/tick, re-aimed at target_now() + TARGET_H every tick -> ~0.88 s at 500 (probe: 0.6 at 250, 1.0 at 900). earthshake: on foot; shock waves ticks 1/11/21/31 (2000 u decal), stones r 150/300 ticks 25/27, fury impact tick 28 = 1.12 s. fire_scream: 3 screams from tick 14, 35 u/tick from 60 ahead, life 19 -> ~725 u reach (fixed, MuMain), 500 u at tick 26 = 1.04 s. chaotic_diseier: bomb on the target at once (WSclient receipt), ghosts sweep forward 40-59 u/tick -> ~0.44 s at 500. electric_spike: FLARE_FORCE line at tick 19 (0.76 s), accelerating, 29 tails ~930 u along target_yaw(), ~0.92 s at 500.",
+  "fire_burst": {
+   "use": "attack",
+   "range": 600,
+   "area": "around_target",
+   "radius": 150,
+   "hits": [
+    0.88
+   ],
+   "weight": 3,
+   "ref": 500,
+   "speed": 1500
+  },
+  "earthshake": {
+   "use": "attack",
+   "range": 350,
+   "area": "around_self",
+   "radius": 400,
+   "hits": [
+    1.12
+   ],
+   "weight": 1
+  },
+  "fire_scream": {
+   "use": "attack",
+   "range": 650,
+   "area": "line",
+   "radius": 150,
+   "hits": [
+    1.04
+   ],
+   "weight": 2,
+   "ref": 500,
+   "speed": 875
+  },
+  "chaotic_diseier": {
+   "use": "attack",
+   "range": 600,
+   "area": "line",
+   "radius": 200,
+   "hits": [
+    0.08,
+    0.44
+   ],
+   "weight": 2
+  },
+  "electric_spike": {
+   "use": "attack",
+   "range": 900,
+   "area": "line",
+   "radius": 120,
+   "hits": [
+    0.92
+   ],
+   "weight": 2
+  }
+ }
+}

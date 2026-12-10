@@ -1,0 +1,248 @@
+{
+ "maps": [
+  {
+   "key": "noria",
+   "name_vn": "Noria",
+   "name_en": "Noria",
+   "world": 4,
+   "clear": [
+    0,
+    0,
+    0
+   ],
+   "fx": {
+    "leaves": "leaf_alpha",
+    "boids": "butterfly",
+    "fish": null
+   },
+   "spots": [
+    {
+     "key": "meadow",
+     "name_vn": "Đồng hoa Noria",
+     "center": [
+      168,
+      142
+     ]
+    },
+    {
+     "key": "west_field",
+     "name_vn": "Cánh đồng hoa phía Tây",
+     "center": [
+      45,
+      153
+     ]
+    }
+   ]
+  },
+  {
+   "key": "lorencia",
+   "name_vn": "Lorencia",
+   "name_en": "Lorencia",
+   "world": 1,
+   "clear": [
+    0.0391,
+    0.0781,
+    0.0547
+   ],
+   "fx": {
+    "leaves": "leaf_alpha",
+    "boids": "bird",
+    "fish": "lorencia"
+   },
+   "spots": [
+    {
+     "key": "fence",
+     "name_vn": "Hàng rào ngoài thành",
+     "center": [
+      117,
+      73
+     ]
+    },
+    {
+     "key": "meadow",
+     "name_vn": "Đồng cỏ phía Bắc",
+     "center": [
+      131,
+      213
+     ]
+    }
+   ]
+  },
+  {
+   "key": "atlans",
+   "name_vn": "Atlans",
+   "name_en": "Atlans",
+   "world": 8,
+   "clear": [
+    0,
+    0,
+    0
+   ],
+   "fx": {
+    "leaves": "leaf_add",
+    "boids": "atlans_fish",
+    "fish": null,
+    "caustics": true
+   },
+   "spots": [
+    {
+     "key": "coral",
+     "name_vn": "Rạn san hô đáy biển",
+     "center": [
+      80,
+      32
+     ]
+    }
+   ]
+  },
+  {
+   "key": "devias",
+   "name_vn": "Devias",
+   "name_en": "Devias",
+   "world": 3,
+   "clear": [
+    0,
+    0,
+    0.0391
+   ],
+   "fx": {
+    "leaves": "snow",
+    "boids": null,
+    "fish": null
+   },
+   "spots": [
+    {
+     "key": "snowfield",
+     "name_vn": "Cánh đồng tuyết",
+     "center": [
+      161,
+      230
+     ]
+    }
+   ]
+  },
+  {
+   "key": "aida",
+   "name_vn": "Aida",
+   "name_en": "Aida",
+   "world": 34,
+   "clear": [
+    0,
+    0,
+    0
+   ],
+   "fx": {
+    "leaves": null,
+    "boids": null,
+    "fish": "bug"
+   },
+   "spots": [
+    {
+     "key": "forest",
+     "name_vn": "Rừng Aida",
+     "center": [
+      194,
+      29
+     ]
+    }
+   ]
+  },
+  {
+   "key": "elbeland",
+   "name_vn": "Elbeland",
+   "name_en": "Elbeland",
+   "world": 52,
+   "clear": [
+    0.6953,
+    0.6953,
+    0.6953
+   ],
+   "fx": {
+    "leaves": null,
+    "boids": null,
+    "fish": null
+   },
+   "spots": [
+    {
+     "key": "reeds",
+     "name_vn": "Bãi lau sậy",
+     "center": [
+      196,
+      26
+     ]
+    },
+    {
+     "key": "town",
+     "name_vn": "Làng Elbeland",
+     "center": [
+      47,
+      178
+     ]
+    }
+   ]
+  },
+  {
+   "key": "karutan",
+   "name_vn": "Karutan",
+   "name_en": "Karutan",
+   "world": 81,
+   "clear": [
+    0,
+    0,
+    0
+   ],
+   "fx": {
+    "leaves": null,
+    "boids": null,
+    "fish": null,
+    "wind1": true
+   },
+   "spots": [
+    {
+     "key": "canyon",
+     "name_vn": "Hẻm núi Karutan",
+     "center": [
+      225,
+      179
+     ]
+    }
+   ]
+  },
+  {
+   "key": "tarkan",
+   "name_vn": "Tarkan",
+   "name_en": "Tarkan",
+   "world": 9,
+   "clear": [
+    0,
+    0,
+    0
+   ],
+   "fx": {
+    "leaves": null,
+    "boids": null,
+    "fish": "bug",
+    "water_period": 40.0,
+    "wind_x": 50.0
+   },
+   "spots": [
+    {
+     "key": "ruins",
+     "name_vn": "Phế tích sa mạc",
+     "center": [
+      86,
+      172
+     ]
+    },
+    {
+     "key": "oasis",
+     "name_vn": "Ốc đảo Tarkan",
+     "center": [
+      240,
+      48
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2836 @@
+{
+ "class": "DW",
+ "name_en": "Dark Wizard",
+ "name_vn": "Phù Thủy",
+ "fourth": "Soul Wizard",
+ "female": false,
+ "bones": {
+  "right": 33,
+  "left": 42,
+  "back": 47
+ },
+ "slots": {
+  "helm": [
+   {
+    "id": "7_2",
+    "name": "Pad Helm",
+    "group": 7,
+    "index": 2,
+    "file": "HelmMale03.bmd",
+    "glow": [
+     1.0,
+     0.663,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 19
+   },
+   {
+    "id": "7_3",
+    "name": "Legendary Helm",
+    "group": 7,
+    "index": 3,
+    "file": "HelmMale04.bmd",
+    "glow": [
+     0,
+     0.5,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 84
+   },
+   {
+    "id": "7_4",
+    "name": "Bone Helm",
+    "group": 7,
+    "index": 4,
+    "file": "HelmMale05.bmd",
+    "glow": [
+     1,
+     1,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 87
+   },
+   {
+    "id": "7_7",
+    "name": "Sphinx Mask",
+    "group": 7,
+    "index": 7,
+    "file": "HelmMale08.bmd",
+    "glow": [
+     1.0,
+     0.529,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 78
+   },
+   {
+    "id": "7_18",
+    "name": "Grand Soul Helm",
+    "group": 7,
+    "index": 18,
+    "file": "HelmMale19.bmd",
+    "glow": [
+     1,
+     1,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 76
+   },
+   {
+    "id": "7_22",
+    "name": "Dark Soul Helm",
+    "group": 7,
+    "index": 22,
+    "file": "HelmMale23.bmd",
+    "glow": [
+     0.65,
+     0.45,
+     0.3
+    ],
+    "glow_src": "client",
+    "kb": 77
+   },
+   {
+    "id": "7_30",
+    "name": "Venom Mist Helm",
+    "group": 7,
+    "index": 30,
+    "file": "HDK_HelmMale02.bmd",
+    "glow": [
+     0.37,
+     0.37,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 28
+   },
+   {
+    "id": "7_35",
+    "name": "Eclipse Helm",
+    "group": 7,
+    "index": 35,
+    "file": "CW_HelmMale02.bmd",
+    "glow": [
+     0.6,
+     0.6,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 42
+   },
+   {
+    "id": "7_52",
+    "name": "Hades Helm",
+    "group": 7,
+    "index": 52,
+    "file": "HelmMale53.bmd",
+    "glow": [
+     0.5,
+     0.5,
+     0.7
+    ],
+    "glow_src": "client",
+    "kb": 118
+   },
+   {
+    "id": "7_55",
+    "name": "Dark Devil Helm",
+    "group": 7,
+    "index": 55,
+    "file": "HelmMale56.bmd",
+    "glow": [
+     1.0,
+     0.541,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 99
+   },
+   {
+    "id": "7_64",
+    "name": "Sphinx Helm",
+    "group": 7,
+    "index": 64,
+    "file": "new_Helm03.bmd",
+    "glow": [
+     1.0,
+     0.524,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 91
+   },
+   {
+    "id": "7_69",
+    "name": "Legendary Helm",
+    "group": 7,
+    "index": 69,
+    "file": "new_Helm08.bmd",
+    "glow": [
+     1.0,
+     0.53,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 89
+   },
+   {
+    "id": "7_99",
+    "name": "Bloodangel Wizard Helm",
+    "group": 7,
+    "index": 99,
+    "file": "HelmMale99.bmd",
+    "glow": [
+     1.0,
+     0.496,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 117
+   },
+   {
+    "id": "7_107",
+    "name": "Soul Wizard Helm",
+    "group": 7,
+    "index": 107,
+    "file": "HelmMale115_magic.bmd",
+    "glow": [
+     1.0,
+     0.176,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 189
+   },
+   {
+    "id": "7_139",
+    "name": "Darkangel Wizard Helm",
+    "group": 7,
+    "index": 139,
+    "file": "HelmMale103_magic.bmd",
+    "glow": [
+     0.0,
+     0.393,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 142
+   },
+   {
+    "id": "7_151",
+    "name": "Holyangel Wizard Helm",
+    "group": 7,
+    "index": 151,
+    "file": "HelmMale111_magic.bmd",
+    "glow": [
+     1.0,
+     0.553,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 53
+   },
+   {
+    "id": "7_165",
+    "name": "Blue Eye Wizard Helm",
+    "group": 7,
+    "index": 165,
+    "file": "HelmMale119_magic.bmd",
+    "glow": [
+     0.0,
+     0.402,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 144
+   },
+   {
+    "id": "7_190",
+    "name": "Silver Heart Wizard Helm",
+    "group": 7,
+    "index": 190,
+    "file": "HelmMale130.bmd",
+    "glow": [
+     1.0,
+     0.394,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 121
+   },
+   {
+    "id": "7_222",
+    "name": "Manticore Wizard Helm",
+    "group": 7,
+    "index": 222,
+    "file": "HelmMale136_magic.bmd",
+    "glow": [
+     0.0,
+     0.968,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 182
+   },
+   {
+    "id": "7_271",
+    "name": "Brilliant Wizard Helm",
+    "group": 7,
+    "index": 271,
+    "file": "HelmMale149_magic.bmd",
+    "glow": [
+     0.0,
+     0.916,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 196
+   },
+   {
+    "id": "7_285",
+    "name": "Apocalypse Wizard Helm",
+    "group": 7,
+    "index": 285,
+    "file": "HelmMale157.bmd",
+    "glow": [
+     1.0,
+     0.083,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 77
+   },
+   {
+    "id": "7_319",
+    "name": "Lightning Wizard Helm",
+    "group": 7,
+    "index": 319,
+    "file": "HelmMale163.bmd",
+    "glow": [
+     0.0,
+     0.474,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 90
+   },
+   {
+    "id": "7_356",
+    "name": "Temple Guard Wizard Helm",
+    "group": 7,
+    "index": 356,
+    "file": "HelmMale173_magic.bmd",
+    "glow": [
+     1.0,
+     0.519,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 158
+   },
+   {
+    "id": "7_411",
+    "name": "Imperial Wizard Helm",
+    "group": 7,
+    "index": 411,
+    "file": "HelmMale179_magic.bmd",
+    "glow": [
+     1.0,
+     0.51,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 285
+   }
+  ],
+  "armor": [
+   {
+    "id": "8_2",
+    "name": "Pad Armor",
+    "group": 8,
+    "index": 2,
+    "file": "ArmorMale03.bmd",
+    "glow": [
+     1.0,
+     0.568,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 95
+   },
+   {
+    "id": "8_3",
+    "name": "Legendary Armor",
+    "group": 8,
+    "index": 3,
+    "file": "ArmorMale04.bmd",
+    "glow": [
+     0,
+     0.5,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 40
+   },
+   {
+    "id": "8_4",
+    "name": "Bone Armor",
+    "group": 8,
+    "index": 4,
+    "file": "ArmorMale05.bmd",
+    "glow": [
+     1,
+     1,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 33
+   },
+   {
+    "id": "8_7",
+    "name": "Sphinx Armor",
+    "group": 8,
+    "index": 7,
+    "file": "ArmorMale08.bmd",
+    "glow": [
+     1.0,
+     0.524,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 39
+   },
+   {
+    "id": "8_18",
+    "name": "Grand Soul Armor",
+    "group": 8,
+    "index": 18,
+    "file": "ArmorMale19.bmd",
+    "glow": [
+     1,
+     1,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 41
+   },
+   {
+    "id": "8_22",
+    "name": "Dark Soul Armor",
+    "group": 8,
+    "index": 22,
+    "file": "ArmorMale23.bmd",
+    "glow": [
+     0.65,
+     0.45,
+     0.3
+    ],
+    "glow_src": "client",
+    "kb": 34
+   },
+   {
+    "id": "8_30",
+    "name": "Venom Mist Armor",
+    "group": 8,
+    "index": 30,
+    "file": "HDK_ArmorMale02.bmd",
+    "glow": [
+     0.37,
+     0.37,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 164
+   },
+   {
+    "id": "8_35",
+    "name": "Eclipse Armor",
+    "group": 8,
+    "index": 35,
+    "file": "CW_ArmorMale02.bmd",
+    "glow": [
+     0.6,
+     0.6,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 45
+   },
+   {
+    "id": "8_52",
+    "name": "Hades Armor",
+    "group": 8,
+    "index": 52,
+    "file": "ArmorMale53.bmd",
+    "glow": [
+     0.5,
+     0.5,
+     0.7
+    ],
+    "glow_src": "client",
+    "kb": 50
+   },
+   {
+    "id": "8_55",
+    "name": "Dark Devil Armor",
+    "group": 8,
+    "index": 55,
+    "file": "ArmorMale56.bmd",
+    "glow": [
+     1.0,
+     0.458,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 72
+   },
+   {
+    "id": "8_64",
+    "name": "Sphinx Armor",
+    "group": 8,
+    "index": 64,
+    "file": "new_Armor03.bmd",
+    "glow": [
+     1.0,
+     0.644,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 58
+   },
+   {
+    "id": "8_69",
+    "name": "Legendary Armor",
+    "group": 8,
+    "index": 69,
+    "file": "new_Armor08.bmd",
+    "glow": [
+     1.0,
+     0.666,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 52
+   },
+   {
+    "id": "8_99",
+    "name": "Bloodangel Wizard Armor",
+    "group": 8,
+    "index": 99,
+    "file": "ArmorMale99.bmd",
+    "glow": [
+     1.0,
+     0.265,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 63
+   },
+   {
+    "id": "8_107",
+    "name": "Soul Wizard Armor",
+    "group": 8,
+    "index": 107,
+    "file": "ArmorMale115.bmd",
+    "glow": [
+     1.0,
+     0.186,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 94
+   },
+   {
+    "id": "8_139",
+    "name": "Darkangel Wizard Armor",
+    "group": 8,
+    "index": 139,
+    "file": "ArmorMale103.bmd",
+    "glow": [
+     0.0,
+     0.387,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 125
+   },
+   {
+    "id": "8_151",
+    "name": "Holyangel Wizard Armor",
+    "group": 8,
+    "index": 151,
+    "file": "ArmorMale111.bmd",
+    "glow": [
+     1.0,
+     0.495,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 85
+   },
+   {
+    "id": "8_165",
+    "name": "Blue Eye Wizard Armor",
+    "group": 8,
+    "index": 165,
+    "file": "ArmorMale119.bmd",
+    "glow": [
+     0.0,
+     0.545,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 115
+   },
+   {
+    "id": "8_190",
+    "name": "Silver Heart Wizard Armor",
+    "group": 8,
+    "index": 190,
+    "file": "ArmorMale130.bmd",
+    "glow": [
+     1.0,
+     0.0,
+     0.955
+    ],
+    "glow_src": "estimated",
+    "kb": 539
+   },
+   {
+    "id": "8_222",
+    "name": "Manticore Wizard Armor",
+    "group": 8,
+    "index": 222,
+    "file": "ArmorMale136.bmd",
+    "glow": [
+     0.0,
+     1.0,
+     0.091
+    ],
+    "glow_src": "estimated",
+    "kb": 239
+   },
+   {
+    "id": "8_271",
+    "name": "Brilliant Wizard Armor",
+    "group": 8,
+    "index": 271,
+    "file": "ArmorMale149.bmd",
+    "glow": [
+     0.0,
+     0.936,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 169
+   },
+   {
+    "id": "8_285",
+    "name": "Apocalypse Wizard Armor",
+    "group": 8,
+    "index": 285,
+    "file": "ArmorMale157.bmd",
+    "glow": [
+     1.0,
+     0.202,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 183
+   },
+   {
+    "id": "8_319",
+    "name": "Lightning Wizard Armor",
+    "group": 8,
+    "index": 319,
+    "file": "ArmorMale163.bmd",
+    "glow": [
+     0.0,
+     0.46,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 222
+   },
+   {
+    "id": "8_356",
+    "name": "Temple Guard Wizard Armor",
+    "group": 8,
+    "index": 356,
+    "file": "ArmorMale173.bmd",
+    "glow": [
+     1.0,
+     0.109,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 280
+   },
+   {
+    "id": "8_411",
+    "name": "Imperial Wizard Armor",
+    "group": 8,
+    "index": 411,
+    "file": "ArmorMale179.bmd",
+    "glow": [
+     1.0,
+     0.196,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 319
+   }
+  ],
+  "pants": [
+   {
+    "id": "9_2",
+    "name": "Pad Pants",
+    "group": 9,
+    "index": 2,
+    "file": "PantMale03.bmd",
+    "glow": [
+     1.0,
+     0.521,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 46
+   },
+   {
+    "id": "9_3",
+    "name": "Legendary Pants",
+    "group": 9,
+    "index": 3,
+    "file": "PantMale04.bmd",
+    "glow": [
+     0,
+     0.5,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 30
+   },
+   {
+    "id": "9_4",
+    "name": "Bone Pants",
+    "group": 9,
+    "index": 4,
+    "file": "PantMale05.bmd",
+    "glow": [
+     1,
+     1,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 38
+   },
+   {
+    "id": "9_7",
+    "name": "Sphinx Pants",
+    "group": 9,
+    "index": 7,
+    "file": "PantMale08.bmd",
+    "glow": [
+     1.0,
+     0.528,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 44
+   },
+   {
+    "id": "9_18",
+    "name": "Grand Soul Pants",
+    "group": 9,
+    "index": 18,
+    "file": "t_PantMale19.bmd",
+    "glow": [
+     1,
+     1,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 28
+   },
+   {
+    "id": "9_22",
+    "name": "Dark Soul Pants",
+    "group": 9,
+    "index": 22,
+    "file": "PantMale23.bmd",
+    "glow": [
+     0.65,
+     0.45,
+     0.3
+    ],
+    "glow_src": "client",
+    "kb": 38
+   },
+   {
+    "id": "9_30",
+    "name": "Venom Mist Pants",
+    "group": 9,
+    "index": 30,
+    "file": "HDK_PantMale02.bmd",
+    "glow": [
+     0.37,
+     0.37,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 36
+   },
+   {
+    "id": "9_35",
+    "name": "Eclipse Pants",
+    "group": 9,
+    "index": 35,
+    "file": "CW_PantMale02.bmd",
+    "glow": [
+     0.6,
+     0.6,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 16
+   },
+   {
+    "id": "9_52",
+    "name": "Hades Pants",
+    "group": 9,
+    "index": 52,
+    "file": "PantMale53.bmd",
+    "glow": [
+     0.5,
+     0.5,
+     0.7
+    ],
+    "glow_src": "client",
+    "kb": 43
+   },
+   {
+    "id": "9_55",
+    "name": "Dark Devil Pants",
+    "group": 9,
+    "index": 55,
+    "file": "PantMale56.bmd",
+    "glow": [
+     1.0,
+     0.497,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 45
+   },
+   {
+    "id": "9_64",
+    "name": "Sphinx Pants",
+    "group": 9,
+    "index": 64,
+    "file": "new_Pant03.bmd",
+    "glow": [
+     1.0,
+     0.563,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 66
+   },
+   {
+    "id": "9_69",
+    "name": "Legendary Pants",
+    "group": 9,
+    "index": 69,
+    "file": "new_Pant08.bmd",
+    "glow": [
+     1.0,
+     0.691,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 38
+   },
+   {
+    "id": "9_99",
+    "name": "Bloodangel Wizard Pants",
+    "group": 9,
+    "index": 99,
+    "file": "PantMale99.bmd",
+    "glow": [
+     1,
+     0.5,
+     0
+    ],
+    "glow_src": "default",
+    "kb": 17
+   },
+   {
+    "id": "9_107",
+    "name": "Soul Wizard Pants",
+    "group": 9,
+    "index": 107,
+    "file": "PantMale115.bmd",
+    "glow": [
+     1.0,
+     0.465,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 50
+   },
+   {
+    "id": "9_139",
+    "name": "Darkangel Wizard Pants",
+    "group": 9,
+    "index": 139,
+    "file": "PantMale103.bmd",
+    "glow": [
+     0.0,
+     0.386,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 105
+   },
+   {
+    "id": "9_151",
+    "name": "Holyangel Wizard Pants",
+    "group": 9,
+    "index": 151,
+    "file": "PantMale111.bmd",
+    "glow": [
+     1.0,
+     0.526,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 53
+   },
+   {
+    "id": "9_165",
+    "name": "Blue Eye Wizard Pants",
+    "group": 9,
+    "index": 165,
+    "file": "PantMale119.bmd",
+    "glow": [
+     0.0,
+     0.607,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 142
+   },
+   {
+    "id": "9_190",
+    "name": "Silver Heart Wizard Pants",
+    "group": 9,
+    "index": 190,
+    "file": "PantMale130.bmd",
+    "glow": [
+     0.791,
+     0.0,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 472
+   },
+   {
+    "id": "9_222",
+    "name": "Manticore Wizard Pants",
+    "group": 9,
+    "index": 222,
+    "file": "PantMale136.bmd",
+    "glow": [
+     0.0,
+     1.0,
+     0.998
+    ],
+    "glow_src": "estimated",
+    "kb": 106
+   },
+   {
+    "id": "9_271",
+    "name": "Brilliant Wizard Pants",
+    "group": 9,
+    "index": 271,
+    "file": "PantMale149.bmd",
+    "glow": [
+     0.0,
+     0.902,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 113
+   },
+   {
+    "id": "9_285",
+    "name": "Apocalypse Wizard Pants",
+    "group": 9,
+    "index": 285,
+    "file": "PantMale157.bmd",
+    "glow": [
+     1.0,
+     0.201,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 179
+   },
+   {
+    "id": "9_319",
+    "name": "Lightning Wizard Pants",
+    "group": 9,
+    "index": 319,
+    "file": "PantMale163.bmd",
+    "glow": [
+     0.0,
+     0.464,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 130
+   },
+   {
+    "id": "9_356",
+    "name": "Temple Guard Wizard Pants",
+    "group": 9,
+    "index": 356,
+    "file": "PantMale173.bmd",
+    "glow": [
+     1.0,
+     0.581,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 233
+   },
+   {
+    "id": "9_411",
+    "name": "Imperial Wizard Pants",
+    "group": 9,
+    "index": 411,
+    "file": "PantMale179.bmd",
+    "glow": [
+     1.0,
+     0.071,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 303
+   }
+  ],
+  "gloves": [
+   {
+    "id": "10_2",
+    "name": "Pad Gloves",
+    "group": 10,
+    "index": 2,
+    "file": "GloveMale03.bmd",
+    "glow": [
+     1.0,
+     0.284,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 22
+   },
+   {
+    "id": "10_3",
+    "name": "Legendary Gloves",
+    "group": 10,
+    "index": 3,
+    "file": "GloveMale04.bmd",
+    "glow": [
+     0,
+     0.5,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 19
+   },
+   {
+    "id": "10_4",
+    "name": "Bone Gloves",
+    "group": 10,
+    "index": 4,
+    "file": "GloveMale05.bmd",
+    "glow": [
+     1,
+     1,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 20
+   },
+   {
+    "id": "10_7",
+    "name": "Sphinx Gloves",
+    "group": 10,
+    "index": 7,
+    "file": "GloveMale08.bmd",
+    "glow": [
+     1.0,
+     0.565,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 19
+   },
+   {
+    "id": "10_18",
+    "name": "Grand Soul Gloves",
+    "group": 10,
+    "index": 18,
+    "file": "GloveMale19.bmd",
+    "glow": [
+     1,
+     1,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 19
+   },
+   {
+    "id": "10_22",
+    "name": "Dark Soul Gloves",
+    "group": 10,
+    "index": 22,
+    "file": "GloveMale23.bmd",
+    "glow": [
+     0.65,
+     0.45,
+     0.3
+    ],
+    "glow_src": "client",
+    "kb": 14
+   },
+   {
+    "id": "10_30",
+    "name": "Venom Mist Gloves",
+    "group": 10,
+    "index": 30,
+    "file": "HDK_GloveMale02.bmd",
+    "glow": [
+     0.37,
+     0.37,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 32
+   },
+   {
+    "id": "10_35",
+    "name": "Eclipse Gloves",
+    "group": 10,
+    "index": 35,
+    "file": "CW_GloveMale02.bmd",
+    "glow": [
+     0.6,
+     0.6,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 7
+   },
+   {
+    "id": "10_52",
+    "name": "Hades Gloves",
+    "group": 10,
+    "index": 52,
+    "file": "GloveMale53.bmd",
+    "glow": [
+     0.5,
+     0.5,
+     0.7
+    ],
+    "glow_src": "client",
+    "kb": 39
+   },
+   {
+    "id": "10_55",
+    "name": "Dark Devil Gloves",
+    "group": 10,
+    "index": 55,
+    "file": "GloveMale56.bmd",
+    "glow": [
+     1.0,
+     0.456,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 55
+   },
+   {
+    "id": "10_64",
+    "name": "Sphinx Gloves",
+    "group": 10,
+    "index": 64,
+    "file": "new_Glove03.bmd",
+    "glow": [
+     1.0,
+     0.664,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 31
+   },
+   {
+    "id": "10_69",
+    "name": "Legendary Gloves",
+    "group": 10,
+    "index": 69,
+    "file": "new_Glove08.bmd",
+    "glow": [
+     1.0,
+     0.755,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 31
+   },
+   {
+    "id": "10_99",
+    "name": "Bloodangel Wizard Gloves",
+    "group": 10,
+    "index": 99,
+    "file": "GloveMale99.bmd",
+    "glow": [
+     1.0,
+     0.493,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 31
+   },
+   {
+    "id": "10_107",
+    "name": "Soul Wizard Gloves",
+    "group": 10,
+    "index": 107,
+    "file": "GloveMale115.bmd",
+    "glow": [
+     1.0,
+     0.271,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 139
+   },
+   {
+    "id": "10_139",
+    "name": "Darkangel Wizard Gloves",
+    "group": 10,
+    "index": 139,
+    "file": "GloveMale103.bmd",
+    "glow": [
+     0.0,
+     0.387,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 69
+   },
+   {
+    "id": "10_151",
+    "name": "Holyangel Wizard Gloves",
+    "group": 10,
+    "index": 151,
+    "file": "GloveMale111.bmd",
+    "glow": [
+     1.0,
+     0.546,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 44
+   },
+   {
+    "id": "10_165",
+    "name": "Blue Eye Wizard Gloves",
+    "group": 10,
+    "index": 165,
+    "file": "GloveMale119.bmd",
+    "glow": [
+     0.0,
+     0.464,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 77
+   },
+   {
+    "id": "10_190",
+    "name": "Silver Heart Wizard Gloves",
+    "group": 10,
+    "index": 190,
+    "file": "GloveMale130.bmd",
+    "glow": [
+     1.0,
+     0.231,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 229
+   },
+   {
+    "id": "10_222",
+    "name": "Manticore Wizard Gloves",
+    "group": 10,
+    "index": 222,
+    "file": "GloveMale136.bmd",
+    "glow": [
+     0.0,
+     0.891,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 73
+   },
+   {
+    "id": "10_271",
+    "name": "Brilliant Wizard Gloves",
+    "group": 10,
+    "index": 271,
+    "file": "GloveMale149.bmd",
+    "glow": [
+     0.0,
+     0.903,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 92
+   },
+   {
+    "id": "10_285",
+    "name": "Apocalypse Wizard Gloves",
+    "group": 10,
+    "index": 285,
+    "file": "GloveMale157.bmd",
+    "glow": [
+     1.0,
+     0.265,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 159
+   },
+   {
+    "id": "10_319",
+    "name": "Lightning Wizard Gloves",
+    "group": 10,
+    "index": 319,
+    "file": "GloveMale163.bmd",
+    "glow": [
+     0.0,
+     0.466,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 90
+   },
+   {
+    "id": "10_356",
+    "name": "Temple Guard Wizard Gloves",
+    "group": 10,
+    "index": 356,
+    "file": "GloveMale173.bmd",
+    "glow": [
+     1.0,
+     0.591,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 165
+   },
+   {
+    "id": "10_411",
+    "name": "Imperial Wizard Gloves",
+    "group": 10,
+    "index": 411,
+    "file": "GloveMale179.bmd",
+    "glow": [
+     1.0,
+     0.167,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 188
+   }
+  ],
+  "boots": [
+   {
+    "id": "11_2",
+    "name": "Pad Boots",
+    "group": 11,
+    "index": 2,
+    "file": "BootMale03.bmd",
+    "glow": [
+     1.0,
+     0.436,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 20
+   },
+   {
+    "id": "11_3",
+    "name": "Legendary Boots",
+    "group": 11,
+    "index": 3,
+    "file": "BootMale04.bmd",
+    "glow": [
+     0,
+     0.5,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 19
+   },
+   {
+    "id": "11_4",
+    "name": "Bone Boots",
+    "group": 11,
+    "index": 4,
+    "file": "BootMale05.bmd",
+    "glow": [
+     1,
+     1,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 17
+   },
+   {
+    "id": "11_7",
+    "name": "Sphinx Boots",
+    "group": 11,
+    "index": 7,
+    "file": "BootMale08.bmd",
+    "glow": [
+     1.0,
+     0.526,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 17
+   },
+   {
+    "id": "11_18",
+    "name": "Grand Soul Boots",
+    "group": 11,
+    "index": 18,
+    "file": "BootMale19.bmd",
+    "glow": [
+     1,
+     1,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 18
+   },
+   {
+    "id": "11_22",
+    "name": "Dark Soul Boots",
+    "group": 11,
+    "index": 22,
+    "file": "BootMale23.bmd",
+    "glow": [
+     0.65,
+     0.45,
+     0.3
+    ],
+    "glow_src": "client",
+    "kb": 17
+   },
+   {
+    "id": "11_30",
+    "name": "Venom Mist Boots",
+    "group": 11,
+    "index": 30,
+    "file": "HDK_BootMale02.bmd",
+    "glow": [
+     0.37,
+     0.37,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 45
+   },
+   {
+    "id": "11_35",
+    "name": "Eclipse Boots",
+    "group": 11,
+    "index": 35,
+    "file": "CW_BootMale02.bmd",
+    "glow": [
+     0.6,
+     0.6,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 8
+   },
+   {
+    "id": "11_52",
+    "name": "Hades Boots",
+    "group": 11,
+    "index": 52,
+    "file": "BootMale53.bmd",
+    "glow": [
+     0.5,
+     0.5,
+     0.7
+    ],
+    "glow_src": "client",
+    "kb": 39
+   },
+   {
+    "id": "11_55",
+    "name": "Dark Devil Boots",
+    "group": 11,
+    "index": 55,
+    "file": "BootMale56.bmd",
+    "glow": [
+     1.0,
+     0.464,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 40
+   },
+   {
+    "id": "11_64",
+    "name": "Sphinx Boots",
+    "group": 11,
+    "index": 64,
+    "file": "new_Boot03.bmd",
+    "glow": [
+     1.0,
+     0.618,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 29
+   },
+   {
+    "id": "11_69",
+    "name": "Legendary Boots",
+    "group": 11,
+    "index": 69,
+    "file": "new_Boot08.bmd",
+    "glow": [
+     1.0,
+     0.677,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 34
+   },
+   {
+    "id": "11_99",
+    "name": "Bloodangel Wizard Boots",
+    "group": 11,
+    "index": 99,
+    "file": "BootMale99.bmd",
+    "glow": [
+     1.0,
+     0.432,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 43
+   },
+   {
+    "id": "11_107",
+    "name": "Soul Wizard Boots",
+    "group": 11,
+    "index": 107,
+    "file": "BootMale115.bmd",
+    "glow": [
+     1.0,
+     0.434,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 40
+   },
+   {
+    "id": "11_139",
+    "name": "Darkangel Wizard Boots",
+    "group": 11,
+    "index": 139,
+    "file": "BootMale103.bmd",
+    "glow": [
+     0.0,
+     0.388,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 69
+   },
+   {
+    "id": "11_151",
+    "name": "Holyangel Wizard Boots",
+    "group": 11,
+    "index": 151,
+    "file": "BootMale111.bmd",
+    "glow": [
+     1.0,
+     0.461,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 43
+   },
+   {
+    "id": "11_165",
+    "name": "Blue Eye Wizard Boots",
+    "group": 11,
+    "index": 165,
+    "file": "BootMale119.bmd",
+    "glow": [
+     0.0,
+     0.381,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 59
+   },
+   {
+    "id": "11_190",
+    "name": "Silver Heart Wizard Boots",
+    "group": 11,
+    "index": 190,
+    "file": "BootMale130.bmd",
+    "glow": [
+     0.688,
+     0.0,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 147
+   },
+   {
+    "id": "11_222",
+    "name": "Manticore Wizard Boots",
+    "group": 11,
+    "index": 222,
+    "file": "BootMale136.bmd",
+    "glow": [
+     0.0,
+     0.871,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 74
+   },
+   {
+    "id": "11_271",
+    "name": "Brilliant Wizard Boots",
+    "group": 11,
+    "index": 271,
+    "file": "BootMale149.bmd",
+    "glow": [
+     0.0,
+     0.905,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 86
+   },
+   {
+    "id": "11_285",
+    "name": "Apocalypse Wizard Boots",
+    "group": 11,
+    "index": 285,
+    "file": "BootMale157.bmd",
+    "glow": [
+     1.0,
+     0.176,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 62
+   },
+   {
+    "id": "11_319",
+    "name": "Lightning Wizard Boots",
+    "group": 11,
+    "index": 319,
+    "file": "BootMale163.bmd",
+    "glow": [
+     0.0,
+     0.474,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 97
+   },
+   {
+    "id": "11_356",
+    "name": "Temple Guard Wizard Boots",
+    "group": 11,
+    "index": 356,
+    "file": "BootMale173.bmd",
+    "glow": [
+     1.0,
+     0.568,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 164
+   },
+   {
+    "id": "11_411",
+    "name": "Imperial Wizard Boots",
+    "group": 11,
+    "index": 411,
+    "file": "BootMale179.bmd",
+    "glow": [
+     1.0,
+     0.057,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 245
+   }
+  ],
+  "right": [
+   {
+    "id": "0_0",
+    "name": "Kris",
+    "group": 0,
+    "index": 0,
+    "file": "sword01.bmd",
+    "glow": [
+     1.0,
+     0.5,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 8
+   },
+   {
+    "id": "0_1",
+    "name": "Short Sword",
+    "group": 0,
+    "index": 1,
+    "file": "sword02.bmd",
+    "glow": [
+     1.0,
+     0.7,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 10
+   },
+   {
+    "id": "0_5",
+    "name": "Blade",
+    "group": 0,
+    "index": 5,
+    "file": "sword06.bmd",
+    "glow": [
+     0.0,
+     0.105,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 21
+   },
+   {
+    "id": "0_41",
+    "name": "Pandora Pick (two-handed)",
+    "group": 0,
+    "index": 41,
+    "file": "cokcangki.bmd",
+    "glow": [
+     1.0,
+     0.364,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 40
+   },
+   {
+    "id": "1_0",
+    "name": "Small Axe",
+    "group": 1,
+    "index": 0,
+    "file": "axe01.bmd",
+    "glow": [
+     1.0,
+     0.457,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 7
+   },
+   {
+    "id": "1_1",
+    "name": "Hand Axe",
+    "group": 1,
+    "index": 1,
+    "file": "axe02.bmd",
+    "glow": [
+     1.0,
+     0.391,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 8
+   },
+   {
+    "id": "1_4",
+    "name": "Elven Axe",
+    "group": 1,
+    "index": 4,
+    "file": "axe05.bmd",
+    "glow": [
+     1.0,
+     0.381,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 8
+   },
+   {
+    "id": "1_8",
+    "name": "Crescent Axe",
+    "group": 1,
+    "index": 8,
+    "file": "axe09.bmd",
+    "glow": [
+     1,
+     0.5,
+     0
+    ],
+    "glow_src": "default",
+    "kb": 13
+   },
+   {
+    "id": "2_4",
+    "name": "Crystal Morning Star",
+    "group": 2,
+    "index": 4,
+    "file": "mace05.bmd",
+    "glow": [
+     0.0,
+     0.57,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 17
+   },
+   {
+    "id": "2_5",
+    "name": "Crystal Sword",
+    "group": 2,
+    "index": 5,
+    "file": "mace06.bmd",
+    "glow": [
+     0.0,
+     0.62,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 19
+   },
+   {
+    "id": "5_0",
+    "name": "Skull Staff",
+    "group": 5,
+    "index": 0,
+    "file": "staff01.bmd",
+    "glow": [
+     1.0,
+     0.617,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 17
+   },
+   {
+    "id": "5_1",
+    "name": "Angelic Staff",
+    "group": 5,
+    "index": 1,
+    "file": "staff02.bmd",
+    "glow": [
+     1.0,
+     0.404,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 9
+   },
+   {
+    "id": "5_2",
+    "name": "Serpent Staff",
+    "group": 5,
+    "index": 2,
+    "file": "staff03.bmd",
+    "glow": [
+     1.0,
+     0.545,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 13
+   },
+   {
+    "id": "5_3",
+    "name": "Thunder Staff",
+    "group": 5,
+    "index": 3,
+    "file": "staff04.bmd",
+    "glow": [
+     0.249,
+     0.0,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 13
+   },
+   {
+    "id": "5_4",
+    "name": "Gorgon Staff",
+    "group": 5,
+    "index": 4,
+    "file": "staff05.bmd",
+    "glow": [
+     1.0,
+     0.487,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 17
+   },
+   {
+    "id": "5_5",
+    "name": "Legendary Staff",
+    "group": 5,
+    "index": 5,
+    "file": "staff06.bmd",
+    "glow": [
+     0,
+     0.5,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 25
+   },
+   {
+    "id": "5_6",
+    "name": "Staff of Resurrection",
+    "group": 5,
+    "index": 6,
+    "file": "staff07.bmd",
+    "glow": [
+     1.0,
+     0.016,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 38
+   },
+   {
+    "id": "5_7",
+    "name": "Chaos Lightning Staff",
+    "group": 5,
+    "index": 7,
+    "file": "staff08.bmd",
+    "glow": [
+     0.0,
+     0.354,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 23
+   },
+   {
+    "id": "5_8",
+    "name": "Staff of Destruction",
+    "group": 5,
+    "index": 8,
+    "file": "staff09.bmd",
+    "glow": [
+     0.0,
+     0.988,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 8
+   },
+   {
+    "id": "5_9",
+    "name": "Dragon Soul Staff",
+    "group": 5,
+    "index": 9,
+    "file": "staff10.bmd",
+    "glow": [
+     1,
+     1,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 26
+   },
+   {
+    "id": "5_10",
+    "name": "Divine Staff of the Archangel",
+    "group": 5,
+    "index": 10,
+    "file": "staff11.bmd",
+    "glow": [
+     1.0,
+     0.116,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 23
+   },
+   {
+    "id": "5_11",
+    "name": "Staff of Kundun",
+    "group": 5,
+    "index": 11,
+    "file": "staff12.bmd",
+    "glow": [
+     0.65,
+     0.45,
+     0.3
+    ],
+    "glow_src": "client",
+    "kb": 46
+   },
+   {
+    "id": "5_12",
+    "name": "Grand Viper Staff",
+    "group": 5,
+    "index": 12,
+    "file": "HDK_Staff.bmd",
+    "glow": [
+     0.37,
+     0.37,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 33
+   },
+   {
+    "id": "5_13",
+    "name": "Platina Wing Staff",
+    "group": 5,
+    "index": 13,
+    "file": "CW_Staff.bmd",
+    "glow": [
+     0.6,
+     0.6,
+     0.6
+    ],
+    "glow_src": "client",
+    "kb": 51
+   },
+   {
+    "id": "5_31",
+    "name": "Inberial Staff",
+    "group": 5,
+    "index": 31,
+    "file": "Staff_32.bmd",
+    "glow": [
+     0.37,
+     0.37,
+     1
+    ],
+    "glow_src": "client",
+    "kb": 68
+   },
+   {
+    "id": "5_33",
+    "name": "Chrome Staff",
+    "group": 5,
+    "index": 33,
+    "file": "gamble_wand.bmd",
+    "glow": [
+     0.8,
+     0.6,
+     0.2
+    ],
+    "glow_src": "client",
+    "kb": 61
+   },
+   {
+    "id": "5_35",
+    "name": "Miracle Staff",
+    "group": 5,
+    "index": 35,
+    "file": "MiracleStaff.bmd",
+    "glow": [
+     1.0,
+     0.106,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 171
+   },
+   {
+    "id": "5_37",
+    "name": "Spite Staff",
+    "group": 5,
+    "index": 37,
+    "file": "kerberos_spear_dark_road.bmd",
+    "glow": [
+     1.0,
+     0.373,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 85
+   },
+   {
+    "id": "5_41",
+    "name": "Bloodangel Staff",
+    "group": 5,
+    "index": 41,
+    "file": "bloodangelstaff01.bmd",
+    "glow": [
+     1.0,
+     0.176,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 68
+   },
+   {
+    "id": "5_49",
+    "name": "Blessed Divine Staff of the Archangel",
+    "group": 5,
+    "index": 49,
+    "file": "absolute02_staff.bmd",
+    "glow": [
+     0.0,
+     0.315,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 282
+   },
+   {
+    "id": "5_51",
+    "name": "Darkangel Staff",
+    "group": 5,
+    "index": 51,
+    "file": "Darkangel_Staff.bmd",
+    "glow": [
+     1.0,
+     0.0,
+     0.632
+    ],
+    "glow_src": "estimated",
+    "kb": 95
+   },
+   {
+    "id": "5_53",
+    "name": "Holyangel Staff",
+    "group": 5,
+    "index": 53,
+    "file": "HolyAngelStaff.bmd",
+    "glow": [
+     0.0,
+     0.92,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 528
+   },
+   {
+    "id": "5_55",
+    "name": "Soul Staff",
+    "group": 5,
+    "index": 55,
+    "file": "sd_SoulWizardStaff01_max7.bmd",
+    "glow": [
+     1.0,
+     0.286,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 192
+   },
+   {
+    "id": "5_61",
+    "name": "Blue Eye Staff",
+    "group": 5,
+    "index": 61,
+    "file": "blue_eye_ws.bmd",
+    "glow": [
+     0.0,
+     0.619,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 181
+   },
+   {
+    "id": "5_64",
+    "name": "Silver Heart Staff",
+    "group": 5,
+    "index": 64,
+    "file": "mastery_staff.bmd",
+    "glow": [
+     1.0,
+     0.0,
+     0.432
+    ],
+    "glow_src": "estimated",
+    "kb": 166
+   },
+   {
+    "id": "5_95",
+    "name": "Manticore Staff",
+    "group": 5,
+    "index": 95,
+    "file": "master7_staff.bmd",
+    "glow": [
+     0.0,
+     0.501,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 88
+   },
+   {
+    "id": "5_99",
+    "name": "Brilliant Staff",
+    "group": 5,
+    "index": 99,
+    "file": "staff_effect_8cha.bmd",
+    "glow": [
+     1.0,
+     0.0,
+     0.433
+    ],
+    "glow_src": "estimated",
+    "kb": 133
+   },
+   {
+    "id": "5_104",
+    "name": "Apocalypse Staff",
+    "group": 5,
+    "index": 104,
+    "file": "apocalypse_staff.bmd",
+    "glow": [
+     1.0,
+     0.31,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 226
+   },
+   {
+    "id": "5_144",
+    "name": "Lightning Staff",
+    "group": 5,
+    "index": 144,
+    "file": "lightning_staff.bmd",
+    "glow": [
+     0.0,
+     0.376,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 279
+   },
+   {
+    "id": "5_151",
+    "name": "Temple Guard Wizard Staff",
+    "group": 5,
+    "index": 151,
+    "file": "Templeguard_staff.bmd",
+    "glow": [
+     1.0,
+     0.121,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 213
+   },
+   {
+    "id": "5_160",
+    "name": "Imperial Wizard Staff",
+    "group": 5,
+    "index": 160,
+    "file": "Imperial_staff.bmd",
+    "glow": [
+     1.0,
+     0.0,
+     0.607
+    ],
+    "glow_src": "estimated",
+    "kb": 213
+   }
+  ],
+  "left": [
+   {
+    "id": "6_0",
+    "name": "Small Shield",
+    "group": 6,
+    "index": 0,
+    "file": "shield01.bmd",
+    "glow": [
+     1.0,
+     0.519,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 7
+   },
+   {
+    "id": "6_4",
+    "name": "Buckler",
+    "group": 6,
+    "index": 4,
+    "file": "shield05.bmd",
+    "glow": [
+     1,
+     0.5,
+     0
+    ],
+    "glow_src": "default",
+    "kb": 12
+   },
+   {
+    "id": "6_6",
+    "name": "Skull Shield",
+    "group": 6,
+    "index": 6,
+    "file": "shield07.bmd",
+    "glow": [
+     1.0,
+     0.291,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 12
+   },
+   {
+    "id": "6_14",
+    "name": "Legendary Shield",
+    "group": 6,
+    "index": 14,
+    "file": "shield15.bmd",
+    "glow": [
+     0.0,
+     0.222,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 13
+   },
+   {
+    "id": "6_15",
+    "name": "Grand Soul Shield",
+    "group": 6,
+    "index": 15,
+    "file": "shield16.bmd",
+    "glow": [
+     0.0,
+     0.38,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 34
+   },
+   {
+    "id": "6_20",
+    "name": "Guardian Shield",
+    "group": 6,
+    "index": 20,
+    "file": "Shield_21.bmd",
+    "glow": [
+     0.5,
+     0.5,
+     0.7
+    ],
+    "glow_src": "client",
+    "kb": 77
+   },
+   {
+    "id": "6_24",
+    "name": "Dark Devil Shield",
+    "group": 6,
+    "index": 24,
+    "file": "darkdevilS.bmd",
+    "glow": [
+     1.0,
+     0.287,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 140
+   }
+  ],
+  "wing": [
+   {
+    "id": "12_1",
+    "name": "Wings of Heaven",
+    "group": 12,
+    "index": 1,
+    "file": "Wing02.bmd",
+    "glow": [
+     1,
+     0.5,
+     0
+    ],
+    "glow_src": "default",
+    "kb": 9,
+    "no_level": true
+   },
+   {
+    "id": "12_4",
+    "name": "Wings of Soul",
+    "group": 12,
+    "index": 4,
+    "file": "Wing05.bmd",
+    "glow": [
+     0.0,
+     0.031,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 41,
+    "no_level": true
+   },
+   {
+    "id": "12_29",
+    "name": "Growth Wings",
+    "group": 12,
+    "index": 29,
+    "file": "chaoswing_growth.bmd",
+    "glow": [
+     1.0,
+     0.241,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 80,
+    "no_level": true
+   },
+   {
+    "id": "12_37",
+    "name": "Wing of Eternal",
+    "group": 12,
+    "index": 37,
+    "file": "Wing09.bmd",
+    "glow": [
+     1,
+     0.5,
+     0
+    ],
+    "glow_src": "default",
+    "kb": 54,
+    "no_level": true,
+    "sprites": [
+     {
+      "sprite": "light",
+      "bones": [
+       24,
+       31,
+       15,
+       8,
+       53,
+       35
+      ],
+      "scale": {
+       "shape": "bounce",
+       "from": 1.3,
+       "to": 1.5,
+       "seconds": 1.047197551
+      },
+      "color": [
+       {
+        "shape": "bounce",
+        "from": 0.5,
+        "to": 0.8,
+        "seconds": 1.047197551
+       },
+       {
+        "shape": "bounce",
+        "from": 0.5,
+        "to": 0.8,
+        "seconds": 1.047197551
+       },
+       {
+        "shape": "bounce",
+        "from": 0.6,
+        "to": 0.9,
+        "seconds": 1.047197551
+       }
+      ]
+     },
+     {
+      "sprite": "light",
+      "bones": [
+       22,
+       23,
+       25,
+       29,
+       30,
+       28,
+       32,
+       13,
+       16,
+       14,
+       12,
+       9,
+       7,
+       6,
+       57,
+       58,
+       40,
+       39
+      ],
+      "scale": {
+       "shape": "bounce",
+       "from": 1.5,
+       "to": 1.7,
+       "seconds": 1.047197551
+      },
+      "color": [
+       0.1,
+       0.1,
+       0.9
+      ]
+     },
+     {
+      "sprite": "light",
+      "bones": [
+       56,
+       38,
+       51,
+       45
+      ],
+      "scale": {
+       "shape": "bounce",
+       "from": 0.5,
+       "to": 0.7,
+       "seconds": 1.047197551
+      },
+      "color": [
+       0.1,
+       0.1,
+       0.9
+      ]
+     }
+    ]
+   },
+   {
+    "id": "12_133",
+    "name": "Small Wings of Heaven",
+    "group": 12,
+    "index": 133,
+    "file": "angel_wing.bmd",
+    "glow": [
+     1,
+     0.5,
+     0
+    ],
+    "glow_src": "default",
+    "kb": 9,
+    "no_level": true
+   },
+   {
+    "id": "12_180",
+    "name": "Wings of Virtue",
+    "group": 12,
+    "index": 180,
+    "file": "Wing501.bmd",
+    "glow": [
+     0.0,
+     0.731,
+     1.0
+    ],
+    "glow_src": "estimated",
+    "kb": 252,
+    "no_level": true
+   },
+   {
+    "id": "12_264",
+    "name": "Wings of Magic",
+    "group": 12,
+    "index": 264,
+    "file": "magic_wing.bmd",
+    "glow": [
+     1.0,
+     0.336,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 121,
+    "no_level": true
+   },
+   {
+    "id": "12_266",
+    "name": "Wings of Conqueror",
+    "group": 12,
+    "index": 266,
+    "file": "ConquerorWing.bmd",
+    "glow": [
+     1.0,
+     0.521,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 134,
+    "no_level": true
+   },
+   {
+    "id": "12_267",
+    "name": "Wings of Angel and Devil",
+    "group": 12,
+    "index": 267,
+    "file": "angel_devil_wing.bmd",
+    "glow": [
+     1.0,
+     0.142,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 131,
+    "no_level": true
+   },
+   {
+    "id": "12_414",
+    "name": "Wings of Elysium",
+    "group": 12,
+    "index": 414,
+    "file": "Wing401.bmd",
+    "glow": [
+     1.0,
+     0.267,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 132,
+    "no_level": true
+   },
+   {
+    "id": "12_480",
+    "name": "Wings of Authority",
+    "group": 12,
+    "index": 480,
+    "file": "WingsOfPower.bmd",
+    "glow": [
+     1.0,
+     0.498,
+     0.0
+    ],
+    "glow_src": "estimated",
+    "kb": 267,
+    "no_level": true
+   }
+  ]
+ },
+ "body_default": {
+  "helm": "body_DW_helm",
+  "armor": "body_DW_armor",
+  "pants": "body_DW_pants",
+  "gloves": "body_DW_gloves",
+  "boots": "body_DW_boots"
+ },
+ "default": {
+  "helm": "7_319",
+  "armor": "8_319",
+  "pants": "9_319",
+  "gloves": "10_319",
+  "boots": "11_319",
+  "right": "5_144",
+  "left": null,
+  "wing": "12_37"
+ },
+ "sprite_files": {
+  "light": "sprites/light.jpg"
+ },
+ "stance": {
+  "default": {
+   "ground": 1,
+   "fly": 11
+  },
+  "by_group": {
+   "5": {
+    "ground": 4,
+    "fly": 11
+   },
+   "0": {
+    "ground": 4,
+    "fly": 11
+   },
+   "1": {
+    "ground": 4,
+    "fly": 11
+   },
+   "2": {
+    "ground": 4,
+    "fly": 11
+   }
+  },
+  "by_item": {
+   "5_1": {
+    "ground": 7,
+    "fly": 11
+   },
+   "5_2": {
+    "ground": 7,
+    "fly": 11
+   },
+   "5_3": {
+    "ground": 7,
+    "fly": 11
+   },
+   "5_4": {
+    "ground": 7,
+    "fly": 11
+   },
+   "5_7": {
+    "ground": 7,
+    "fly": 11
+   },
+   "5_8": {
+    "ground": 7,
+    "fly": 11
+   },
+   "5_37": {
+    "ground": 7,
+    "fly": 11
+   },
+   "0_41": {
+    "ground": 5,
+    "fly": 11
+   },
+   "1_8": {
+    "ground": 5,
+    "fly": 11
+   },
+   "2_4": {
+    "ground": 5,
+    "fly": 11
+   },
+   "2_5": {
+    "ground": 5,
+    "fly": 11
+   }
+  }
+ },
+ "play_speed": {
+  "1": 0.28,
+  "4": 0.26,
+  "5": 0.24,
+  "7": 0.28,
+  "11": 0.28,
+  "34": 0.3,
+  "72": 0.25,
+  "73": 0.3,
+  "146": 0.29,
+  "147": 0.29,
+  "153": 0.6,
+  "154": 0.5
+ },
+ "skills": [
+  {
+   "key": "inferno",
+   "en": "Inferno",
+   "vn": "Hỏa Ngục",
+   "action": 153,
+   "fx": "inferno",
+   "source": "client",
+   "tail": 1.4
+  },
+  {
+   "key": "nova",
+   "en": "Nova",
+   "vn": "Tân Tinh",
+   "action": 72,
+   "fx": "nova",
+   "source": "client",
+   "tail": 3.0
+  },
+  {
+   "key": "ice_storm",
+   "en": "Ice Storm",
+   "vn": "Bão Băng",
+   "action": 146,
+   "fx": "ice_storm",
+   "source": "client",
+   "tail": 1.6
+  },
+  {
+   "key": "meteor_storm",
+   "en": "Meteor Storm",
+   "vn": "Bão Thiên Thạch",
+   "action": 154,
+   "fx": "meteor_storm",
+   "source": "estimated",
+   "tail": 2.0
+  },
+  {
+   "key": "soul_seeker",
+   "en": "Soul Seeker",
+   "vn": "Truy Hồn",
+   "action": 146,
+   "fx": "soul_seeker",
+   "source": "estimated",
+   "tail": 1.6
+  },
+  {
+   "key": "hellfire",
+   "en": "Hellfire",
+   "vn": "Hỏa Diệm Sơn",
+   "action": 154,
+   "fx": "hellfire",
+   "source": "client",
+   "tail": 1.8
+  },
+  {
+   "key": "evil_spirit",
+   "en": "Evil Spirit",
+   "vn": "Ác Linh",
+   "action": 146,
+   "fx": "evil_spirit",
+   "source": "client",
+   "tail": 2.2
+  },
+  {
+   "key": "decay",
+   "en": "Decay",
+   "vn": "Phân Hủy",
+   "action": 146,
+   "fx": "decay",
+   "source": "client",
+   "tail": 2.2
+  },
+  {
+   "key": "meteorite",
+   "en": "Meteorite",
+   "vn": "Thiên Thạch",
+   "action": 146,
+   "fx": "meteorite",
+   "source": "client",
+   "tail": 1.8
+  },
+  {
+   "key": "lightning",
+   "en": "Lightning",
+   "vn": "Sấm Sét",
+   "action": 146,
+   "fx": "lightning",
+   "source": "client",
+   "tail": 0.6
+  }
+ ]
+}
