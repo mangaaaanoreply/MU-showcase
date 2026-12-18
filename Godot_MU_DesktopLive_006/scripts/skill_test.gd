@@ -2,12 +2,13 @@
 ## saved at the given times after the cast.
 ## godot --path <006> res://scenes/skill_test.tscn -- --cls=DW --skill=flame [--shots=0.4,0.8 --shot_prefix=D:/x/s]
 ##       [--autoshot=<png> --t=<s>] [--density=1.3] [--seed=1] [--dist=500] [--side=0] [--yaw=-20] [--pitch=22]
-##       [--zoom=1] [--wing=none|12_37] [--right=..] [--stay]
+##       [--zoom=1] [--wing=none|12_37] [--right=..] [--stay] [--wait=0.5] [--warm=1]
 ## Without --skill the hero only idles (--action=N: loops that player action, e.g. 39 = sword attack), with
 ## --mid=x,y,z as the camera target: weapon looks and attack trails. --walk=R: the hero walks (action 15) around a
 ## circle of R metres about the origin at --speed m/s (default 2), so world-space trails (joint ribbons) stretch out.
 ## --dist/--side: target position in MU units (forward / sideways from the hero). --density sets FxLib.density
 ## (1.0 = client counts) for before/after comparisons; --seed seeds the cast's RNG so both runs match.
+## --wait: seconds before the cast; --warm=t: fx_warm.gd loads the class's effects from second t (first-cast hitch).
 extends Node3D
 
 var args := {}
@@ -96,6 +97,9 @@ func _ready() -> void:
 	var pitch := deg_to_rad(float(args.get("pitch", "22")))
 	cam.position = mid + Vector3(cos(yaw) * cos(pitch), sin(pitch), sin(yaw) * cos(pitch)) * span
 	cam.look_at(mid)
+	_wait = float(args.get("wait", "0.5"))
+	if args.has("warm"):
+		get_tree().create_timer(float(args["warm"])).timeout.connect(func(): preload("res://scripts/fx/fx_warm.gd").start(self, [cls]))
 	if args.has("shots"):
 		_shots = String(args["shots"]).split(",")
 	elif args.has("autoshot"):

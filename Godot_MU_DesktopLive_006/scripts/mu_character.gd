@@ -533,6 +533,9 @@ func equip(slot: String, id: String) -> void:
 		att.bone_name = skel.get_bone_name(int(catalog["bones"][slot]))
 		skel.add_child(att)
 		_nodes[slot].append(att)
+		var hold := Node3D.new()   # identity in the hand, the client's back link matrix on the back (_place_weapon)
+		hold.name = "Hold"
+		att.add_child(hold)
 		# weapons with their own animation (weapon_looks.json "anim": orbiting parts of the newer scepters / staffs,
 		# idle action of the newer bows, the client's animated swords / maces): skinned to their own skeleton, whose
 		# rest is action 0 frame 0 (the pose the vertices are baked in), so the binds are the inverse rest poses
@@ -540,7 +543,7 @@ func equip(slot: String, id: String) -> void:
 		var wskel: Skeleton3D = null
 		if not wa.is_empty() and m.bone_count() > 0 and m.has_action(int(wa["action"])):
 			wskel = m.build_skeleton(0)
-			att.add_child(wskel)
+			hold.add_child(wskel)
 			var wskin := Skin.new()
 			for b in wskel.get_bone_count():
 				wskin.add_bind(b, wskel.get_bone_global_rest(b).affine_inverse())
@@ -552,12 +555,14 @@ func equip(slot: String, id: String) -> void:
 			_weapon_anim[slot] = {"skel": wskel, "mub": m, "action": int(wa["action"]), "speed": float(wa["speed"]), "t": 0.0}
 		else:
 			for e in m.build_meshes(false):
-				att.add_child(_mesh_instance(e, slot, true))
+				hold.add_child(_mesh_instance(e, slot, true))
 		if MuWeaponFx.has_fx(String(it.get("id", ""))):   # client RenderLinkObject flares / particles / joints
 			var wfx := MuWeaponFx.create(self, slot, String(it["id"]))
 			wfx.wskel = wskel
 			add_child(wfx)
 			_nodes[slot].append(wfx)
+		if weapons_on_back:
+			_place_weapon(slot)
 		if _weapon_blur == null:
 			_weapon_blur = MuWeaponBlur.new()
 			_weapon_blur.ch = self
@@ -574,6 +579,90 @@ static func _link_transform(a: Vector3, pos: Vector3) -> Transform3D:
 	var basis := Basis(Vector3(0, 0, 1), deg_to_rad(a.z)) * Basis(Vector3(0, 1, 0), deg_to_rad(a.y)) \
 		* Basis(Vector3(1, 0, 0), deg_to_rad(a.x))
 	return Transform3D(basis, pos)
+
+
+# ------------------------------------------------------------------ weapons on the back
+## The client carries the hand weapons on the back (ZzzCharacter.cpp RenderCharacterBackItem): in a safe zone, and
+## anywhere during the chat gestures PLAYER_GREETING1..PLAYER_SALUTE1 (newer sources also PLAYER_POINT_DANCE). Each
+## weapon hangs from the back bone 47 through RenderLinkObject's Link matrix (back_transform); its own animation stops
+## at action 0 frame 0 (t_Part), its effects follow it. Switched by set_weapons_on_back (the showcase's emotes).
+var weapons_on_back := false
+
+
+func set_weapons_on_back(on: bool) -> void:
+	if on == weapons_on_back:
+		return
+	weapons_on_back = on
+	for slot in ["right", "left"]:
+		_place_weapon(slot)
+
+
+## Moves the hand item of `slot` to its hand bone or to the back (weapons_on_back), with its effects.
+func _place_weapon(slot: String) -> void:
+	var it: Dictionary = equipped.get(slot, {})
+	var back := weapons_on_back and not it.is_empty()
+	var bone := int(catalog["bones"]["back"] if back else catalog["bones"][slot])
+	var xf := back_transform(it, slot == "right") if back else Transform3D.IDENTITY
+	for n in _nodes.get(slot, []):
+		if n is BoneAttachment3D:
+			(n as BoneAttachment3D).bone_name = skel.get_bone_name(bone)
+			var hold := n.get_node_or_null("Hold") as Node3D
+			if hold != null:
+				hold.transform = xf
+		elif n is MuWeaponFx:
+			(n as MuWeaponFx).link_bone = bone
+			(n as MuWeaponFx).link_xf = xf
+	if back and _weapon_anim.has(slot) and is_instance_valid(_weapon_anim[slot]["skel"]):
+		(_weapon_anim[slot]["skel"] as Skeleton3D).reset_bone_poses()   # t_Part: action 0 frame 0 = the rest
+
+
+## RenderLinkObject's Link matrix of hand item `it` on the back bone (right = Weapon[0], the right hand): per weapon
+## type an AngleMatrix + offset; a left-hand item that is no shield (nor Arrow Viper Bow BOW+20, nor Dark Stinger
+## BOW+23, which the client draws through its own call with the default bRightHandItem = true) is turned on by
+## (145, 0, 275) + (0, 10, -30) through R_ConcatTransforms(Matrix, mNewRot, Matrix), whose output aliases its first
+## input: every row is computed from its own entries already overwritten (the client's sheared cross; checked by
+## posing the client BMDs, scratchpad back.py).
+static func back_transform(it: Dictionary, right: bool) -> Transform3D:
+	var g := int(it.get("group", -1))
+	var i := int(it.get("index", -1))
+	var m: Transform3D
+	if g == 4 and ((i >= 8 and i < 15) or i == 16 or i == 18 or i == 19):   # crossbows
+		m = _link_transform(Vector3(0, 20, 180), Vector3(-10, 8, 40))
+	elif g == 4 and i == 20:
+		m = _link_transform(Vector3(-60, 0, -80), Vector3(-5, 20, 0))
+	elif g == 4 and i == 23:
+		m = _link_transform(Vector3(-60, 0, -80), Vector3(-5, 20, -5))
+	elif g == 4 and i == 24:
+		m = _link_transform(Vector3(90, 0, -80), Vector3(10, 20, -5))
+	elif g == 4:
+		m = _link_transform(Vector3(70, 0, 90), Vector3(-10, 5, 10))
+	elif g == 5 and i == 9:
+		m = _link_transform(Vector3(110, 180, 90), Vector3(-10, 5, -10))
+	elif g == 5 and i == 8:
+		m = _link_transform(Vector3(70, 0, 90), Vector3(-10, 5, 10))
+	elif g == 6 and i == 16:
+		m = _link_transform(Vector3(30, 0, 90), Vector3(-20, 0, -20))
+	elif g == 6 and (i == 14 or i == 15):
+		m = _link_transform(Vector3(50, 0, 90), Vector3(-28, 0, -25))
+	elif g == 6 and i == 6:
+		m = _link_transform(Vector3(30, 0, 90), Vector3(-15, 0, -25))
+	elif g == 6:
+		m = _link_transform(Vector3(70, 0, 90), Vector3(-10, 0, 0))
+	else:
+		m = _link_transform(Vector3(70, 0, 90), Vector3(-20, 5, 40))
+	if right or g == 6 or (g == 4 and (i == 20 or i == 23)):   # Dark Stinger: drawn with bRightHandItem's default
+		return m
+	var n := _link_transform(Vector3(145, 0, 275), Vector3(0, 10, -30))
+	var a := [[], [], []]   # rows of m, 3x4
+	for r in 3:
+		a[r] = [m.basis.x[r], m.basis.y[r], m.basis.z[r], m.origin[r]]
+	var b := [n.basis.x, n.basis.y, n.basis.z, n.origin]   # columns of n
+	for r in 3:
+		for c in 4:
+			var v: float = a[r][0] * b[c][0] + a[r][1] * b[c][1] + a[r][2] * b[c][2]
+			a[r][c] = v + (a[r][3] if c == 3 else 0.0)
+	return Transform3D(Vector3(a[0][0], a[1][0], a[2][0]), Vector3(a[0][1], a[1][1], a[2][1]),
+		Vector3(a[0][2], a[1][2], a[2][2]), Vector3(a[0][3], a[1][3], a[2][3]))
 
 
 ## Meshes (with this slot's level materials) of the equipped item, for effects that draw a copy of the
@@ -1448,6 +1537,8 @@ func _process(delta: float) -> void:
 
 ## Weapon models with their own animation loop their action at the client's weapon PlaySpeed (keys per tick).
 func _animate_weapons(delta: float) -> void:
+	if weapons_on_back:   # held at the rest pose on the back (_place_weapon)
+		return
 	for slot in _weapon_anim:
 		var w: Dictionary = _weapon_anim[slot]
 		var sk: Skeleton3D = w["skel"]

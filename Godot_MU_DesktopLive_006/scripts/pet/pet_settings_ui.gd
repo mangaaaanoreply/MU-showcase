@@ -24,10 +24,20 @@ var rank := {}               # item id -> [primary, secondary] weak -> strong (d
 var nums := {}               # setting key -> {"sl": HSlider (optional), "sp": SpinBox, "div": shown value / setting}
 var checks := {}             # setting key -> CheckBox
 var mode_opt: OptionButton
+var sc_box: VBoxContainer    # rows of setting showcase_classes
+var _sc_order: Array = []    # every class in the order its row is listed (the chosen ones first)
 var _bg: StyleBoxFlat        # window background: alpha = ui_opacity
 var _card: StyleBoxFlat      # section cards
 var _syncing := false        # a slider and its number box are copying each other's value
 var _shot_i := 0             # test (--shots, desktop): screenshots of this window
+var _cfg_msg: Label          # result line of the configuration export / import
+## Result line shown under the configuration buttons (pet_main sets it after an import rebuilt this window).
+var cfg_msg_text := "":
+	set(v):
+		cfg_msg_text = v
+		if _cfg_msg != null:
+			_cfg_msg.text = v
+			_cfg_msg.visible = v != ""
 
 
 func _ready() -> void:
@@ -447,6 +457,8 @@ func _on_setting(k: String) -> void:
 		(checks[k] as CheckBox).set_pressed_no_signal(bool(S.d[k]))
 	if k == "scenery" and mode_opt != null:
 		mode_opt.select(1 if bool(S.d["scenery"]) else 0)
+	if k == "showcase_classes":
+		_fill_showcase_classes()
 	if nums.has(k):
 		var n: Dictionary = nums[k]
 		var v := float(S.d[k]) * float(n["div"])
@@ -714,10 +726,66 @@ func _tab_world() -> void:
 	so.item_selected.connect(func(i: int): S.set_v("spot", String(so.get_item_metadata(i))))
 	var sa := _section(p, "Hoạt động")
 	_toggle(sa, "Dạo chơi", "Đi dạo qua các bản đồ, không có quái", "walk")
-	_toggle(sa, "Trưng bày", "5 nhân vật (DW DK ELF DL MG) đứng thành hàng, thay phiên buff và biểu cảm", "showcase")
+	_toggle(sa, "Trưng bày", "Các nhân vật chọn bên dưới đứng thành hàng, thay phiên buff, biểu cảm và ra đòn", "showcase")
 	_num(sa, "Thu phóng trưng bày", "showcase_zoom", 30, 250, 5, "%", 100.0)
+	sc_box = VBoxContainer.new()
+	sc_box.add_theme_constant_override("separation", int(6 * ui_scale))
+	sa.add_child(sc_box)
+	_fill_showcase_classes()
 	_note(sa, "• Dạo chơi: nhân vật đi dạo từ điểm này sang điểm khác, thỉnh thoảng sang bản đồ khác.")
 	_note(sa, "• Thu phóng trưng bày: 100% = cả hàng vừa khít màn hình; lớn hơn thì nhân vật to hơn, hai đầu hàng có thể ra ngoài màn hình. Lăn chuột (điện thoại: chụm hai ngón) trên nhân vật cũng chỉnh được.")
+	_note(sa, "• Nhân vật trưng bày: đánh dấu những nhân vật muốn xem (ít nhất một), ▲ / ▼ đổi thứ tự từ trái sang phải.")
+
+
+## Rows of setting showcase_classes: [☑ class | ▲ | ▼] for every class, the chosen ones first in their order (the
+## row's left to right), the others after them. The last chosen class cannot be unticked; ▲ / ▼ move a chosen one.
+func _fill_showcase_classes() -> void:
+	if sc_box == null:
+		return
+	for k in sc_box.get_children():
+		k.queue_free()
+	var on: Array = load("res://scripts/pet/pet_showcase.gd").classes_of(S.d.get("showcase_classes", []))
+	var all := []
+	for c in main.classes:
+		all.append(String(c.get("class", "")))
+	var rest := []
+	for k in _sc_order + all:   # the others keep the order they were listed in
+		if all.has(k) and not on.has(k) and not rest.has(k):
+			rest.append(k)
+	_sc_order = on + rest
+	var names := {}
+	for c in main.classes:
+		names[String(c.get("class", ""))] = String(c.get("name_vn", ""))
+	var bw := (52 if main.mobile else 40) * ui_scale
+	for j in _sc_order.size():
+		var k: String = _sc_order[j]
+		var h := _row(sc_box, "Nhân vật trưng bày" if j == 0 else "")
+		var cb := CheckBox.new()
+		cb.text = "%s — %s" % [k, names.get(k, k)]
+		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cb.button_pressed = on.has(k)
+		cb.disabled = on.has(k) and on.size() == 1
+		cb.toggled.connect(func(x: bool):
+			var nv := on.duplicate()
+			if x and not nv.has(k):
+				nv.append(k)
+			elif not x:
+				nv.erase(k)
+			if not nv.is_empty():
+				S.set_v("showcase_classes", nv))
+		h.add_child(cb)
+		for d in [-1, 1]:
+			var b := Button.new()
+			b.text = "▲" if d < 0 else "▼"
+			b.custom_minimum_size = Vector2(bw, bw * 0.9)
+			b.focus_mode = Control.FOCUS_NONE
+			b.disabled = not on.has(k) or j + d < 0 or j + d >= on.size()
+			b.pressed.connect(func():
+				var nv := on.duplicate()
+				nv[j] = nv[j + d]
+				nv[j + d] = k
+				S.set_v("showcase_classes", nv))
+			h.add_child(b)
 
 
 # ------------------------------------------------------------------ display
@@ -820,12 +888,95 @@ func _tab_monsters() -> void:
 
 
 # ------------------------------------------------------------------ system
+const CFG_FILE := "mu_desktop_live_cau_hinh.json"
+
+
+## "Sao lưu cấu hình": the whole configuration as a JSON file (or the clipboard), to move it to another
+## computer / phone; import applies it at once.
+func _cfg_section(p: Control) -> void:
+	var s := _section(p, "Sao lưu cấu hình")
+	var hf := _row(s, "File JSON")
+	hf.add_child(_cfg_button("Xuất ra file…", func(): _cfg_dialog(true)))
+	hf.add_child(_cfg_button("Nhập từ file…", func(): _cfg_dialog(false)))
+	var hc := _row(s, "Clipboard")
+	hc.add_child(_cfg_button("Sao chép", func():
+		DisplayServer.clipboard_set(S.to_json())
+		cfg_msg_text = "Đã sao chép cấu hình (JSON) vào clipboard — dán vào file .json hoặc gửi sang máy kia."))
+	hc.add_child(_cfg_button("Dán", func():
+		cfg_msg_text = main.import_settings(DisplayServer.clipboard_get())))
+	_cfg_msg = Label.new()
+	_cfg_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_cfg_msg.add_theme_color_override("font_color", GOLD)
+	s.add_child(_cfg_msg)
+	cfg_msg_text = cfg_msg_text
+	_note(s, "Gồm mọi cài đặt: lớp nhân vật, trang bị và cấp đồ của từng lớp, hiển thị, bản đồ, quái, trưng bày... " +
+		"Không gồm màn hình hiển thị và khởi động cùng Windows (riêng từng máy). Nhập xong có hiệu lực ngay.")
+
+
+func _cfg_button(text: String, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(on_press)
+	return b
+
+
+## Save / open dialog: the system's own (Windows Explorer, Android file picker), else Godot's.
+func _cfg_dialog(save: bool) -> void:
+	var title := "Xuất cấu hình" if save else "Nhập cấu hình"
+	var filters := PackedStringArray(["*.json ; Cấu hình JSON"])
+	var dir := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
+	if DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE):
+		var cb := func(ok: bool, paths: PackedStringArray, _filter: int):
+			main.set_dialog_open.call_deferred(false)
+			if ok and not paths.is_empty():
+				_cfg_file.call_deferred(save, paths[0])
+		main.set_dialog_open(true)
+		var err := DisplayServer.file_dialog_show(title, dir, CFG_FILE if save else "", false,
+				DisplayServer.FILE_DIALOG_MODE_SAVE_FILE if save else DisplayServer.FILE_DIALOG_MODE_OPEN_FILE,
+				filters, cb, 0 if main.mobile else get_window_id())
+		if err == OK:
+			return
+		main.set_dialog_open(false)
+	var fd := FileDialog.new()
+	fd.title = title
+	fd.access = FileDialog.ACCESS_FILESYSTEM
+	fd.file_mode = FileDialog.FILE_MODE_SAVE_FILE if save else FileDialog.FILE_MODE_OPEN_FILE
+	fd.filters = filters
+	fd.current_dir = dir
+	if save:
+		fd.current_file = CFG_FILE
+	fd.file_selected.connect(func(path: String): _cfg_file(save, path))
+	fd.visibility_changed.connect(func():
+		if not fd.visible:
+			main.set_dialog_open(false)
+			fd.queue_free.call_deferred())
+	main.set_dialog_open(true)
+	add_child(fd)
+	fd.popup_centered_ratio(0.8)
+
+
+func _cfg_file(save: bool, path: String) -> void:
+	if save:
+		var err: String = main.export_settings(path)
+		cfg_msg_text = ("Đã xuất cấu hình ra: " + path) if err == "" else ("Lỗi: " + err)
+		return
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		cfg_msg_text = "Lỗi: không mở được file (%s)" % error_string(FileAccess.get_open_error())
+		return
+	var text := f.get_as_text()
+	f.close()
+	cfg_msg_text = main.import_settings(text)
+
+
 func _tab_system() -> void:
 	var p := _page("Hệ thống")
 	var s := _section(p, "Cửa sổ cài đặt")
 	_num(s, "Độ đục nền", "ui_opacity", OPACITY_MIN * 100.0, 100, 1, "%", 100.0)
 	_note(s, "Giảm để nền cửa sổ cài đặt trong suốt, nhìn xuyên ra phía sau; 100 % = nền đặc. " +
 		"Chữ và nút luôn có nền / viền tối nên vẫn dễ đọc.")
+	_cfg_section(p)
 	var sp := _section(p, "Chương trình")
 	_toggle(sp, "Khởi động", "Khởi động cùng Windows", "autostart")
 	var h := _row(sp, "")

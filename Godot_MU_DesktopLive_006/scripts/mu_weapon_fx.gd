@@ -99,6 +99,7 @@ var ch: MuCharacter
 var slot := "right"
 var id := ""
 var link_bone := 33
+var link_xf := Transform3D.IDENTITY   # weapon model space in the link bone (the back link matrix while on the back)
 var _wb: Array = []          # Transform3D per weapon bone (MU units, weapon model space)
 var _fn: Callable
 var _wt := 0.0               # WorldTime, ms
@@ -225,7 +226,7 @@ func _frame(delta: float) -> void:
 			_move_particles()
 		_new_tick = true
 	_rng.seed = hash(_tick * 7919 + _salt)
-	_xf = ch.skel.global_transform * ch.skel.get_bone_global_pose(link_bone)
+	_xf = ch.skel.global_transform * ch.skel.get_bone_global_pose(link_bone) * link_xf
 	_unit = ch.skel.global_basis.x.length()
 	for k in _joints:
 		_joints[k]["seen"] = false
@@ -555,7 +556,9 @@ func _rot(k := 0.0006) -> float:                       # (WorldTime * k) * 360
 ## Spots of a newer weapon (weapon_looks.json): no client code to port, so each kind is a modest, steady effect:
 ##  glow  soft light breathing (2-3 s); flare  light + rotating Shiny02 cross, twinkling; eye  small flare
 ##  flickering per tick; spark  tiny stars popping off the bone; elec  a lightning flash on some ticks;
-##  wisp  smoke puffs rising off the bone. size scales the sprite (light / flare are 64 px: 1.0 = 64 MU units).
+##  wisp  smoke puffs rising off the bone; orb  a sphere of smoke swirling round the bone (cloud64 layers turning
+##  opposite ways in a lightmarks haze, energy02 strands, a pink ShockWave rim; Imperial Wizard Staff head, video
+##  TOESveUg3SA). size scales the sprite (light / flare / cloud64 are 64 px: 1.0 = 64 MU units).
 func _auto() -> void:
 	var t := _wt * 0.001
 	for i in _spots.size():
@@ -585,6 +588,14 @@ func _auto() -> void:
 			"wisp":
 				if _ri(2) == 0:
 					_part("wisp", pos, c, sz)
+			"orb":
+				var f := 0.9 + 0.1 * sin(t * 2.3 + ph)
+				_spr("lightmarks", pos, sz * 0.9, c * f)
+				_spr("cloud64", pos, sz * 1.05, c * f, t * 50.0 + ph * 30.0)
+				_spr("cloud64", pos, sz * 0.9, c * f, 120.0 - t * 70.0)
+				_spr("cloud64", pos, sz * 0.7, c * f, 240.0 + t * 90.0)
+				_spr("energy02", pos, sz, (c + Vector3(0.45, 0.25, 0.0)) * 0.6, t * 110.0)
+				_spr("ShockWave", pos, sz * 0.5, (c + Vector3(0.35, 0.2, 0.0)) * 0.55 * f, t * 30.0)
 
 
 # ---------------------------------------------------------------------------------------------- weapons

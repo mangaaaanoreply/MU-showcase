@@ -45,6 +45,32 @@ static var _sprite_sh: Shader
 static var _ghost_sh: Shader
 
 
+## Every shader of this file (FxWarm compiles them before the first cast).
+static func warm_shaders() -> Array:
+	return [_sprite_shader(), _ghost_shader(), _blur_shader()]
+
+
+static func _sprite_shader() -> Shader:
+	if _sprite_sh == null:
+		_sprite_sh = Shader.new()
+		_sprite_sh.code = MuGamma.patch(SPRITE_SHADER.replace("void fragment() {", "void fragment() {\n\tALPHA = 0.0;"))
+	return _sprite_sh
+
+
+static func _ghost_shader() -> Shader:
+	if _ghost_sh == null:
+		_ghost_sh = Shader.new()
+		_ghost_sh.code = MuGamma.patch(GHOST_SHADER)
+	return _ghost_sh
+
+
+static func _blur_shader() -> Shader:
+	if _blur_sh == null:
+		_blur_sh = Shader.new()
+		_blur_sh.code = MuGamma.patch(BLUR_SHADER)
+	return _blur_sh
+
+
 # =================================================================== helpers
 func _lift() -> float:
 	## The builder lifts the body by hover_offset for skill actions while wings are worn; effects attached to the
@@ -80,13 +106,10 @@ func _chance(n: int) -> bool:
 
 ## Sprite with the texture's aspect ratio and an optional flipbook cell.
 func _sprite(tex: String, o: Dictionary, cell := Vector4(0, 0, 1, 1)) -> Dictionary:
-	if _sprite_sh == null:
-		_sprite_sh = Shader.new()
-		_sprite_sh.code = MuGamma.patch(SPRITE_SHADER.replace("void fragment() {", "void fragment() {\n\tALPHA = 0.0;"))
 	o = lib.spawn_sprite(tex, o)
 	var t := lib.texture(tex)
 	var m := ShaderMaterial.new()
-	m.shader = _sprite_sh
+	m.shader = _sprite_shader()
 	m.set_shader_parameter("tex", t)
 	m.set_shader_parameter("aspect", float(t.get_height()) / float(t.get_width()) * cell.w / cell.z if t else 1.0)
 	m.set_shader_parameter("cell", cell)
@@ -130,15 +153,12 @@ func _node_obj(node: Node3D, o: Dictionary) -> Dictionary:
 ## Copy of the right-hand weapon with its +level materials; alpha < 1 draws it blended (RenderPartObject Alpha).
 func _weapon_copy(alpha: float) -> Node3D:
 	var root := Node3D.new()
-	if _ghost_sh == null:
-		_ghost_sh = Shader.new()
-		_ghost_sh.code = MuGamma.patch(GHOST_SHADER)
 	for mi in ch.item_copy("right"):
 		if alpha < 0.999:
 			var m: Material = mi.material_override
 			if m is ShaderMaterial and (m as ShaderMaterial).shader.code.contains("albedo_tex"):
 				var g := ShaderMaterial.new()
-				g.shader = _ghost_sh
+				g.shader = _ghost_shader()
 				g.set_shader_parameter("albedo_tex", m.get_shader_parameter("albedo_tex"))
 				g.set_shader_parameter("body_light", m.get_shader_parameter("body_light"))
 				g.set_shader_parameter("alpha", alpha)
@@ -890,15 +910,12 @@ static var _blur_sh: Shader
 
 
 func _weapon_blur(a: int, b: int) -> void:
-	if _blur_sh == null:
-		_blur_sh = Shader.new()
-		_blur_sh.code = MuGamma.patch(BLUR_SHADER)
 	var mi := MeshInstance3D.new()
 	mi.mesh = ImmediateMesh.new()
 	mi.extra_cull_margin = 4000.0
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var m := ShaderMaterial.new()
-	m.shader = _blur_sh
+	m.shader = _blur_shader()
 	m.set_shader_parameter("tex", lib.texture("motion_blur_r"))
 	m.render_priority = 4
 	mi.material_override = m

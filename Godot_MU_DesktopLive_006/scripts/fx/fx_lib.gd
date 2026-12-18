@@ -171,9 +171,6 @@ func spawn_batch_sprite(tex_name: String, o: Dictionary) -> Dictionary:
 	o["mats"] = []
 	var b: Dictionary = _batches.get(tex_name, {})
 	if b.is_empty():
-		if _batch_shader == null:
-			_batch_shader = Shader.new()
-			_batch_shader.code = MuGamma.patch(_BATCH_SPR)
 		var t := texture(tex_name)
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -185,7 +182,7 @@ func spawn_batch_sprite(tex_name: String, o: Dictionary) -> Dictionary:
 		mmi.custom_aabb = AABB(Vector3.ONE * -100000.0, Vector3.ONE * 200000.0)
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var m := ShaderMaterial.new()
-		m.shader = _batch_shader
+		m.shader = batch_shader()
 		m.set_shader_parameter("tex", t)
 		m.render_priority = 4
 		mmi.material_override = m
@@ -198,6 +195,19 @@ func spawn_batch_sprite(tex_name: String, o: Dictionary) -> Dictionary:
 	objects.append(o)
 	_batch_dirty = true
 	return o
+
+
+static func batch_shader() -> Shader:
+	if _batch_shader == null:
+		_batch_shader = Shader.new()
+		_batch_shader.code = MuGamma.patch(_BATCH_SPR)
+	return _batch_shader
+
+
+## Every shader FxLib draws with (FxWarm compiles them before the first cast).
+static func warm_shaders() -> Array:
+	return [preload("res://shaders/mu_fx_sprite.gdshader"), preload("res://shaders/mu_fx_model.gdshader"),
+		preload("res://shaders/mu_fx_model_normal.gdshader"), batch_shader()]
 
 
 func _flush_batches() -> void:

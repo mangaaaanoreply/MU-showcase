@@ -91,14 +91,17 @@ func _ready() -> void:
 		S.d["scenery"] = true
 		get_tree().quit_on_go_back = false   # Back closes the settings / opens the menu instead
 	for k in ["class", "terrain_map:map", "spot", "scenery", "walk", "pitch", "size_px", "shadow_alpha", "wave_size", "wave_min", "wave_max", "waves", "fps", "shadow",
-			"home_x", "home_y", "excellent", "effects", "bloom", "bloom_strength", "hero_yaw", "bar_open", "showcase", "showcase_zoom"]:
+			"home_x", "home_y", "excellent", "effects", "bloom", "bloom_strength", "hero_yaw", "bar_open", "showcase", "showcase_zoom", "showcase_classes"]:
 		var pair: PackedStringArray = k.split(":")
 		var arg := pair[0]
 		var key := pair[-1]
 		if args.has(arg):           # test overrides (not saved unless something else saves)
 			var cur = S.d[key]
 			var v: String = args[arg]
-			S.d[key] = (v == "1" or v == "true") if cur is bool else (float(v) if cur is float else (int(v) if cur is int else v))
+			if cur is Array:        # a comma list: --showcase_classes=DK,ELF
+				S.d[key] = Array(v.split(",", false))
+			else:
+				S.d[key] = (v == "1" or v == "true") if cur is bool else (float(v) if cur is float else (int(v) if cur is int else v))
 	classes = JSON.parse_string(FileAccess.get_file_as_string("res://data/classes.json"))
 	if FileAccess.file_exists("res://data/mounts.json"):
 		mounts = JSON.parse_string(FileAccess.get_file_as_string("res://data/mounts.json"))
@@ -130,6 +133,14 @@ func _ready() -> void:
 			_rebuild_settings())
 	if args.has("settings"):
 		open_settings.call_deferred()
+	if args.has("cfg_dialog"):   # test: --settings --cfg_dialog=save|open shows the configuration file dialog
+		get_tree().create_timer(2.0).timeout.connect(func(): ui._cfg_dialog(args["cfg_dialog"] == "save"))
+	if args.has("export_settings"):   # test: --export_settings=PATH writes the configuration file at start
+		print("export_settings: ", export_settings(String(args["export_settings"])))
+	if args.has("import_settings"):   # test: --import_settings=PATH reads one in after 3 s (the world settled)
+		get_tree().create_timer(3.0).timeout.connect(func():
+			var p := String(args["import_settings"])
+			print("import_settings: ", import_settings(FileAccess.get_file_as_string(p) if FileAccess.file_exists(p) else "")))
 	if args.has("wave"):
 		battle.call_deferred("start_wave", args.get("map", ""))
 	if args.has("monster"):         # test: --monster=kundun,medusa spawns those monsters at once
@@ -548,7 +559,7 @@ func _hide_hero(on: bool) -> void:
 	ch.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
 
 
-## Showcase mode (menu "Trưng bày", setting "showcase"): the 5 classes in a row taking turns at buffs and emotes
+## Showcase mode (menu "Trưng bày", setting "showcase"): the chosen classes in a row taking turns at buffs and emotes
 ## (pet_showcase.gd). The battle and the walk mode pause and the hero hides meanwhile; off restores them.
 func set_showcase(on: bool) -> void:
 	_set_orientation(on)
@@ -573,6 +584,15 @@ func set_showcase(on: bool) -> void:
 	_hide_hero(false)
 	if ch != null:
 		ch.play_idle()
+
+
+## Setting showcase_classes changed while the showcase is on: a new row with the chosen classes in their order.
+func _restart_showcase() -> void:
+	if showcase == null:
+		return
+	showcase.queue_free()
+	showcase = null
+	set_showcase(true)
 	if battle != null:
 		battle.set_paused(false)
 
@@ -678,8 +698,87 @@ func _on_setting(k: String) -> void:
 		"showcase_zoom":
 			if showcase != null:
 				showcase.apply_zoom()
+		"showcase_classes":
+			_restart_showcase()
 		"autostart":
 			_helper_cmd("autostart " + (OS.get_executable_path() if bool(S.d["autostart"]) else "off"))
+
+
+# ------------------------------------------------------------------ configuration file (move to another machine)
+## Writes the settings as JSON to `path` (a file path, or an Android content URI from the system file picker).
+## Returns "" or an error text.
+func export_settings(path: String) -> String:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return "không ghi được file (%s)" % error_string(FileAccess.get_open_error())
+	f.store_string(S.to_json())
+	f.close()
+	return ""
+
+
+## Reads a configuration JSON text, saves it and applies it at once (character, gear, map, showcase, ...).
+## Returns a short Vietnamese result line for the settings window.
+func import_settings(text: String) -> String:
+	if text.strip_edges() == "":
+		return "Lỗi: file trống hoặc không đọc được."
+	var r: Dictionary = S.from_json(text)
+	if not r["ok"]:
+		return "Lỗi: " + String(r["error"])
+	var keys: Array = r["keys"]
+	if args.has("import_settings"):
+		print("import_settings keys: ", keys)
+	if mobile:   # Android always shows the map scenery (no see-through overlay)
+		S.d["scenery"] = true
+		keys.erase("scenery")
+	S.save()
+	var hero_keys := ["class", "equip", "levels"]
+	for k in keys:
+		if not hero_keys.has(k):
+			S.changed.emit(k)
+	var hero := false
+	for k in hero_keys:
+		hero = hero or keys.has(k)
+	if hero:
+		load_class(String(S.d["class"]))
+		if showcase != null and not keys.has("showcase") and not keys.has("showcase_classes"):
+			_restart_showcase()   # the row wears each class's saved gear
+	var msg := "Đã nhập %d mục cấu hình." % keys.size() if not keys.is_empty() else "Cấu hình giống hệt hiện tại, không có gì thay đổi."
+	if not (r["skipped"] as Array).is_empty():
+		msg += " Bỏ qua: %s." % ", ".join(r["skipped"])
+	_import_msg = msg
+	_reopen_settings.call_deferred()
+	return msg
+
+
+## A system file dialog is open: the see-through overlay steps down from "always on top" meanwhile, else the
+## characters would cover the dialog (and catch the clicks meant for its buttons).
+var _dialog_open := false
+func set_dialog_open(on: bool) -> void:
+	if mobile or wallpaper or on == _dialog_open:
+		return
+	_dialog_open = on
+	get_window().always_on_top = not on
+	_helper_cmd("tool")   # Godot re-styles the window: keep it off the taskbar
+	if not on:
+		_helper_cmd("top")
+
+
+## The settings window shows the values it was built with: build it again after an import (same tab, message).
+var _import_msg := ""
+func _reopen_settings() -> void:
+	if ui == null or not is_instance_valid(ui):
+		return
+	var was_open: bool = ui.visible
+	var tabs: TabContainer = ui.get("tabs")
+	var tab := tabs.current_tab if tabs != null else 0
+	ui.queue_free()
+	ui = null
+	if was_open:
+		open_settings()
+		tabs = ui.get("tabs")
+		if tabs != null:
+			tabs.current_tab = tab
+		ui.set("cfg_msg_text", _import_msg)
 
 
 # ------------------------------------------------------------------ helper process (Win32 styles)
@@ -857,7 +956,7 @@ func _setup_mobile_bar() -> void:
 	add_btn.call("⚔  Gọi đợt quái ngay", func(): battle.start_wave(""))
 	add_check.call("Tự động gọi quái", "waves")
 	add_check.call("Chế độ dạo chơi", "walk")
-	add_check.call("Trưng bày 5 nhân vật", "showcase")
+	add_check.call("Trưng bày nhân vật", "showcase")
 	add_btn.call("⏻  Thoát", quit)
 	var show := func(open: bool) -> void:
 		panel.visible = open
@@ -892,7 +991,7 @@ func _setup_menu() -> void:
 	menu.add_check_item("Tự động gọi quái", 2)
 	menu.add_check_item("Phong cảnh MU (hình nền động)", 3)
 	menu.add_check_item("Chế độ dạo chơi", 4)
-	menu.add_check_item("Trưng bày 5 nhân vật", 5)
+	menu.add_check_item("Trưng bày nhân vật", 5)
 	menu.add_separator()
 	menu.add_item("Thoát", 9)
 	menu.id_pressed.connect(_on_menu)
@@ -998,7 +1097,7 @@ func _process(delta: float) -> void:
 		var over := over_actor(mp)
 		_set_click_through(not (over or _drag))
 		_top_t += delta
-		if _top_t > 5.0:
+		if _top_t > 5.0 and not _dialog_open:
 			_top_t = 0.0
 			_helper_cmd("top")
 	_elapsed += delta
@@ -1024,6 +1123,13 @@ func _process(delta: float) -> void:
 			args["_showcased"] = str(sd + 1)
 			S.d["showcase"] = not bool(S.d["showcase"])
 			set_showcase(bool(S.d["showcase"]))
+	if args.has("showcase_classes_at"):   # test: --showcase_classes_at=8:DK+ELF,16:MG changes showcase_classes (not saved)
+		var ct: PackedStringArray = String(args["showcase_classes_at"]).split(",")
+		var cd := int(args.get("_classes_set", "0"))
+		if cd < ct.size() and _elapsed >= float(ct[cd].get_slice(":", 0)):
+			args["_classes_set"] = str(cd + 1)
+			S.d["showcase_classes"] = Array(ct[cd].get_slice(":", 1).split("+", false))
+			S.changed.emit("showcase_classes")
 	if args.has("autoshot") and _elapsed >= float(args.get("t", "3")) and not _shot_done:
 		_shot_done = true
 		_autoshot()

@@ -1,5 +1,6 @@
-## Showcase mode ("Trưng bày"): the 5 classes stand in one row facing the viewer, left to right DW DK ELF DL MG,
-## evenly spaced, each in the equipment / levels saved for that class (settings "equip" / "levels"). Nobody walks.
+## Showcase mode ("Trưng bày"): the classes chosen in setting "showcase_classes" (any of DW DK ELF DL MG, in its
+## order, left to right) stand in one row facing the viewer, each in the equipment / levels saved for that class
+## (settings "equip" / "levels"). Nobody walks.
 ## One character at a time, every few seconds, casts one of its class's support skills (skill_combat.json
 ## "use": "buff", with its real effect) or does a chat emote (/dance, /hustle, /respect, /sir, /bye, /cry, /cold,
 ## /good, /rush) -- never two at once, never the same action twice in a row. pet_main pauses the battle / walk
@@ -14,17 +15,24 @@
 ## each, POINT_DANCE 227 is the 100-key dance, DIE1 231 falls to the ground).
 ## PlaySpeed 0.32 keys/tick (ZzzOpenData.cpp: PLAYER_DEFENSE1..PLAYER_SHOCK). The client blocks chat emotes while
 ## riding (CanUseChatEmote), so a mounted character only casts its buffs and attack skills.
+## Weapons on the back: the client carries them on the back during PLAYER_GREETING1..PLAYER_SALUTE1 (bye, clap, cry,
+## cold, respect, salute; newer sources also the point dance) and in safe zones during every action
+## (ZzzCharacter.cpp RenderCharacterBackItem). The showcase plays the emotes as in town: weapons on the back
+## (MuCharacter.set_weapons_on_back) for all but /rush, which keeps them in hand outside a safe zone ("back": false).
 ##
 ## Attack skills: now and then (ATTACK_CHANCE of a turn) a character casts one of its class's most spectacular attack
 ## skills (SHOW_SKILLS) through the battle's code path (pet_battle.cast_fx / chain_casts), still facing the viewer,
 ## at an invisible point TARGET_FWD ahead of it -- no monsters, no hits, no damage numbers.
-## Group moment: in every GROUP_PERIOD seconds, with GROUP_CHANCE, at one random moment all five cast at once, each a
+## Normal attacks: NORMAL_CHANCE of a turn is a plain attack combo of 1-3 swings (SetPlayerAttack's action for the
+## weapons, SwordCount stepping), so the weapons' attack trails (MuWeaponBlur) show; a bow / crossbow shoots one arrow
+## per swing like the skills' arrows (fx_ELF.arrow). Mounted: the mount's attack action (Dark Horse / Fenrir).
+## Group moment: in every GROUP_PERIOD seconds, with GROUP_CHANCE, at one random moment all of them cast at once, each a
 ## random one of its attack skills and buffs (test: --showcase_all_at=t1,t2 app seconds, --showcase_all_pick=DW:nova,..).
 extends Node3D
 
 const Battle := preload("res://scripts/pet/pet_battle.gd")
 
-const ORDER := ["DW", "DK", "ELF", "DL", "MG"]
+const CLASSES := ["DW", "DK", "ELF", "DL", "MG"]   # every class the showcase can show (setting showcase_classes)
 const GAP := 0.0                # metres between the stance boxes of two neighbours: idle wings / weapons at most touch
 const GAP_MOBILE := -0.4        # narrow phone screen: neighbours' wing tips may overlap a little (bigger characters)
 const STEP_MIN := 1.0           # metres between two neighbours' feet at least
@@ -42,7 +50,9 @@ const EMOTE_KPS := 0.32 * 25.0  # client PlaySpeed 0.32 keys/tick at 25 ticks/s
 const GAP_MIN := 1.0            # seconds of rest between two actions
 const GAP_MAX := 2.4
 const BUFF_CHANCE := 0.5        # a class with support skills: share of its other turns spent on them (rest: emotes)
-const ATTACK_CHANCE := 0.3      # share of a character's turns spent on one of its SHOW_SKILLS
+const ATTACK_CHANCE := 0.3      # share of a character's other turns spent on one of its SHOW_SKILLS
+const NORMAL_CHANCE := 0.18     # share of a character's turns spent on a normal attack combo (taken from the others)
+const NORMAL_MAX := 3           # swings per normal attack turn at most (1..NORMAL_MAX)
 const GROUP_PERIOD := 180.0     # s: in each period of this length ...
 const GROUP_CHANCE := 0.2       # ... with this chance, at one random moment of it, all five cast at the same time
 const GROUP_EDGE := 15.0        # s at both ends of a period kept free of the group moment
@@ -65,39 +75,41 @@ const SHOW_SKILLS := {
 	"DL": ["fire_burst", "fire_scream", "earthshake", "electric_spike"],
 	"MG": ["gigantic_storm", "flame_strike", "spiral_slash", "twisting_slash"],
 }
-## key, chat command, player.mub id (male / female, -1 = same; enum - 6, see above), plays per turn, longest turn (s)
+## key, chat command, player.mub id (male / female, -1 = same; enum - 6, see above), plays per turn, longest turn (s),
+## weapons on the back while it plays (see above)
 const EMOTES := [
-	{"key": "dance", "cmd": "/dance", "id": 227, "f": -1, "plays": 1, "max": 6.5},     # PLAYER_POINT_DANCE 233
-	{"key": "hustle", "cmd": "/hustle", "id": 222, "f": -1, "plays": 2, "max": 4.0},   # PLAYER_HUSTLE 228 (pelvic thrust)
-	{"key": "respect", "cmd": "/respect", "id": 217, "f": -1, "plays": 1, "max": 4.0}, # PLAYER_RESPECT1 223 (kneel)
-	{"key": "sir", "cmd": "/sir", "id": 218, "f": -1, "plays": 1, "max": 4.0},         # PLAYER_SALUTE1 224
-	{"key": "bye", "cmd": "/bye", "id": 189, "f": 190, "plays": 2, "max": 4.0},        # PLAYER_GOODBYE1 195 / _FEMALE1 (wave)
-	{"key": "cry", "cmd": "/cry", "id": 201, "f": 202, "plays": 2, "max": 4.0},        # PLAYER_CRY1 207 / _FEMALE1
-	{"key": "cold", "cmd": "/cold", "id": 213, "f": 214, "plays": 2, "max": 4.0},      # PLAYER_COLD1 219 / _FEMALE1 (shiver)
-	{"key": "good", "cmd": "/good", "id": 191, "f": 192, "plays": 2, "max": 4.0},      # PLAYER_CLAP1 197 / _FEMALE1
-	{"key": "rush", "cmd": "/rush", "id": 228, "f": -1, "plays": 1, "max": 4.0},       # PLAYER_RUSH1 234 (weapon forward)
+	{"key": "dance", "cmd": "/dance", "id": 227, "f": -1, "plays": 1, "max": 6.5, "back": true},     # PLAYER_POINT_DANCE 233
+	{"key": "hustle", "cmd": "/hustle", "id": 222, "f": -1, "plays": 2, "max": 4.0, "back": false},  # PLAYER_HUSTLE 228 (pelvic thrust; weapon kept in hand outside town, as the client)
+	{"key": "respect", "cmd": "/respect", "id": 217, "f": -1, "plays": 1, "max": 4.0, "back": true}, # PLAYER_RESPECT1 223 (kneel)
+	{"key": "sir", "cmd": "/sir", "id": 218, "f": -1, "plays": 1, "max": 4.0, "back": true},         # PLAYER_SALUTE1 224
+	{"key": "bye", "cmd": "/bye", "id": 189, "f": 190, "plays": 2, "max": 4.0, "back": true},        # PLAYER_GOODBYE1 195 / _FEMALE1 (wave)
+	{"key": "cry", "cmd": "/cry", "id": 201, "f": 202, "plays": 2, "max": 4.0, "back": true},        # PLAYER_CRY1 207 / _FEMALE1
+	{"key": "cold", "cmd": "/cold", "id": 213, "f": 214, "plays": 2, "max": 4.0, "back": true},      # PLAYER_COLD1 219 / _FEMALE1 (shiver)
+	{"key": "good", "cmd": "/good", "id": 191, "f": 192, "plays": 2, "max": 4.0, "back": true},      # PLAYER_CLAP1 197 / _FEMALE1
+	{"key": "rush", "cmd": "/rush", "id": 228, "f": -1, "plays": 1, "max": 4.0, "back": false},       # PLAYER_RUSH1 234 (weapon forward)
 ]
 
 var main                        # pet_main.gd
-var chars: Array = []           # MuCharacter per ORDER index (null while still loading)
+var order: Array = []           # class keys shown, left to right (setting showcase_classes, at least one)
+var chars: Array = []           # MuCharacter per order index (null while still loading)
 var fx_root: Node3D
 var ready_all := false
 var px_cap := INF               # pixels per metre of the camera while the showcase is on (fit x showcase_zoom)
 var _fit_px := -1.0             # pixels per metre that just fit the row in the window (< 0: not fitted yet)
 var _fit_t := Vector2.ZERO      # window point of the row's feet anchor at that fit
 var _fit_vs := Vector2.ZERO     # window size of that fit
-## Boxes per ORDER index (view space, see _view_basis; metres, feet at the origin) around everything the character
+## Boxes per order index (view space, see _view_basis; metres, feet at the origin) around everything the character
 ## draws as a model (body, armour, weapons, shield, wings / cape, mount): stance over its idle loop (spaces the row),
 ## reach also over its buff casts and emotes (zooms the camera). Measured once per gear, so the camera stays still
 ## while the characters act (the live check in _process only ever grows a reach box).
 var stance: Array = []
 var reach: Array = []
-## Per ORDER index: the few sampled pose boxes that decide the row's window rectangle (the reach box combines the
+## Per order index: the few sampled pose boxes that decide the row's window rectangle (the reach box combines the
 ## farthest x of one pose with the nearest z of another; projected with perspective, that wastes room at the sides)
 var _keys: Array = []
-var _nofit: Array = []          # per ORDER index: action ids of FIT_SKIP skills (no live reach check while they play)
+var _nofit: Array = []          # per order index: action ids of FIT_SKIP skills (no live reach check while they play)
 var _view := Basis()
-var _offs: Array = []           # per ORDER index: feet offset along the row (metres; the row's boxes centred on 0)
+var _offs: Array = []           # per order index: feet offset along the row (metres; the row's boxes centred on 0)
 var _watch := 0.0
 var _remeasure_t := 0.0        # > 0: seconds until the boxes are measured again for a new camera pitch
 var _watch_i := 0
@@ -107,6 +119,8 @@ var _combat := {}
 var _buffs := {}                # class -> [[skill, combat entry]...]
 var _attacks := {}              # class -> [[skill, combat entry]...] of its SHOW_SKILLS
 var _queue: Array = []          # chained casts still to come: [seconds left, character, skill, aim]
+var _swings: Array = []         # normal attack swings still to come: [seconds left, character, action id]
+var _sword_count := {}          # index -> SwordCount (SetPlayerAttack's combo counter) of that character
 var _period_end := 0.0          # main._elapsed at which the current group period ends
 var _group_t := -1.0            # main._elapsed of this period's group moment (-1: none)
 var _group_at: Array = []       # test --showcase_all_at: app seconds of forced group moments
@@ -136,10 +150,11 @@ func _ready() -> void:
 		_combat = JSON.parse_string(FileAccess.get_file_as_string("res://data/skill_combat.json"))
 	if main.args.has("showcase_gap"):
 		_wait = float(main.args["showcase_gap"])
+	order = classes_of(main.S.d.get("showcase_classes", CLASSES))
 	for e in String(main.args.get("showcase_seq", "")).split(",", false):
 		var kv: PackedStringArray = e.split(":")
-		if kv.size() == 2 and ORDER.has(kv[0]):
-			_forced.append([ORDER.find(kv[0]), kv[1]])
+		if kv.size() == 2 and order.has(kv[0]):
+			_forced.append([order.find(kv[0]), kv[1]])
 	for t in String(main.args.get("showcase_all_at", "")).split(",", false):
 		_group_at.append(float(t))
 	for e in String(main.args.get("showcase_all_pick", "")).split(",", false):
@@ -150,11 +165,11 @@ func _ready() -> void:
 	fx_root = Node3D.new()
 	fx_root.name = "ShowcaseFx"
 	main.add_child(fx_root)
-	chars.resize(ORDER.size())
-	stance.resize(ORDER.size())
-	reach.resize(ORDER.size())
-	_keys.resize(ORDER.size())
-	_nofit.resize(ORDER.size())
+	chars.resize(order.size())
+	stance.resize(order.size())
+	reach.resize(order.size())
+	_keys.resize(order.size())
+	_nofit.resize(order.size())
 	_view = _view_basis()
 	_build()
 
@@ -164,18 +179,31 @@ func _exit_tree() -> void:
 		fx_root.queue_free()
 
 
+## The valid class keys of a showcase_classes value in its order, without repeats; all CLASSES when none is left.
+static func classes_of(v) -> Array:
+	var out := []
+	if v is Array or v is PackedStringArray:
+		for k in v:
+			if CLASSES.has(String(k)) and not out.has(String(k)):
+				out.append(String(k))
+	return out if not out.is_empty() else CLASSES.duplicate()
+
+
 ## One character per frame, so entering the mode does not freeze the window for the whole set.
 func _build() -> void:
-	for i in ORDER.size():
+	preload("res://scripts/fx/fx_warm.gd").start(self, order)   # skill effects load meanwhile (first-cast hitch)
+	for i in order.size():
 		if not is_inside_tree():
 			return
-		chars[i] = _make(ORDER[i])
-		_buffs[ORDER[i]] = _skills(chars[i])
-		_attacks[ORDER[i]] = _show_attacks(chars[i])
+		chars[i] = _make(order[i])
+		_buffs[order[i]] = _skills(chars[i])
+		_attacks[order[i]] = _show_attacks(chars[i])
 		var t0 := Time.get_ticks_usec()
 		_measure(i)
 		if main.args.has("print_fit"):
-			print("showcase %s stance %s reach %s (%.1f ms)" % [ORDER[i], stance[i], reach[i], (Time.get_ticks_usec() - t0) / 1000.0])
+			print("showcase %s stance %s reach %s (%.1f ms)" % [order[i], stance[i], reach[i], (Time.get_ticks_usec() - t0) / 1000.0])
+		if main.args.has("print_back"):
+			_print_back(chars[i], int(main.args["print_back"]))
 		await get_tree().process_frame
 	if not is_inside_tree():
 		return
@@ -224,7 +252,7 @@ func refresh_look() -> void:
 
 
 func char_of(cls: String) -> MuCharacter:
-	var i := ORDER.find(cls)
+	var i := order.find(cls)
 	return chars[i] if i >= 0 else null
 
 
@@ -233,13 +261,13 @@ func equip(cls: String, slot: String, id: String) -> void:
 	var c := char_of(cls)
 	if c == null:
 		return
-	if _actor == ORDER.find(cls):
+	if _actor == order.find(cls):
 		_end_action()
 	c.equip(slot, id)
 	if c.shadow != null:
 		c.shadow.refresh()
 	_buffs[cls] = _skills(c)
-	_remeasure(ORDER.find(cls))
+	_remeasure(order.find(cls))
 
 
 func set_level(cls: String, slot: String, lvl: int) -> void:
@@ -252,12 +280,12 @@ func equip_mount(cls: String, id: String) -> void:
 	var c := char_of(cls)
 	if c == null:
 		return
-	if _actor == ORDER.find(cls):
+	if _actor == order.find(cls):
 		_end_action()
 	c.equip_mount(id, main.mount_def(id))
 	if c.shadow != null:
 		c.shadow.refresh()
-	_remeasure(ORDER.find(cls))
+	_remeasure(order.find(cls))
 
 
 # ------------------------------------------------------------------ boxes
@@ -554,8 +582,9 @@ static func _extremes(p: PackedVector3Array) -> PackedVector3Array:
 
 ## Measures character i, sampling its model box pose by pose (with the parts on their own clock over their whole
 ## loop, _clock_envelopes): stance[i] over its idle loop (what it shows most: spaces the row), reach[i] also over its
-## buff casts and its emotes as far as the showcase plays them (a cast swings the staff out, the dance steps aside:
-## keeps the row inside the window). Leaves it in its idle pose.
+## buff casts, normal attacks and its emotes as far as the showcase plays them (a cast swings the staff out, the dance
+## steps aside: keeps the row inside the window; emotes with the weapons where they play them, on the back or in hand).
+## Leaves it in its idle pose.
 func _measure(i: int) -> void:
 	var c: MuCharacter = chars[i]
 	c.play_idle()
@@ -563,7 +592,7 @@ func _measure(i: int) -> void:
 	var ids := [idle]
 	var last := [INF]           # last key each action reaches in the showcase (emotes are cut at their "max" s)
 	var skip := []
-	for b in _buffs.get(ORDER[i], []) + _attacks.get(ORDER[i], []):
+	for b in _buffs.get(order[i], []) + _attacks.get(order[i], []):
 		var id := Battle.skill_act(c, b[0])
 		if FIT_SKIP.has(String(b[0]["key"])):
 			if not skip.has(id):
@@ -574,10 +603,18 @@ func _measure(i: int) -> void:
 	for id in ids:              # an action a measured skill also plays stays measured
 		skip.erase(id)
 	_nofit[i] = skip
+	for id in normal_acts(c):
+		if not ids.has(id):
+			ids.append(id)
+			last.append(INF)
+	var backs := []             # per ids index: played with the weapons on the back
+	backs.resize(ids.size())
+	backs.fill(false)
 	if not c.mounted():
 		for e in EMOTES:
 			ids.append(_emote_id(c, e))
 			last.append(float(e["max"]) * EMOTE_KPS)
+			backs.append(bool(e.get("back", false)))
 	var envs := _clock_envelopes(c)
 	var box := _model_box(c, envs)
 	var st := box
@@ -587,6 +624,7 @@ func _measure(i: int) -> void:
 		if not c.has_act(id):
 			continue
 		c.play(id, true)        # its hover lift (MuCharacter._lift)
+		c.set_weapons_on_back(backs[j])
 		var a := c.act(id)
 		var nk := int(minf(float(a["keys"]), float(last[j]) + 1.0))
 		var per := mini(nk, clampi(int(ceil(nk / 2.0)), POSE_SAMPLES, 32))   # about every 2nd key
@@ -603,7 +641,8 @@ func _measure(i: int) -> void:
 			if j == 0:
 				st = st.merge(mb)
 		if main.args.has("print_fit"):
-			print("showcase %s action %d box %s" % [ORDER[i], id, ab])
+			print("showcase %s action %d box %s" % [order[i], id, ab])
+	c.set_weapons_on_back(false)
 	c.play_idle()
 	c._fade = 0.0               # no blend out of the last sampled pose
 	c.action_t = 0.0
@@ -637,6 +676,51 @@ static func _key_poses(poses: Array) -> Array:
 	return out
 
 
+## Test --print_back=<action>: the vertex centroid / extent of each hand item in the character's MU space (bone
+## space of the skeleton, no hover lift) at key 0 of that action, in the hand and on the back -- the numbers of
+## scratchpad back.py, which poses the client BMDs with the client's formulas.
+func _print_back(c: MuCharacter, act_id: int) -> void:
+	if not c.has_act(act_id):
+		return
+	c.play(act_id, true)
+	c._lift = 0.0
+	if c == chars[0]:   # the left-hand cross (sheared R_ConcatTransforms) of a sword, no character needed
+		print("print_back link left 0_0 ", MuCharacter.back_transform({"group": 0, "index": 0}, false))
+	_pose(c, c.act(act_id), 0)
+	for on in [false, true]:
+		c.set_weapons_on_back(on)
+		for slot in ["right", "left"]:
+			var it: Dictionary = c.equipped.get(slot, {})
+			if it.is_empty():
+				continue
+			var pts := PackedVector3Array()
+			for n in c._nodes.get(slot, []):
+				if not (n is BoneAttachment3D):
+					continue
+				var bone := c.skel.find_bone((n as BoneAttachment3D).bone_name)
+				var xf := c.skel.get_bone_global_pose(bone) * (n.get_node("Hold") as Node3D).transform
+				for mi in c._meshes_under(n):
+					if not mi.has_meta("mu_entry") or mi.mesh == null:
+						continue
+					var mx := xf
+					if mi.get_parent() is Skeleton3D:   # animated weapon: its rest pose = the baked vertices
+						mx = xf * (mi.get_parent() as Skeleton3D).transform
+					else:
+						mx = xf * mi.transform
+					for si in mi.mesh.get_surface_count():
+						pts.append_array(mx * (mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX] as PackedVector3Array))
+			if pts.is_empty():
+				continue
+			var b := _points_box(pts)
+			var bone := c.skel.find_bone((c._nodes[slot][0] as BoneAttachment3D).bone_name)
+			var org: Vector3 = (c.skel.get_bone_global_pose(bone) * (c._nodes[slot][0].get_node("Hold") as Node3D).transform).origin
+			print("print_back %s %s %s %s act %d origin %s min %s max %s" % [c.catalog["class"], slot, it["id"],
+				"back" if on else "hand", act_id, org.snapped(Vector3.ONE * 0.1), b.position.round(), b.end.round()])
+	c.set_weapons_on_back(false)
+	c.play_idle()
+	c._fade = 0.0
+
+
 ## Character i's gear changed: measure it again and re-place the row.
 func _remeasure(i: int) -> void:
 	if i < 0 or chars[i] == null:
@@ -660,7 +744,7 @@ func _check_reach(i: int) -> void:
 	reach[i] = r.merge(_pad(b))
 	_keys[i].append(_pad(b))
 	if main.args.has("print_fit"):
-		print("showcase reach %s grew to %s" % [ORDER[i], reach[i]])
+		print("showcase reach %s grew to %s" % [order[i], reach[i]])
 	var pos := []
 	for k in chars:
 		pos.append((k as Node3D).position)
@@ -675,16 +759,16 @@ func _check_reach(i: int) -> void:
 func _row_offsets() -> Array:
 	var gap := GAP_MOBILE if main.mobile else GAP
 	var x := [0.0]
-	for i in range(1, ORDER.size()):
+	for i in range(1, order.size()):
 		var a: AABB = stance[i - 1]
 		var b: AABB = stance[i]
 		x.append(float(x[i - 1]) + maxf(STEP_MIN, a.end.x - b.position.x + gap))
 	var lo := INF
 	var hi := -INF
-	for i in ORDER.size():
+	for i in order.size():
 		lo = minf(lo, float(x[i]) + (reach[i] as AABB).position.x)
 		hi = maxf(hi, float(x[i]) + (reach[i] as AABB).end.x)
-	for i in ORDER.size():
+	for i in order.size():
 		x[i] = float(x[i]) - (lo + hi) * 0.5
 	return x
 
@@ -711,7 +795,7 @@ func layout() -> void:
 		# camera pitch changed: turn the boxes into the new view space at once (a little larger than measured) and
 		# measure them again once the pitch has stopped changing (a settings slider sends every step)
 		var turn := Transform3D(vb.inverse() * _view, Vector3.ZERO)
-		for i in ORDER.size():
+		for i in order.size():
 			stance[i] = turn * (stance[i] as AABB)
 			reach[i] = turn * (reach[i] as AABB)
 			var ks := []
@@ -730,7 +814,7 @@ func layout() -> void:
 		var av := _avail(vs)
 		var lo := Vector2(INF, INF)
 		var hi := -lo
-		for i in ORDER.size():
+		for i in order.size():
 			var r: AABB = reach[i]
 			lo = lo.min(Vector2(r.position.x + float(_offs[i]), r.position.y))
 			hi = hi.max(Vector2(r.end.x + float(_offs[i]), r.end.y))
@@ -773,6 +857,11 @@ func layout() -> void:
 	_set_row(pos)
 
 
+## Yaw of every character: towards the camera (test --showcase_yaw=deg turns them, e.g. 180 to see their backs).
+func _facing() -> float:
+	return main.face_cam_yaw() + deg_to_rad(float(main.args.get("showcase_yaw", 0.0)))
+
+
 ## The user's size factor (setting showcase_zoom, 1 = the row just fits the window).
 func zoom() -> float:
 	return clampf(float(main.S.d.get("showcase_zoom", 1.0)), ZOOM_MIN, ZOOM_MAX)
@@ -804,7 +893,7 @@ func _set_row(pos: Array) -> void:
 	for i in chars.size():
 		var c: MuCharacter = chars[i]
 		c.position = pos[i]
-		c.rotation.y = main.face_cam_yaw()
+		c.rotation.y = _facing()
 		c.visible = true
 		if c.shadow != null:
 			c.shadow.set_ground_y(c.global_position.y)
@@ -880,7 +969,7 @@ func _row_axes() -> Array:
 func _row_at(centre: Vector3) -> Array:
 	var right: Vector3 = _row_axes()[0]
 	var out := []
-	for i in ORDER.size():
+	for i in order.size():
 		out.append(main.snap(centre + right * float(_offs[i])))
 	return out
 
@@ -945,8 +1034,8 @@ func _emote_id(c: MuCharacter, e: Dictionary) -> int:
 	return id
 
 
-## [buffs, emotes, attacks] options of character i now, each [kind, key, payload] ("buff" / "attack" with
-## [skill, entry], "emote" with the EMOTES entry).
+## [buffs, emotes, attacks, normal] options of character i now, each [kind, key, payload] ("buff" / "attack" with
+## [skill, entry], "emote" with the EMOTES entry, "normal" (key "attack") with no payload).
 func _options(i: int) -> Array:
 	var c: MuCharacter = chars[i]
 	var emotes := []
@@ -955,17 +1044,94 @@ func _options(i: int) -> Array:
 			if c.has_act(_emote_id(c, e)):
 				emotes.append(["emote", e["key"], e])
 	var casts := []
-	for b in _buffs.get(ORDER[i], []):
+	for b in _buffs.get(order[i], []):
 		casts.append(["buff", b[0]["key"], b])
 	var attacks := []
-	for b in _attacks.get(ORDER[i], []):
+	for b in _attacks.get(order[i], []):
 		attacks.append(["attack", b[0]["key"], b])
-	return [casts, emotes, attacks]
+	var normal := []
+	if not normal_acts(c).is_empty():
+		normal.append(["normal", "attack", null])
+	return [casts, emotes, attacks, normal]
+
+
+## Normal attack action of character c for its SwordCount n (ZzzCharacter.cpp SetPlayerAttack): by the hand items;
+## two-handed = the item's idle is PLAYER_STOP_TWO_HAND_SWORD(_TWO) 5 / 142 or PLAYER_STOP_SCYTHE 7 (catalog stance,
+## from the same ItemAttribute TwoHand as SetPlayerStop); mounted: the Dark Horse / Fenrir attacks. -1: none.
+static func normal_act(c: MuCharacter, n: int) -> int:
+	var r: Dictionary = c.equipped.get("right", {})
+	var l: Dictionary = c.equipped.get("left", {})
+	var rg := int(r.get("group", -1)) if not r.is_empty() else -1
+	var lg := int(l.get("group", -1)) if not l.is_empty() else -1
+	var ri := int(r.get("index", -1)) if not r.is_empty() else -1
+	var li := int(l.get("index", -1)) if not l.is_empty() else -1
+	var bow := lg == 4 and not (li >= 8 and li <= 19 and li != 15 and li != 17)   # as fx_ELF._weapon
+	var xbow := rg == 4 or (lg == 4 and not bow)
+	var id := 38                                    # PLAYER_ATTACK_FIST
+	if c.mounted():
+		if c.mount_id == "darkhorse":
+			id = 85                                 # PLAYER_ATTACK_RIDE_HORSE_SWORD
+		elif c.mount_id.begins_with("fenrir"):      # PLAYER_FENRIR_ATTACK_*
+			if String(c.catalog["class"]) == "DL":
+				id = 94
+			elif rg == 3 and ri < 5:
+				id = 100
+			elif bow:
+				id = 102
+			elif xbow:
+				id = 99
+			elif rg >= 0 and lg >= 0:
+				id = 97
+			elif rg >= 0 or lg >= 0:
+				id = 101
+			else:
+				id = 91
+		else:
+			return -1
+		return id if c.has_act(id) else -1
+	var st: Dictionary = c.catalog.get("stance", {})
+	var ground := int(st.get("by_item", {}).get(String(r.get("id", "")),
+		st.get("by_group", {}).get(str(rg), {"ground": 4})).get("ground", 4)) if rg >= 0 else 0
+	if bow:                                         # a bow / crossbow shoots whatever the other hand holds (as the
+		return 52 if c.has_wing() else 50           # battle's arrow skills; the client cannot hold both): (FLY_)BOW
+	if xbow:
+		return 53 if c.has_wing() else 51           # PLAYER_ATTACK_(FLY_)CROSSBOW
+	if rg >= 0 and rg <= 2:                         # sword / axe / mace
+		if ground == 142:
+			id = 146                                # PLAYER_ATTACK_TWO_HAND_SWORD_TWO
+		elif ground == 5:
+			id = 43 + n % 3                         # PLAYER_ATTACK_TWO_HAND_SWORD1..3
+		elif lg >= 0 and lg <= 2:
+			id = [39, 41, 40, 42][n % 4]            # SWORD_RIGHT1, LEFT1, RIGHT2, LEFT2
+		else:
+			id = 39 + n % 2
+	elif lg >= 0 and lg <= 2:
+		id = 41 + n % 2                             # (client: rand() % 2)
+	elif rg == 5:
+		id = (149 if ground == 7 else 39) + n % 2   # PLAYER_SKILL_WEAPON1/2 two-handed, else SWORD_RIGHT1/2
+	elif rg == 3:
+		id = 46 if ri == 1 or ri == 2 else 47 + n % 3   # PLAYER_ATTACK_SPEAR1 / SCYTHE1..3
+	return id if c.has_act(id) else -1
+
+
+## Every normal attack action character c may play now (its whole combo), [] = none.
+static func normal_acts(c: MuCharacter) -> Array:
+	var out := []
+	for n in 4:
+		var id := normal_act(c, n)
+		if id >= 0 and not out.has(id):
+			out.append(id)
+	return out
+
+
+## Normal attack action `id` shoots an arrow (bow / crossbow attacks, also riding Fenrir).
+static func _shoots(id: int) -> bool:
+	return id in [50, 51, 52, 53, 99, 102]
 
 
 func _pick_actor() -> int:
 	if _bag.is_empty():
-		for i in ORDER.size():
+		for i in order.size():
 			_bag.append(i)
 		_bag.shuffle()
 		if _bag[0] == _last_actor and _bag.size() > 1:
@@ -973,12 +1139,16 @@ func _pick_actor() -> int:
 	return _bag.pop_front()
 
 
-## One turn of character i: an attack skill (ATTACK_CHANCE), else a buff (BUFF_CHANCE) or an emote.
+## One turn of character i: a normal attack combo (NORMAL_CHANCE, never twice in a row), else an attack skill
+## (ATTACK_CHANCE), else a buff (BUFF_CHANCE) or an emote.
 func _choose(i: int) -> Array:
 	var o := _options(i)
 	var casts: Array = o[0]
 	var emotes: Array = o[1]
 	var attacks: Array = o[2]
+	var normal: Array = o[3]
+	if not normal.is_empty() and _last_by.get(i, "") != "attack" and _rng.randf() < NORMAL_CHANCE:
+		return normal[0]
 	var pool: Array = casts if not casts.is_empty() and (emotes.is_empty() or _rng.randf() < BUFF_CHANCE) else emotes
 	if not attacks.is_empty() and (pool.is_empty() or _rng.randf() < ATTACK_CHANCE):
 		pool = attacks
@@ -999,13 +1169,13 @@ func _forced_action() -> Array:
 		var f: Array = _forced.pop_front()
 		var i := int(f[0])
 		var o := _options(i)
-		var all: Array = o[0] + o[1]
+		var all: Array = o[0] + o[1] + o[3]
 		for b in _show_attacks(chars[i], true):
 			all.append(["attack", b[0]["key"], b])
 		for a in all:
 			if a[1] == f[1]:
 				return [i, a]
-		push_warning("showcase: no action %s for %s" % [f[1], ORDER[i]])
+		push_warning("showcase: no action %s for %s" % [f[1], order[i]])
 	return []
 
 
@@ -1037,18 +1207,24 @@ func _process(delta: float) -> void:
 			_queue.erase(q)
 			if is_instance_valid(q[1]):
 				Battle.cast_fx(q[1], q[2], fx_root, q[3])
+	for q in _swings.duplicate():   # the next swing of a normal attack combo
+		q[0] -= delta
+		if q[0] <= 0.0:
+			_swings.erase(q)
+			if is_instance_valid(q[1]):
+				_swing(q[1], int(q[2]))
 	if _remeasure_t > 0.0:
 		_remeasure_t -= delta
 		if _remeasure_t <= 0.0:
 			if _actor >= 0:
 				_end_action()
-			for i in ORDER.size():
+			for i in order.size():
 				_measure(i)
 			layout()
 	_watch -= delta
 	if _watch <= 0.0:
 		_watch = WATCH_S
-		_watch_i = (_watch_i + 1) % ORDER.size()
+		_watch_i = (_watch_i + 1) % order.size()
 		_check_reach(_watch_i)
 	var now := float(main._elapsed)
 	while now >= _period_end:
@@ -1087,7 +1263,7 @@ func _process(delta: float) -> void:
 		i = f[0]
 		a = f[1]
 	else:
-		for k in ORDER.size():
+		for k in order.size():
 			i = _pick_actor()
 			a = _choose(i)
 			if not a.is_empty():
@@ -1104,9 +1280,9 @@ func _start(i: int, a: Array) -> void:
 	_last_actor = i
 	_last_key = a[1]
 	_last_by[i] = a[1]
-	c.rotation.y = main.face_cam_yaw()
+	c.rotation.y = _facing()
 	if main.args.has("print_cast"):
-		print("showcase %.1f %s %s %s" % [main._elapsed, ORDER[i], a[0], a[1]])
+		print("showcase %.1f %s %s %s" % [main._elapsed, order[i], a[0], a[1]])
 	if a[0] == "emote":
 		var e: Dictionary = a[2]
 		var id := _emote_id(c, e)
@@ -1114,18 +1290,22 @@ func _start(i: int, a: Array) -> void:
 		c.action_kps = EMOTE_KPS
 		_act_left = minf(c.act(id)["keys"] / EMOTE_KPS * int(e["plays"]) - 0.05, float(e["max"]))
 		_emote_end = true
+		c.set_weapons_on_back(bool(e.get("back", false)))
+	elif a[0] == "normal":
+		_act_left = _normal_attack(i)
+		_emote_end = false
 	else:
 		_act_left = _cast(c, a[2][0], a[2][1], a[0] == "attack")
 		_emote_end = false
-	_perf_begin("%s %s" % [ORDER[i], a[1]], _act_left + 1.0)
-	_shots_begin("%s_%s" % [ORDER[i], a[1]])
+	_perf_begin("%s %s" % [order[i], a[1]], _act_left + 1.0)
+	_shots_begin("%s_%s" % [order[i], a[1]])
 
 
 ## All five at once, each one of its attack skills or buffs at random (test: --showcase_all_pick).
 func _start_group() -> void:
 	var longest := 0.0
 	var names := []
-	for i in ORDER.size():
+	for i in order.size():
 		var c: MuCharacter = chars[i]
 		var o := _options(i)
 		var pool: Array = o[0]
@@ -1135,14 +1315,14 @@ func _start_group() -> void:
 		if pool.is_empty():
 			continue
 		var a: Array = pool[_rng.randi() % pool.size()]
-		if _group_pick.has(ORDER[i]):
+		if _group_pick.has(order[i]):
 			for b in pool + _forced_pool(i):
-				if b[1] == _group_pick[ORDER[i]]:
+				if b[1] == _group_pick[order[i]]:
 					a = b
 					break
-		c.rotation.y = main.face_cam_yaw()
+		c.rotation.y = _facing()
 		longest = maxf(longest, _cast(c, a[2][0], a[2][1], a[0] == "attack"))
-		names.append("%s:%s" % [ORDER[i], a[1]])
+		names.append("%s:%s" % [order[i], a[1]])
 		_last_by[i] = a[1]
 	_last_key = ""
 	_actor = -1
@@ -1164,11 +1344,56 @@ func _end_action() -> void:
 	if _actor >= 0 and _emote_end:
 		var c: MuCharacter = chars[_actor]
 		if c != null:
+			c.set_weapons_on_back(false)
 			c.play_idle()
+	_swings.clear()
 	_actor = -1
 	_emote_end = false
 	_group_left = 0.0
 	_wait = float(main.args["showcase_gap"]) if main.args.has("showcase_gap") else _rng.randf_range(GAP_MIN, GAP_MAX)
+
+
+## Normal attack combo of character i: 1..NORMAL_MAX swings back to back, each the next SwordCount's action
+## (SetPlayerAttack), facing the viewer. Returns its length (s).
+func _normal_attack(i: int) -> float:
+	var c: MuCharacter = chars[i]
+	var n := _rng.randi_range(1, NORMAL_MAX)
+	var t := 0.0
+	var ids := []
+	for k in n:
+		var sc := int(_sword_count.get(i, 0))
+		_sword_count[i] = sc + 1
+		var id := normal_act(c, sc)
+		if id < 0:
+			break
+		if k == 0:
+			_swing(c, id)
+		else:
+			_swings.append([t, c, id])
+		ids.append(id)
+		# the next swing blends in from the last key of this one (a one-shot action ends there, MuCharacter._process)
+		t += maxf(0.3, (float(c.act(id)["keys"]) - 1.0) / c.action_speed(id) - 0.02)
+	if main.args.has("print_cast"):
+		print("showcase %s swings %s (%.2f s)" % [order[i], ids, t])
+	return t + 0.1
+
+
+## One swing of a normal attack: action id on c; a bow / crossbow also shoots an arrow at the invisible target
+## TARGET_FWD ahead, released like the skills' arrows (fx_ELF LIMIT_TICK, CreateArrows).
+func _swing(c: MuCharacter, id: int) -> void:
+	c.play(id, false)
+	if not _shoots(id):
+		return
+	var fx = load("res://scripts/fx/skill_fx.gd").new()
+	fx.mu_xform_on_ready = false
+	fx.character = c
+	fx_root.add_child(fx)
+	fx.global_transform = c.mu_root.global_transform
+	fx.setup()
+	if fx.impl != null and fx.impl.has_method("arrow"):
+		fx.impl.TARGET = Vector3(0, -TARGET_FWD, 0)
+		var impl = fx.impl
+		impl.at(impl.LIMIT_TICK, func() -> void: impl.arrow(impl.target_yaw()))
 
 
 ## Skill s (combat entry e) on character c through the battle's cast path, with its chained repeats; an attack aims

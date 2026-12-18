@@ -37,6 +37,18 @@ void fragment() {
 static var _sprite_shader: Shader
 
 
+## Every shader of this file (FxWarm compiles them before the first cast).
+static func warm_shaders() -> Array:
+	return [_strip_shader()]
+
+
+static func _strip_shader() -> Shader:
+	if _sprite_shader == null:
+		_sprite_shader = Shader.new()
+		_sprite_shader.code = MuGamma.patch(SPRITE_CODE.replace("void fragment() {", "void fragment() {\n\tALPHA = 0.0;"))
+	return _sprite_shader
+
+
 ## Elf default target (feet) is 600 ahead; the desktop app overrides TARGET / target_node per cast.
 ## Arrows leave along target_yaw() (the archer faces the target in the client); Ice Arrow freezes target_now().
 func _init() -> void:
@@ -55,12 +67,9 @@ func sprite(tex_name: String, o: Dictionary, frames := 1) -> Dictionary:
 	o["frames"] = frames
 	if frames <= 1:
 		return o
-	if _sprite_shader == null:
-		_sprite_shader = Shader.new()
-		_sprite_shader.code = MuGamma.patch(SPRITE_CODE.replace("void fragment() {", "void fragment() {\n\tALPHA = 0.0;"))
 	var t := lib.texture(tex_name)
 	var m := ShaderMaterial.new()
-	m.shader = _sprite_shader
+	m.shader = _strip_shader()
 	m.set_shader_parameter("tex", t)
 	m.render_priority = 4
 	var w := float(t.get_width()) / frames if t else 64.0
@@ -478,7 +487,7 @@ func cast_heal(_s: Dictionary) -> void:
 
 
 # ================================================================== 13. Infinity Arrow (AT_SKILL_INFINITY_ARROW)
-## PLAYER_RUSH1 (234 @0.32). Everything is made on receipt (WSclient.cpp:5131): MODEL_INFINITY_ARROW sub 0 (invisible,
+## PLAYER_RUSH1 (enum 234 = player.mub 228 @0.32). Everything is made on receipt (WSclient.cpp:5131): MODEL_INFINITY_ARROW sub 0 (invisible,
 ## follows bone 29) creates sub 1 (an invisible arrowsre01 skeleton whose 8 bones emit one BITMAP_FLARE+1 sub 16
 ## joint each per tick) and the drawn ARROW1-3 (arrowsre02-04 at the feet) and ARROW4 (arrowsre05 at bone 29).
 ## Animated models: data/fx/models/arrowsreNN.mub hold one mesh per animation key (0.3 keys per tick).
@@ -570,7 +579,7 @@ func _inf_joint(p: Vector3, st: Dictionary) -> void:
 
 
 # ================================================================== 14. Recovery (AT_SKILL_RECOVER 234)
-## PLAYER_RECOVER_SKILL (252 @0.33). On use the caster gets BITMAP_IMPACT (Light (0.7,0.6,0), ClassAttack.cpp:316); on
+## PLAYER_RECOVER_SKILL (enum 252 = player.mub 246 @0.33). On use the caster gets BITMAP_IMPACT (Light (0.7,0.6,0), ClassAttack.cpp:316); on
 ## receipt the target (the hero here) gets 19 BITMAP_FLARE sub 47 joints, MODEL_SUMMON (nightmaresum), 3 BITMAP_TWLIGHT
 ## ground decals and 2 BITMAP_FLARE sub 3 glows at random bones, all with Light (0.3,0.2,0.1) (WSclient.cpp:4428-4477).
 func cast_recovery(_s: Dictionary) -> void:

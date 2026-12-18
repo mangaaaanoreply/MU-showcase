@@ -16,7 +16,7 @@ const ACT_WALK := 15
 const ACT_WALK_F := 16
 const ACT_FLY := 34
 const ACT_FLY_XBOW := 35
-const ACT_SHOCK := 236
+const ACT_SHOCK := 230          # PLAYER_SHOCK enum 236 - 6 (player.mub lacks the 6 riding actions 186-191)
 const SIDES := ["left", "right", "far", "near"]
 
 var main                           # pet_main.gd
@@ -43,6 +43,7 @@ var _stay := 0.0                   # walk mode: seconds left at the current map 
 var _pause := 0.0
 var _traveling := false
 var _rng := RandomNumberGenerator.new()
+var _warm: Node3D = null           # fx_warm.gd: the hero's skill effects loading ahead of the first cast
 
 
 func _ready() -> void:
@@ -58,6 +59,16 @@ func _ready() -> void:
 	main.add_child.call_deferred(fx_root)
 	_schedule()
 	on_walk_mode.call_deferred()
+	warm_fx.call_deferred()
+
+
+## Loads the hero's skill effects (and the monsters') ahead of their first cast (fx_warm.gd).
+func warm_fx() -> void:
+	if is_instance_valid(_warm):
+		_warm.queue_free()
+	_warm = null
+	if main.ch != null:
+		_warm = preload("res://scripts/fx/fx_warm.gd").start(main, [String(main.ch.catalog["class"]), "monsters"])
 
 
 func _schedule() -> void:
@@ -75,6 +86,7 @@ func on_hero_changed() -> void:
 	hero_moving = false
 	_pending = {}
 	_roam_to = null
+	warm_fx()
 
 
 ## Camera / window / terrain changed: re-ground every actor and bring the hero back into view.

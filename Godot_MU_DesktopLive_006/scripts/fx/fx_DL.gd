@@ -8,7 +8,7 @@ extends FxClass
 
 const W_BONE := 33                # Weapon[0].LinkBone (right hand)
 
-var _shaders := {}
+static var _shaders := {}
 
 const _HEAD := "shader_type spatial;\nrender_mode unshaded, %s, depth_draw_never, cull_disabled, shadows_disabled;\n"
 const _SPRITE_VTX := """
@@ -34,7 +34,15 @@ const _CODE := {
 
 
 # ================================================================== primitives
-func _shader(kind: String) -> Shader:
+## Every shader of this file (FxWarm compiles them before the first cast).
+static func warm_shaders() -> Array:
+	var out := []
+	for k in _CODE:
+		out.append(_shader(k))
+	return out
+
+
+static func _shader(kind: String) -> Shader:
 	if not _shaders.has(kind):
 		var parts: PackedStringArray = String(_CODE[kind]).split("|", true, 1)
 		var s := Shader.new()

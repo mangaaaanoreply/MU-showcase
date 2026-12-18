@@ -64,7 +64,15 @@ void fragment() {
 
 
 # ================================================================== primitives (from fx_DW.gd)
-func _shader(kind: String) -> Shader:
+## Every shader of this file (FxWarm compiles them before the first cast).
+static func warm_shaders() -> Array:
+	var out := [_DECAL]
+	for k in ["spr_add", "spr_sub", "spr_alpha", "spr_blend", "beam_add", "beam_sub", "mdl_sub", "lit"]:
+		out.append(_shader(k))
+	return out
+
+
+static func _shader(kind: String) -> Shader:
 	if not _sh.has(kind):
 		var s := Shader.new()
 		match kind:

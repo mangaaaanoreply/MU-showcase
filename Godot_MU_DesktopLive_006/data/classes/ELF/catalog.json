@@ -3772,8 +3772,8 @@
   "52": 0.3,
   "53": 0.3,
   "150": 0.25,
-  "234": 0.32,
-  "252": 0.33
+  "228": 0.32,
+  "246": 0.33
  },
  "skills": [
   {
@@ -3847,7 +3847,7 @@
    "key": "infinity_arrow",
    "en": "Infinity Arrow",
    "vn": "Tên Vô Hạn",
-   "action": 234,
+   "action": 228,
    "fx": "infinity_arrow",
    "source": "client",
    "tail": 2.0
@@ -3856,7 +3856,7 @@
    "key": "recovery",
    "en": "Recovery",
    "vn": "Hồi Phục",
-   "action": 252,
+   "action": 246,
    "fx": "recovery",
    "source": "client",
    "tail": 2.0

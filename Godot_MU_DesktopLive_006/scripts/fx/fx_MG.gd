@@ -476,19 +476,28 @@ void fragment() {
 static var _ghost_sh: Shader
 
 
+## Every shader of this file (FxWarm compiles them before the first cast).
+static func warm_shaders() -> Array:
+	return [_ghost_shader()]
+
+
+static func _ghost_shader() -> Shader:
+	if _ghost_sh == null:
+		_ghost_sh = Shader.new()
+		_ghost_sh.code = MuGamma.patch(GHOST_SHADER)
+	return _ghost_sh
+
+
 ## Right-hand weapon copy with its +level materials; alpha < 1 draws it blended (RenderPartObject with Alpha).
 func _ghost_copy(alpha: float) -> Array:
 	var out := ch.item_copy("right")
 	if alpha >= 0.999:
 		return out
-	if _ghost_sh == null:
-		_ghost_sh = Shader.new()
-		_ghost_sh.code = MuGamma.patch(GHOST_SHADER)
 	for mi in out:
 		var m: Material = mi.material_override
 		if m is ShaderMaterial and (m as ShaderMaterial).shader.code.contains("albedo_tex"):
 			var g := ShaderMaterial.new()
-			g.shader = _ghost_sh
+			g.shader = _ghost_shader()
 			g.set_shader_parameter("albedo_tex", m.get_shader_parameter("albedo_tex"))
 			g.set_shader_parameter("body_light", m.get_shader_parameter("body_light"))
 			g.set_shader_parameter("alpha", alpha)
