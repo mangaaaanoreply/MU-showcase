@@ -1101,6 +1101,31 @@ func look_drakan() -> void:    # flare01 x0.8 (0.1, 0.1, 1) on bones 13-26 and 5
 		_bone_sprite("flare01", b, Vector3.ZERO, 0.8, blue)
 
 
+## Boss aura (not in the client: marks the rarer wave bosses and golden bosses, look.aura = colour): a pulsing
+## additive Flare glow on the ground under the boss, plus a few sparks rising around it.
+func look_aura() -> void:
+	var c: Array = mon.def["look"]["aura"]
+	var col := Color(c[0], c[1], c[2])
+	var bmin: Array = mon.def.get("box_min", [-80, -80, 0])
+	var bmax: Array = mon.def.get("box_max", [80, 80, 150])
+	var r: float = clampf(maxf(maxf(-float(bmin[0]), float(bmax[0])), maxf(-float(bmin[1]), float(bmax[1]))), 60.0, 160.0) * float(mon.mu_scale)
+	var g := lib.spawn_ground("Flare", {"pos": Vector3(0, 0, 3), "scale": r * 3.0, "life": 1000000, "light": col * 0.6})
+	g["update"] = func(o):
+		if _stopped:
+			o["life"] = 0
+			return
+		var k: float = 0.45 + 0.2 * sin(Time.get_ticks_msec() * 0.003)
+		o["light"] = col * k
+		o["rotation"] += 1.0
+	_every(func(_t: int):
+		if rand_i(0, 2) == 0:
+			var a := deg_to_rad(rand_f(0, 360))
+			var p: Vector3 = Vector3(cos(a), sin(a), 0) * r * rand_f(0.5, 1.1) + Vector3(0, 0, rand_i(10, 60))
+			_sprite("Spark03", {"pos": p, "scale": rand_f(1.5, 3.0), "life": rand_i(16, 28), "light": col,
+				"vel": Vector3(0, 0, rand_f(4, 9)),
+				"update": func(o): o["light"] = _cl(col * (o["life"] / 20.0))}))
+
+
 # ================================================================== special deaths (MONSTERS.md §5)
 ## Stone Golem ([Z]:1516-1525): vanishes at once (no die animation) and throws 8 BigStone01 + 8 BigStone02.
 func die_stone_golem() -> void:

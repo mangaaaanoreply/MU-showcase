@@ -36,7 +36,10 @@ func build_skeleton(rest_action: int) -> Skeleton3D:
 	var sk := Skeleton3D.new()
 	var bones: Array = js["bones"]
 	for b in bones.size():
-		sk.add_bone(bones[b]["name"])
+		var bn: String = bones[b]["name"]
+		if sk.find_bone(bn) >= 0:   # 3ds Max helpers can repeat a name ("Particle View 01" in Darkangel Scepter)
+			bn = "%s_%d" % [bn, b]
+		sk.add_bone(bn)
 	for b in bones.size():
 		var p := int(bones[b]["parent"])
 		if p >= 0 and p < b:
@@ -123,8 +126,9 @@ func build_meshes(skinned: bool) -> Array:
 		arr[Mesh.ARRAY_NORMAL] = nr
 		arr[Mesh.ARRAY_TEX_UV] = uv
 		arr[Mesh.ARRAY_INDEX] = idx
+		var bi := PackedInt32Array()
 		if skinned and e.has("bone"):
-			var bi := geo.slice(int(e["bone"]), int(e["bone"]) + n * 4).to_int32_array()
+			bi = geo.slice(int(e["bone"]), int(e["bone"]) + n * 4).to_int32_array()
 			var bones := PackedInt32Array(); bones.resize(n * 4)
 			var w := PackedFloat32Array(); w.resize(n * 4)
 			for i in n:
@@ -134,6 +138,9 @@ func build_meshes(skinned: bool) -> Array:
 			arr[Mesh.ARRAY_WEIGHTS] = w
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		out.append({"mesh": mesh, "blend": e["blend"], "tex": texture(int(e["tex"])), "texname": e["texname"], "index": mi})
+		mesh.set_meta("mu_src", [v, bi])   # CPU copy of the vertices (+ bone per vertex if skinned): posed bounds (pet_showcase)
+		out.append({"mesh": mesh, "blend": e["blend"], "tex": texture(int(e["tex"])), "texname": e["texname"], "index": mi,
+				"frames": e.get("frames", null), "fps": float(e.get("fps", 0.0)),
+				"frame_count": int(e.get("frame_count", 0)), "scroll": e.get("scroll", null)})
 		mi += 1
 	return out

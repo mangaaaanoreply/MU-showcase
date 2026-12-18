@@ -65,6 +65,19 @@ func _rot(v: Vector3, a: Vector3) -> Vector3:
 	return FxLib.angle_basis(a) * v
 
 
+## Display density (FxLib.density, 30 % above the client): n client spawns -> FxLib.dense(n); a single spawn
+## gets an extra one with probability density - 1, so the average is n * density for every n.
+func _dn(n: int) -> int:
+	if n == 1:
+		return 2 if lib.rng.randf() < FxLib.density - 1.0 else 1
+	return FxLib.dense(n)
+
+
+## Client 1/n spawn chance, scaled by the display density.
+func _chance(n: int) -> bool:
+	return lib.rng.randf() < FxLib.dense_p(1.0 / n)
+
+
 ## Sprite with the texture's aspect ratio and an optional flipbook cell.
 func _sprite(tex: String, o: Dictionary, cell := Vector4(0, 0, 1, 1)) -> Dictionary:
 	if _sprite_sh == null:
@@ -232,12 +245,13 @@ func _wheel1() -> void:
 			w["pos"] = Vector3.ZERO + _rot(Vector3(0, -r, 0), w["angle"])
 			w["angle"].z -= 18.0
 			var gp: Vector3 = w["pos"]
-			_smoke(gp)
-			for j in 4:
+			for k in _dn(1):
+				_smoke(gp)
+			for j in _dn(4):
 				var a: Vector3 = Vector3(rand_i(0, 59) + 60 - 90, 0, rand_i(0, 29) + 90) + w["angle"]
 				var sp := gp + Vector3(rand_i(-10, 9), rand_i(-10, 9), 0)
 				_joint_spark(sp, a)
-				if rand_i(0, 3) == 0:
+				if _chance(4):
 					_spark(sp)
 			_sprite("flare01", {"pos": gp + Vector3(0, 0, 20), "scale": 2.0, "life": 2, "light": Color(1, 0.8, 0.6)})
 			# RenderWheelWeapon: Angle[1] = 90 (blade flat), z + 100, ItemObjectAttribute scale 0.8
@@ -293,7 +307,7 @@ func _fury_strike() -> void:
 		for p in pieces:
 			if p[0]["life"] > 0:
 				alive = true
-				if p[1] > 0 and rand_i(0, p[1] - 1) == 0:
+				if p[1] > 0 and _chance(p[1]):
 					_stone(p[0]["pos"])
 		return alive)
 
@@ -323,11 +337,11 @@ func _fury_impact(st: Dictionary, pieces: Array) -> void:
 	var start: Vector3 = st["pos"] + Vector3(-25, -80, 0)
 	start.z = 25.0
 	_explosion(start, 0.5)
-	for j in 8:
+	for j in _dn(8):
 		var a: Vector3 = Vector3(rand_i(0, 59) - 60, 0, rand_i(0, 29) + 90) + st["angle"]
 		var p := start + Vector3(rand_i(-10, 9), rand_i(-10, 9), 0)
 		_joint_spark(p, a)
-		if rand_i(0, 7) == 0:
+		if _chance(8):
 			_spark(p)
 	_wave(start)
 	start.z -= 27.0
@@ -335,8 +349,9 @@ func _fury_impact(st: Dictionary, pieces: Array) -> void:
 	pieces.append([_quake(3, start, Vector3.ZERO, 1.5), 0])
 	pieces.append([_quake(1, start, Vector3.ZERO, 1.5), 0])
 	pieces.append([_quake(2, start, Vector3.ZERO, 1.5), 10])
-	for i in 5:
-		var p := start + _rot(Vector3(0, rand_i(100, 249), 0), Vector3(0, 0, st["sub"] + i * 72.0))
+	var n_debris := _dn(5)                 # ground debris ring (client 5 at 72 deg)
+	for i in n_debris:
+		var p := start + _rot(Vector3(0, rand_i(100, 249), 0), Vector3(0, 0, st["sub"] + i * 360.0 / n_debris))
 		p.z = 3.0
 		var sc := rand_i(40, 89) / 100.0
 		var a := Vector3(0, 0, 45 + rand_i(-15, 14))
@@ -450,16 +465,64 @@ func _death_stab(combo: bool) -> void:
 		if at <= 8:
 			st["sword"] = wb + Vector3(0, -300, 0)        # m_vPosSword: weapon bone + 300 forward
 		if at >= 2 and at <= 8:
-			for k in 3:
+			for k in _dn(3):
 				var p := _origin() + Vector3(0, 0, 120) + Vector3(rand_i(-300, 299), rand_i(-300, 299), rand_i(-300, 299))
 				p.y += 1400.0                              # 1400 units backward
 				_wind_streak(p, st)
 		if at >= 6 and at <= 12:
-			for k in 2:
+			for k in _dn(2):
 				_spear_carrier(wb + Vector3(0, -(100 + (at - 8) * 10), 0), 12, 100.0, Color(0.1, 0.1, 1.0))
+		if at == 10:                                      # 10 <= AttackTime: the target is marked m_byHurtByDeathstab = 35
+			_hurt_by_deathstab()
 		if combo and at == 12:
 			_combo(_origin())
 		return at < 12)
+
+
+## m_byHurtByDeathstab (ZzzCharacter.cpp:2690, 4119-4143): for 35 ticks, with chance 1/2 per tick, one
+## BITMAP_JOINT_THUNDER sub 7 bolt (LifeTime 1, Light (0.5,0.5,1), width 20) from every non-dummy bone of the
+## victim to its parent, both ends jittered +-20. On a box stand-in (no skeleton) a 5-segment spine of TARGET_H.
+func _hurt_by_deathstab() -> void:
+	var st := {"n": 35}
+	lib.every_tick(func(_i: int) -> bool:
+		if lib.rng.randf() < FxLib.dense_p(0.5):
+			for seg in _victim_bones():
+				var a: Vector3 = seg[0] + Vector3(rand_i(-20, 19), rand_i(-20, 19), rand_i(-20, 19))
+				var b: Vector3 = seg[1] + Vector3(rand_i(-20, 19), rand_i(-20, 19), rand_i(-20, 19))
+				_thunder(a, b)
+		st["n"] -= 1
+		return st["n"] > 0)
+
+
+## [child, parent] bone positions of the live target in this caster's MU frame.
+func _victim_bones() -> Array:
+	var out := []
+	var t := target_now()
+	var sk: Skeleton3D = null
+	if target_node != null and is_instance_valid(target_node) and "skel" in target_node:
+		sk = target_node.get("skel")
+	if sk != null and sk.is_inside_tree() and lib.is_inside_tree():
+		var to_lib := lib.global_transform.affine_inverse() * sk.global_transform
+		for b in sk.get_bone_count():
+			var par := sk.get_bone_parent(b)
+			if par < 0:
+				continue
+			var p0 := to_lib * sk.get_bone_global_pose(b).origin
+			var p1 := to_lib * sk.get_bone_global_pose(par).origin
+			if p0.distance_to(p1) > 1.0:
+				out.append([p0, p1])
+		return out
+	for k in 5:
+		out.append([t + Vector3(0, 0, TARGET_H * k / 5.0), t + Vector3(0, 0, TARGET_H * (k + 1) / 5.0)])
+	return out
+
+
+## BITMAP_JOINT_THUNDER sub 7: one-tick zig-zag JointThunder01 bolt a -> b (MaxTails 3), width 20, additive.
+func _thunder(a: Vector3, b: Vector3) -> void:
+	var o := lib.spawn_beam("JointThunder01", {"pos": a, "width": 20.0, "life": 2, "light": Color(0.5, 0.5, 1.0)})
+	var mid := a.lerp(b, 0.5) + Vector3(rand_f(-1, 1), rand_f(-1, 1), rand_f(-1, 1)) * a.distance_to(b) * 0.25
+	o["points"] = PackedVector3Array([a, mid, b])
+	o["tex_len"] = maxf(a.distance_to(mid) + mid.distance_to(b), 1.0)
 
 
 ## MODEL_SPEARSKILL joint SubType 2: red NSkill streak converging from 14 m behind onto the sword point.
@@ -528,10 +591,10 @@ func cast_impale(_skill: Dictionary) -> void:
 		var o := _origin()
 		# AT 4: MODEL__SPEAR at the weapon bone -- an item model RenderEffects never draws (spec 4, AMBIG 3): nothing.
 		if at == 8:
-			for k in 2:
+			for k in _dn(2):
 				_spear_carrier(o + Vector3(0, -50, 110), 4, 50.0, Color(1, 1, 1))
 		if at == 13 or at == 14:
-			for k in 3:
+			for k in _dn(3):
 				var r := o + Vector3(0, -145, 110) + Vector3(rand_i(-30, 29), rand_i(-30, 29), rand_i(-30, 29))
 				_riding_spear(r)
 		return at < 14)
@@ -562,7 +625,7 @@ func _combo(pos: Vector3) -> void:
 			s["scale"] += st["g"]
 			st["g"] += 0.1
 		s["light"] = s["light"] * (1.0 / 1.4)
-	for k in 60:
+	for k in _dn(60):
 		_light_ray(pos, rand_i(70, 109))
 
 
@@ -579,3 +642,293 @@ func _light_ray(pos: Vector3, width: float) -> void:
 		s["light"] = s["light"] * (1.0 / 1.2)
 	o["update"] = step
 	step.call(o)
+
+
+# =================================================================== 6. Greater Fortitude (Swell Life)
+## AT_SKILL_SWELL_LIFE 48: PLAYER_SKILL_VITALITY (67 @0.34, half speed past frame 6, ZzzCharacter.cpp:2463). The buff
+## aura (effect BITMAP_LIGHT sub 1) starts on receipt (WSclient.cpp:5047); the limit switch comes when AttackTime > 9
+## (tick 9, ZzzCharacter.cpp:2855): 36 BITMAP_JOINT_SPIRIT sub 2 spokes + 2 BITMAP_MAGIC+1 sub 4 circles (:4215-4235).
+const BUFF_TICKS := 150                 # how long the viewer keeps a persistent buff aura (6 s)
+const UPPER_BONES := [25, 26, 27, 20, 34, 35, 36]   # g_byUpperBoneLocation (ZzzEffect.cpp:41)
+
+
+func cast_greater_fortitude(_skill: Dictionary) -> void:
+	_slow_action(67, 6.0)
+	_life_aura()
+	lib.after(8, _swell_life)
+
+
+## PlaySpeed / 2 once the action passes `frame` (client SetAction speed tweak), while that action is still playing.
+func _slow_action(id: int, frame: float) -> void:
+	lib.every_tick(func(_i: int) -> bool:
+		if ch.action_id != id:
+			return false
+		var f: float = ch.action_t * ch.action_kps
+		if f > frame:
+			ch.action_t -= FxLib.TICK * 0.5
+		return f < float(ch.act(id).get("keys", 0)))
+
+
+func _swell_life() -> void:
+	var n := _dn(36)                       # client: 36 spokes, 10 deg apart
+	var spokes: Array = []
+	for i in n:
+		var a := Vector3(-10, 0, i * 360.0 / n)
+		var p := Vector3(0, 0, 100)
+		var o := _ribbon("JointSpirit01", {"pos": p, "angle": a, "width": 60.0, "life": 21, "light": Color(0.5, 0.5, 0.5),
+			"v": 50.0, "start": p})
+		_push_tail(o, p, 3)
+		spokes.append(o)
+	for a in [0.0, 200.0]:                 # i % 20 == 0 -> spokes 0 and 20
+		_magic_circle4(a)
+	lib.every_tick(func(_i: int) -> bool:
+		var alive := false
+		for o in spokes:
+			if o["life"] <= 0:
+				continue
+			alive = true
+			var lt: int = o["life"]           # client LifeTime during Move (joints die below 0)
+			o["pos"] += _rot(Vector3(0, -float(o["v"]), 0), o["angle"])
+			var c := Color(1, 0.5, 0.1)
+			if lt < 10:
+				o["light"] = o["light"] * (1.0 / 1.2)
+				c = o["light"]
+			elif lt == 19:
+				var s: Vector3 = o["start"]
+				_flare_pillar(Vector3(s.x + rand_i(-100, 99), s.y + rand_i(-100, 99), s.z - 200))
+			lib.spawn_sprite("flare01", {"pos": o["pos"], "scale": 4.0 + (20 - lt) / 5.0, "light": c, "life": 2,
+				"rotation": rand_f(0, 360)})
+			o["v"] = float(o["v"]) + 5.0
+			_push_tail(o, o["pos"], 3)
+		return alive)
+
+
+## BITMAP_FLARE joint sub 2 (ZzzEffectJoint.cpp:1741, 5517): Flare, width 40, MaxTails 20, LifeTime 25..74; still until
+## LifeTime 25, then shoots up (Direction z 35..54, +5 per tick).
+func _flare_pillar(p: Vector3) -> void:
+	var o := _ribbon("Flare", {"pos": p, "width": 40.0, "life": 25 + rand_i(0, 49) + 1, "dz": float(rand_i(35, 54))})
+	_push_tail(o, p, 20)
+	o["update"] = func(s: Dictionary) -> void:
+		if s["life"] <= 25:
+			s["dz"] = float(s["dz"]) + 5.0
+			s["pos"].z += float(s["dz"])
+		_push_tail(s, s["pos"], 20)
+
+
+## BITMAP_MAGIC+1 sub 4: Magic_Ground2 decal, 2-4 tiles, LifeTime 40, colour (1, 0.5, 0.1) * (sin((60-LT)*0.05) + 0.5),
+## fading over the last 5 ticks (ZzzEffect.cpp:9092-9180).
+func _magic_circle4(angle: float) -> void:
+	var g := lib.spawn_ground("Magic_Ground2", {"pos": Vector3(0, 0, 1), "scale": (rand_i(0, 49) + 50) / 100.0 * 4.0 * 100.0,
+		"life": 40, "rotation": -angle, "light": Color(0, 0, 0)})
+	g["update"] = func(o: Dictionary) -> void:
+		var lt: int = int(o["life"]) + 1
+		var lum := 1.0 - (5 - lt) * 0.2 if lt < 5 else sin((60 - lt) * 0.05) + 0.5
+		o["light"] = Color(lum, lum * 0.5, lum * 0.1)
+	g["update"].call(g)
+
+
+## eBuff_Life (effect BITMAP_LIGHT sub 1, ZzzEffect.cpp:6160): every tick 2 BITMAP_LIGHT sub 4 particles on two upper
+## bones -- flare01, scale 2 (-0.04..0.08/tick), (1, 0.5, 0.1) /1.35 per tick, rising (Gravity += 5.7..9.5 above the
+## bone), LifeTime 10, sprite rotated by the bone index (ZzzEffectParticle.cpp:3216, 8086).
+func _life_aura() -> void:
+	lib.every_tick(func(t: int) -> bool:
+		for pair in _dn(1):
+			var idx := rand_i(0, 6)
+			for b in [UPPER_BONES[idx], UPPER_BONES[6 - idx]]:
+				var o := lib.spawn_sprite("flare01", {"pos": bone(b), "scale": 2.0, "life": 10, "light": Color(1, 0.5, 0.1),
+					"rotation": float(b), "g": 0.0, "bone": b})
+				o["update"] = func(s: Dictionary) -> void:
+					s["g"] = float(s["g"]) + rand_i(60, 99) / 100.0 * 9.5
+					s["scale"] = float(s["scale"]) - rand_i(400, 799) / 10000.0
+					s["pos"] = bone(int(s["bone"])) + Vector3(0, 0, float(s["g"]))
+					s["light"] = s["light"] * (1.0 / 1.35)
+		return t < BUFF_TICKS)
+
+
+# =================================================================== 7. Strike of Destruction
+## AT_SKILL_STRIKE_OF_DESTRUCTION 232: PLAYER_SKILL_BLOW_OF_DESTRUCTION (176 @0.3), weapon blur (motion_blur_r) on frames
+## 2-8. AttackStage forces the limit switch at once (ZzzCharacter.cpp:3015): MODEL_BLOW_OF_DESTRUCTION sub 0 100 ahead
+## of the caster and sub 1 on the target tile (:4194-4203); both act from their LifeTime 24 (tick 16), the cracks and
+## water splash land at LifeTime 23 (tick 17), the target freezes (eDeBuff_BlowOfDestruction -> MODEL_ICE).
+## Quirks kept: the crack line covers ~55 % of the way (55-unit steps, len/100 + 1 pieces); the thrown stones are
+## created with Scale 0 (invisible) and are omitted. Sub 1's absolute z = 150 (ground level on client maps) -> ground.
+func cast_strike_of_destruction(_skill: Dictionary) -> void:
+	_weapon_blur(7, 26)
+	var yaw := target_yaw()
+	var p0 := _rot(Vector3(-20, -100, 0), Vector3(0, 0, yaw))
+	var tgt := target_now()
+	var t1 := Vector3(tgt.x, tgt.y, 0)
+	var st := {"lt": 40, "l0": 1.2, "l1": 1.2, "d0": {}, "d1": {}}
+	lib.every_tick(func(_i: int) -> bool:
+		var lt: int = st["lt"]
+		if lt <= 24:
+			if lt == 24:
+				st["d0"] = lib.spawn_ground("flareBlue", {"pos": p0 + Vector3(0, 0, 1), "scale": 400.0, "life": 25,
+					"rotation": -yaw})
+				st["d1"] = lib.spawn_ground("flareBlue", {"pos": t1 + Vector3(0, 0, 1), "scale": 600.0, "life": 25,
+					"rotation": -yaw})
+			if lt == 23:
+				_blow_hit0(p0, t1, yaw)
+				_blow_hit1(t1, yaw)
+			if lt >= 15:
+				for k in _dn(15):
+					var q := t1 + Vector3(rand_i(-150, 149), rand_i(-150, 149), rand_i(-150, 149))
+					_waterfall(q)
+					if lib.rng.randf() < FxLib.dense_p(0.5):
+						_smoke55(q)
+			st["l0"] = float(st["l0"]) / 1.05
+			st["l1"] = float(st["l1"]) / 1.05
+			var l0: float = st["l0"]
+			var l1: float = st["l1"]
+			st["d0"]["light"] = Color(l0, l0, l0)
+			st["d1"]["light"] = Color(l1, l1, l1)
+			lib.spawn_sprite("SwordEff_mono", {"pos": p0 + Vector3(0, 0, 65), "scale": 3.0 + rand_i(0, 9) * 0.011,
+				"light": Color(0.5, 0.5, 1.0), "life": 2})
+			lib.spawn_sprite("flare01", {"pos": t1 + Vector3(0, 0, 100), "scale": 5.0, "light": Color(l1 * 0.5, l1 * 0.5, l1),
+				"life": 2})
+		st["lt"] = lt - 1
+		return st["lt"] > 0)
+
+
+## LifeTime 23 at the caster: 2 MODEL_NIGHTWATER_01, MODEL_KNIGHT_PLANCRACK_A (1.2) and the PLANCRACK_B line.
+func _blow_hit0(p0: Vector3, t1: Vector3, yaw: float) -> void:
+	var lt := Color(0.3, 0.3, 1.0)
+	for k in 2:
+		_fading_model("nightwater01", p0, Vector3(0, 0, rand_i(0, 359)), 0.9, lt, 25)
+	_fading_model("knight_plancrack_a", p0 + Vector3(0, 0, 10), Vector3(0, 0, rand_i(0, 359)), 1.2 + rand_i(0, 9) * 0.05, lt, 25, true)
+	var d := t1 - p0
+	d.z = 0.0
+	var n := int(d.length() / 100.0) + 1
+	var dir := d.normalized() if d.length() > 0.01 else _rot(Vector3(0, -1, 0), Vector3(0, 0, yaw))
+	for i in n:
+		var a := yaw + (rand_i(10, 29) if i % 2 == 0 else -rand_i(10, 29)) + 90.0
+		_fading_model("knight_plancrack_b", p0 + dir * 55.0 * i + Vector3(0, 0, 15), Vector3(0, 0, a), 1.0, lt, 25, true)
+
+
+## LifeTime 23 on the target: NIGHTWATER_01 x2 (scale 2.0 and 1.0) and MODEL_RAKLION_BOSS_CRACKEFFECT (crack grand, 1.2).
+func _blow_hit1(t1: Vector3, _yaw: float) -> void:
+	var lt := Color(0.3, 0.3, 1.0)
+	_fading_model("nightwater01", t1, Vector3(0, 0, rand_i(0, 359)), 2.0, lt, 25)
+	_fading_model("nightwater01", t1, Vector3(0, 0, rand_i(0, 359)), 1.0, lt, 25)
+	var cr := _fading_model("knight_plancrack_grand", t1 + Vector3(0, 0, 30), Vector3(0, 0, rand_i(0, 359)), 1.2, lt, 40)
+	cr["fade"] = 0.03
+	_ice_lock(t1)
+
+
+## Additive effect model, BodyLight = Light * Alpha with Alpha -0.04 per tick (NIGHTWATER / PLANCRACK move handlers);
+## `scroll`: BlendMesh 1 V scroll -WorldTime % 2000 * 0.0001 (PLANCRACK render).
+func _fading_model(stem: String, p: Vector3, a: Vector3, sc: float, light: Color, life: int, scroll := false) -> Dictionary:
+	var o := lib.spawn_model(stem, {"pos": p, "angle": a, "scale": sc, "life": life, "light": light, "fade": 0.04,
+		"base": light})
+	o["update"] = func(s: Dictionary) -> void:
+		s["alpha"] = maxf(float(s["alpha"]) - float(s["fade"]), 0.0)
+		if scroll:
+			s["uv_off"] = Vector2(0, -fmod(float(s["age"]) * 40.0, 2000.0) * 0.0001)
+	return o
+
+
+## BITMAP_WATERFALL_5 / _3 particle sub 8: rises then falls (Velocity z 1..3 / 5..9, -0.6 per tick), grows 0.05/tick,
+## Light (0.5, 0.5, 1) /1.1 per tick, LifeTime 30.
+func _waterfall(q: Vector3) -> void:
+	var five := rand_i(0, 1) == 0
+	var sc := (rand_i(5, 9) * 0.05 + 1.6 + rand_i(0, 9) * 0.1) if five else rand_i(10, 19) * 0.05
+	var o := lib.spawn_sprite("WATERFALL5" if five else "WATERFALL3", {"pos": q, "scale": sc, "life": 30,
+		"light": Color(0.5, 0.5, 1.0), "vz": float(rand_i(1, 3) if five else rand_i(5, 9)), "rotation": rand_f(0, 360)})
+	o["update"] = func(s: Dictionary) -> void:
+		s["pos"].z += float(s["vz"])
+		s["vz"] = float(s["vz"]) - 0.6
+		s["scale"] = float(s["scale"]) + 0.05
+		s["light"] = s["light"] * (1.0 / 1.1)
+
+
+## BITMAP_SMOKE particle sub 55: smoke01, LifeTime 30, rises (Gravity +0.1 per tick), grows 0.05/tick, /1.08 per tick.
+func _smoke55(q: Vector3) -> void:
+	var o := lib.spawn_sprite("smoke01", {"pos": q, "scale": 1.0 + rand_i(48, 79) * 0.01, "life": 30, "g": 0.0,
+		"rotation": rand_f(0, 360)})
+	o["update"] = func(s: Dictionary) -> void:
+		s["g"] = float(s["g"]) + 0.1
+		s["pos"].z += float(s["g"])
+		s["scale"] = float(s["scale"]) + 0.05
+		s["light"] = s["light"] * (1.0 / 1.08)
+
+
+## eDeBuff_BlowOfDestruction -> MODEL_ICE sub 0 on the target (ZzzEffect.cpp:1727, 6803): Ice01 scale 0.8, spikes grow
+## over 5 keys (Velocity 1), then Alpha -0.05 per tick with 1/2 smoke per tick (as fx_monsters cast_ice).
+func _ice_lock(t: Vector3) -> void:
+	var ice := lib.spawn_model("Ice01_k5", {"pos": t + Vector3(0, 0, -120), "angle": Vector3(0, 0, target_yaw()),
+		"scale": 0.8, "life": 26})
+	ice["update"] = func(o: Dictionary) -> void:
+		var a: int = o["age"]
+		if a <= 5:
+			o["pos"].z = t.z - 120.0 + 24.0 * a
+		else:
+			var l := maxf(1.0 - (a - 5) * 0.05, 0.0)
+			o["light"] = Color(l, l, l)
+	lib.every_tick(func(i: int) -> bool:
+		if i > 5 and lib.rng.randf() < FxLib.dense_p(0.5):
+			var sm := lib.spawn_sprite("smoke01", {"pos": t + Vector3(rand_i(-32, 31), rand_i(-32, 31), rand_i(32, 159)),
+				"scale": rand_i(48, 79) / 100.0, "life": 16, "vel": Vector3(0, 0, 1)})
+			sm["update"] = func(s: Dictionary) -> void:
+				var l: float = s["life"] / 16.0
+				s["light"] = Color(l, l, l)
+		return i < 26)
+
+
+## CreateWeaponBlur BlurType 1 / BITMAP_BLUR+2 (motion_blur_r): bone point (0,-20,0) .. (0,-120,0) of the weapon link
+## bone, sampled from tick a to tick b; 4 samples kept and subdivided, U = seg / N, faded toward the tail.
+const BLUR_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled;
+uniform sampler2D tex : source_color, filter_linear, repeat_enable;
+uniform vec3 color = vec3(1.0);
+void fragment() {
+	ALPHA = 0.0;
+	ALBEDO = texture(tex, UV).rgb * color * COLOR.rgb;
+}
+"""
+static var _blur_sh: Shader
+
+
+func _weapon_blur(a: int, b: int) -> void:
+	if _blur_sh == null:
+		_blur_sh = Shader.new()
+		_blur_sh.code = MuGamma.patch(BLUR_SHADER)
+	var mi := MeshInstance3D.new()
+	mi.mesh = ImmediateMesh.new()
+	mi.extra_cull_margin = 4000.0
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new()
+	m.shader = _blur_sh
+	m.set_shader_parameter("tex", lib.texture("motion_blur_r"))
+	m.render_priority = 4
+	mi.material_override = m
+	var wb := int(ch.catalog["bones"]["right"])
+	var o := _node_obj(mi, {"life": b + 6, "samples": []})
+	o["update"] = func(d: Dictionary) -> void:
+		var s: Array = d["samples"]
+		if d["age"] >= a and d["age"] <= b:
+			s.push_front([bone_point(wb, Vector3(0, -20, 0)), bone_point(wb, Vector3(0, -120, 0))])
+		elif not s.is_empty():
+			s.pop_back()
+		while s.size() > 4:
+			s.pop_back()
+		var im: ImmediateMesh = mi.mesh
+		im.clear_surfaces()
+		if s.size() < 2:
+			return
+		var pts: Array = []
+		for i in s.size() - 1:
+			for k in 4:
+				pts.append([s[i][0].lerp(s[i + 1][0], k / 4.0), s[i][1].lerp(s[i + 1][1], k / 4.0)])
+		pts.append(s[s.size() - 1])
+		var nn := pts.size() - 1
+		im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+		for j in pts.size():
+			var c := float(nn - j) / nn
+			im.surface_set_color(Color(c, c, c))
+			im.surface_set_uv(Vector2(float(j) / nn, 1))
+			im.surface_add_vertex(pts[j][0])
+			im.surface_set_color(Color(c, c, c))
+			im.surface_set_uv(Vector2(float(j) / nn, 0))
+			im.surface_add_vertex(pts[j][1])
+		im.surface_end()

@@ -136,6 +136,14 @@ func rot(a: Vector3, v: Vector3) -> Vector3:
 	return FxLib.angle_basis(a) * v
 
 
+## Display density (FxLib.density, 30 % above the client): n client spawns -> FxLib.dense(n); a single spawn
+## gets an extra one with probability density - 1, so the average is n * density for every n.
+func dn(n: int) -> int:
+	if n == 1:
+		return 2 if lib.rng.randf() < FxLib.density - 1.0 else 1
+	return FxLib.dense(n)
+
+
 ## MoveHumming: turn pitch (a.x) and yaw (a.z) toward `target` by at most `turn` degrees.
 func humming(pos: Vector3, a: Vector3, target: Vector3, turn: float) -> Vector3:
 	var d := (target - pos).normalized()
@@ -176,7 +184,8 @@ func arrow(yaw: float, sub := 0, on_move := Callable()) -> Dictionary:
 	var fire := stem == "Arrow01"
 	o["update"] = func(ar: Dictionary) -> void:
 		if fire:
-			_fire_particle(ar["pos"], ar["angle"], 0, rand_i(128, 191) / 100.0)
+			for k in dn(1):
+				_fire_particle(ar["pos"], ar["angle"], 0, rand_i(128, 191) / 100.0)
 		if on_move.is_valid():
 			on_move.call(ar)
 	if sub == 2:
@@ -242,7 +251,7 @@ func cast_multi_shot(_s: Dictionary) -> void:
 		b["last"] = ran
 		var yaw: float = [7.0, 21.0, 35.0, -7.0, -21.0, -35.0][ran] + face.z
 		var oa := Vector3(0, 0, yaw)
-		for i in 3:
+		for i in dn(3):
 			var p: Vector3 = b["pos"] + rot(face, Vector3(0, rand_i(0, 199) - 100, rand_i(0, 199) - 100))
 			sprite("Shiny02", {"pos": p, "scale": rand_i(8, 15) * 0.2, "light": Color(0.2, 0.3, 1), "rotation": rand_f(0, 360)})
 			sprite("Shiny02", {"pos": p, "scale": rand_i(8, 15) * 0.07, "rotation": rand_f(0, 360)})
@@ -276,7 +285,7 @@ func _gathering() -> void:
 	var c := rot(Vector3(0, 0, target_yaw()), Vector3(0, -100, 150))
 	var n := [10]
 	lib.every_tick(func(_t: int) -> bool:
-		for i in 3:
+		for i in dn(3):
 			sprite("Shiny02", {"pos": c, "scale": rand_i(8, 15) * 0.3, "rotation": rand_f(0, 360)})
 			var p := c + Vector3(rand_f(-1, 1), rand_f(-1, 1), rand_f(-1, 1)).normalized() * 120.0
 			var sp := sprite("Spark03", {"pos": p, "scale": rand_i(10, 59) / 100.0, "life": 15,
@@ -350,7 +359,7 @@ func _ice(sub: int) -> void:
 	var o := model("Ice01", {"pos": tgt, "angle": Vector3(-20, 0, 180.0 if sub == 2 else 0.0), "scale": 0.8,
 		"life": hold + 20, "light": Color(0.5, 0.5, 0.5)}, [0])
 	o["head"] = float(rand_i(0, 359))
-	for i in 3:
+	for i in dn(3):
 		var sm := sprite("smoke01", {"pos": tgt + Vector3(rand_i(-32, 32), rand_i(-32, 32), rand_i(32, 159)),
 			"scale": rand_i(48, 79) / 100.0, "life": 16, "vel": Vector3(0, 0, 1)})
 		sm["update"] = func(s: Dictionary) -> void:
@@ -367,7 +376,8 @@ func _ice(sub: int) -> void:
 			m["head"] += 20.0
 			var g := sin(float(m["age"]) * 40.0 * 0.01) * 20.0 + 30.0   # WorldTime ms = 40 per tick
 			var p: Vector3 = m["pos"] + rot(Vector3(0, 0, m["head"]), Vector3(60, 0, 0)) + Vector3(0, 0, g)
-			_fire_particle(p, Vector3(0, 0, m["head"]), 10, 2.0, "Fire03")
+			for k in dn(1):
+				_fire_particle(p, Vector3(0, 0, m["head"]), 10, 2.0, "Fire03")
 
 
 # ================================================================== 11. Greater Defense / Greater Damage
@@ -391,7 +401,7 @@ func _magic_circle(col: Color) -> void:
 		var lum := 1.0 - ((5.0 - lt) * 0.2 if lt < 5.0 else 0.0)
 		o["scale"] = (20.0 - lt) * 0.15 * 100.0
 		o["light"] = col * lum
-		for i in 3:
+		for i in dn(3):
 			_healing(col)
 
 
@@ -420,7 +430,8 @@ func _attack_aura() -> void:
 		for lb in [int(ch.catalog["bones"]["right"]), int(ch.catalog["bones"]["left"])]:
 			var lum := rand_i(70, 99) / 100.0
 			for b in [lb, lb - 6, lb - 7]:
-				sprite("Shiny02", {"pos": bone(b), "scale": 1.5, "light": Color(1, 0.3, 0.2) * lum})
+				for k in dn(1):
+					sprite("Shiny02", {"pos": bone(b), "scale": 1.5, "light": Color(1, 0.3, 0.2) * lum})
 		return t < BUFF_TICKS)
 
 
@@ -429,7 +440,7 @@ func _attack_aura() -> void:
 func _defense_aura() -> void:
 	var base := rand_i(0, 4000)
 	var t0 := float(rand_i(0, 100000))
-	for k in 5:
+	for k in dn(5):
 		var idx := base + k
 		var j := joint("flareBlue", {"width": 20.0, "life": BUFF_TICKS + 30, "light": Color(0.4, 0.8, 0.2)}, 30)
 		j["update"] = func(o: Dictionary) -> void:
@@ -455,3 +466,194 @@ static func _screw(f: float) -> Vector3:
 	var sa := sin((f + 11111.0) * s2)
 	var ca := cos((f + 11111.0) * s2)
 	return Vector3(ca * t.y - sa * t.z, sa * t.y + ca * t.z, t.x)
+
+
+# ================================================================== 12. Heal (AT_SKILL_HEALING 26)
+## PLAYER_SKILL_ELF1 (SetPlayerMagic), limit switch at tick 14: BITMAP_MAGIC+1 SubType 1 on the target (the hero
+## here): the ground circle + 3 homing BITMAP_JOINT_HEALING sub 1 dashes per tick, colour (0.4, 0.6, 1) -- the same
+## machinery as Greater Defense / Damage (ZzzCharacter.cpp:4929, ZzzEffect.cpp:9092-9180, ZzzEffectJoint.cpp:3707).
+func cast_heal(_s: Dictionary) -> void:
+	at(LIMIT_TICK, func() -> void:
+		_magic_circle(Color(0.4, 0.6, 1.0)))
+
+
+# ================================================================== 13. Infinity Arrow (AT_SKILL_INFINITY_ARROW)
+## PLAYER_RUSH1 (234 @0.32). Everything is made on receipt (WSclient.cpp:5131): MODEL_INFINITY_ARROW sub 0 (invisible,
+## follows bone 29) creates sub 1 (an invisible arrowsre01 skeleton whose 8 bones emit one BITMAP_FLARE+1 sub 16
+## joint each per tick) and the drawn ARROW1-3 (arrowsre02-04 at the feet) and ARROW4 (arrowsre05 at bone 29).
+## Animated models: data/fx/models/arrowsreNN.mub hold one mesh per animation key (0.3 keys per tick).
+const INF_BONE := 29
+## arrowsre01 bones 1-4, 6-9 (origins per animation key, model space) -- the joint emitters of sub 1.
+const INF_BONES := [
+	[Vector3(179.1, 175.0, 112.4), Vector3(-251.7, -194.9, -79.8), Vector3(-0.1, -47.3, -196.7), Vector3(35.3, -108.9, 320.4), Vector3(-252.6, -21.1, 90.2), Vector3(291.5, -63.6, -131.7), Vector3(18.3, -9.2, 235.7), Vector3(3.1, -36.7, -231.4)],
+	[Vector3(152.0, 177.5, 100.3), Vector3(-205.4, -200.5, -62.8), Vector3(-12.1, -32.6, -183.9), Vector3(76.9, -114.6, 290.6), Vector3(-233.0, -32.3, 96.1), Vector3(278.9, -48.5, -131.5), Vector3(25.6, 13.8, 224.4), Vector3(-1.3, -53.6, -210.6)],
+	[Vector3(83.4, 176.4, 58.8), Vector3(-94.0, -189.1, -16.9), Vector3(-43.4, -27.6, -140.0), Vector3(166.3, -66.9, 206.9), Vector3(-187.8, -49.9, 93.5), Vector3(251.2, -14.9, -111.6), Vector3(15.3, 67.7, 186.7), Vector3(11.8, -84.7, -152.5)],
+	[Vector3(-7.5, 138.0, 0.9), Vector3(15.0, -110.5, 23.8), Vector3(-40.7, -57.1, -71.0), Vector3(173.8, 64.3, 95.1), Vector3(-136.2, -66.4, 60.2), Vector3(213.3, 37.5, -53.9), Vector3(-41.9, 95.6, 122.4), Vector3(49.9, -78.3, -75.4)],
+	[Vector3(-47.9, 46.4, -28.9), Vector3(24.6, -11.6, 17.4), Vector3(4.9, -48.3, -13.8), Vector3(56.3, 124.7, 5.6), Vector3(-70.5, -77.6, 13.7), Vector3(133.6, 93.0, 14.4), Vector3(-91.0, 52.6, 51.2), Vector3(55.8, -28.1, -16.1)],
+	[Vector3(-14.7, -1.8, -16.8), Vector3(-1.6, 3.7, -3.8), Vector3(9.6, -7.6, 2.6), Vector3(-21.5, 62.4, -27.3), Vector3(-7.1, -51.9, -9.3), Vector3(31.4, 87.0, 47.1), Vector3(-72.7, -6.6, 2.5), Vector3(21.8, 0.9, 3.5)],
+	[Vector3(-1.7, 1.5, -3.5), Vector3(-1.7, 1.8, -4.9), Vector3(-1.6, -0.2, -2.2), Vector3(-13.4, 9.3, -17.0), Vector3(9.2, -11.2, -4.3), Vector3(-12.8, 34.1, 36.8), Vector3(-26.5, -19.2, -11.6), Vector3(4.7, 1.3, 2.0)],
+	[Vector3(-1.2, 0.9, -3.9), Vector3(-1.0, 1.3, -5.3), Vector3(-0.6, -0.7, -2.6), Vector3(-1.1, 0.0, -5.2), Vector3(2.6, 1.3, 3.0), Vector3(-4.8, 5.1, 14.0), Vector3(-2.9, -5.3, -4.6), Vector3(3.6, 2.5, 3.0)],
+	[Vector3(-1.0, 0.9, -4.0), Vector3(-0.8, 1.4, -5.3), Vector3(-0.2, -0.6, -2.7), Vector3(-0.6, 0.1, -5.3), Vector3(2.3, 1.4, 3.2), Vector3(3.5, 1.7, 3.9), Vector3(1.4, 2.0, 1.3), Vector3(3.1, 2.7, 3.3)],
+	[Vector3(-1.0, 0.9, -4.0), Vector3(-0.8, 1.4, -5.3), Vector3(-0.2, -0.6, -2.7), Vector3(-0.6, 0.1, -5.3), Vector3(2.3, 1.4, 3.2), Vector3(3.5, 1.7, 3.9), Vector3(1.4, 2.0, 1.3), Vector3(3.1, 2.7, 3.3)],
+	[Vector3(-1.0, 0.9, -4.0), Vector3(-0.8, 1.4, -5.3), Vector3(-0.2, -0.6, -2.7), Vector3(-0.6, 0.1, -5.3), Vector3(2.3, 1.4, 3.2), Vector3(3.5, 1.7, 3.9), Vector3(1.4, 2.0, 1.3), Vector3(3.1, 2.7, 3.3)]]
+
+
+func cast_infinity_arrow(_s: Dictionary) -> void:
+	var st := {"n": 40, "c": bone(INF_BONE)}
+	# MODEL_INFINITY_ARROW sub 1 (LifeTime 40): follows bone 29, animation 0.3 keys/tick, joints from its bones
+	lib.every_tick(func(i: int) -> bool:
+		st["c"] = bone(INF_BONE)
+		var f := fmod(i * 0.3, float(INF_BONES.size()))
+		var k0 := int(f)
+		var k1 := (k0 + 1) % INF_BONES.size()
+		var picks := range(8)
+		for _e in dn(8) - 8:                   # display density: extra emitters on random bones
+			picks.append(rand_i(0, 7))
+		for b in picks:
+			var p: Vector3 = st["c"] + (INF_BONES[k0][b] as Vector3).lerp(INF_BONES[k1][b], f - k0)
+			_inf_joint(p, st)
+		st["n"] -= 1
+		return st["n"] > 0)
+	for stem in ["arrowsre02", "arrowsre03", "arrowsre04"]:      # ARROW1-3: at the feet, Light *0.95/tick
+		var o := _keyed(stem, {"pos": Vector3(1, 1, 1), "life": 40, "tex_override": lib.texture("JointSpirit03")} if stem == "arrowsre04" else {"pos": Vector3(1, 1, 1), "life": 40})
+		o["update"] = func(m: Dictionary) -> void:
+			m["light"] = m["light"] * 0.95
+			_key_frame(m)
+	var a4 := _keyed("arrowsre05", {"pos": bone(INF_BONE), "life": 15, "light": Color(1, 0.5, 0.3)})
+	a4["update"] = func(m: Dictionary) -> void:       # ARROW4: Scale *1.2, Light *0.9, follows bone 29
+		m["scale"] = float(m["scale"]) * 1.2
+		m["light"] = m["light"] * 0.9
+		m["pos"] = bone(INF_BONE)
+		_key_frame(m)
+
+
+## Animated effect model: one mesh per key, the key shown is age * 0.3 (MU animation at Velocity 0.3, looping).
+func _keyed(stem: String, o: Dictionary) -> Dictionary:
+	var m := lib.spawn_model(stem, o)
+	_key_frame(m)
+	return m
+
+
+func _key_frame(m: Dictionary) -> void:
+	var kids: Array = (m["node"] as Node3D).get_children()
+	if kids.is_empty():
+		return
+	var k := int(float(m["age"]) * 0.3) % kids.size()
+	for i in kids.size():
+		kids[i].visible = i == k
+
+
+## BITMAP_FLARE+1 sub 16 (ZzzEffectJoint.cpp:2132, 6035): flare02, width 20, MaxTails 8, LifeTime 35, Velocity 7,
+## Light (1, 0.5, 0.3). LifeTime >= 25: curls (yaw -10/tick, rises 2.5); then homes on the emitter (turn = Velocity
+## deg/tick, Velocity +5 up to 30, braking near it) and below LifeTime 10 fades to grey (/1.2 per tick).
+func _inf_joint(p: Vector3, st: Dictionary) -> void:
+	var j := joint("flare02", {"pos": p, "angle": Vector3.ZERO, "width": 20.0, "life": 35, "light": Color(1, 0.5, 0.3)}, 8)
+	j["v"] = 7.0
+	push_tail(j, p)
+	j["update"] = func(o: Dictionary) -> void:
+		var lt := int(o["life"]) + 1
+		o["pos"] += rot(o["angle"], Vector3(0, -float(o["v"]), 0))
+		if lt >= 25:
+			o["angle"].z -= 10.0
+			o["pos"].z += 2.5
+		else:
+			o["v"] = minf(float(o["v"]) + 5.0, 30.0)
+			var old: float = o["angle"].z
+			var tgt: Vector3 = st["c"]
+			o["angle"] = humming(o["pos"], o["angle"], tgt, float(o["v"]))
+			if (o["pos"] as Vector3).distance_to(tgt) <= 70.0 and absf(wrapf(old - o["angle"].z, -180, 180)) > 20.0 and float(o["v"]) >= 20.0:
+				o["v"] = float(o["v"]) - 10.0
+			if lt < 10:
+				var l: float = o["light"].r / 1.2
+				o["light"] = Color(l, l, l)
+		push_tail(o, o["pos"])
+
+
+# ================================================================== 14. Recovery (AT_SKILL_RECOVER 234)
+## PLAYER_RECOVER_SKILL (252 @0.33). On use the caster gets BITMAP_IMPACT (Light (0.7,0.6,0), ClassAttack.cpp:316); on
+## receipt the target (the hero here) gets 19 BITMAP_FLARE sub 47 joints, MODEL_SUMMON (nightmaresum), 3 BITMAP_TWLIGHT
+## ground decals and 2 BITMAP_FLARE sub 3 glows at random bones, all with Light (0.3,0.2,0.1) (WSclient.cpp:4428-4477).
+func cast_recovery(_s: Dictionary) -> void:
+	_impact(Color(0.7, 0.6, 0.0))
+	var base := rand_i(0, 4000)
+	var t0 := float(rand_i(0, 100000))
+	for k in dn(19):
+		_flare47(base + k, t0)
+	var sm := model("nightmaresum", {"pos": Vector3.ZERO, "angle": Vector3(0, 0, rand_i(0, 359)), "scale": 0.7,
+		"life": 60, "light": Color(0.3, 0.2, 0.1)}, null)
+	sm["update"] = func(m: Dictionary) -> void:       # MODEL_SUMMON: Light *1.03 while LifeTime >= 30, then /1.08
+		m["light"] = m["light"] * (1.03 if int(m["life"]) + 1 >= 30 else 1.0 / 1.08)
+		m["angle"].z += 1.0
+	for spin in [10.0, 5.0, 15.0]:                    # BITMAP_TWLIGHT sub 0/1/2: 8 tiles, -0.1 tile/tick, spinning
+		var g := lib.spawn_ground("twlighthik01", {"pos": Vector3(0, 0, 2), "scale": 800.0, "life": 80,
+			"light": Color(0.3, 0.2, 0.1), "sc": 8.0, "spin": spin})
+		g["update"] = func(o: Dictionary) -> void:
+			o["sc"] = float(o["sc"]) - 0.1
+			o["scale"] = maxf(float(o["sc"]), 0.01) * 100.0
+			o["rotation"] = float(o["rotation"]) - float(o["spin"])
+	for i in 2:                                       # BITMAP_FLARE sub 3: LifeTime 60 at a random bone
+		var bp := bone(rand_i(0, ch.skel.get_bone_count() - 1))
+		var n := [60]
+		lib.every_tick(func(_t: int) -> bool:
+			for k in dn(1):
+				var pt := sprite("flare01", {"pos": bp, "scale": 3.5 + (rand_i(0, 19) - 10) * 0.1, "life": 50,
+					"light": Color(0.9, 0.4, 0.1)})
+				pt["update"] = func(o: Dictionary) -> void:    # BITMAP_LIGHT particle sub 5
+					o["light"] = o["light"] * 0.9
+					o["scale"] = float(o["scale"]) * 0.95
+			n[0] -= 1
+			return n[0] > 0)
+
+
+## BITMAP_IMPACT sub 0 (MoveHandlers.cpp:1763): 80 ticks, in front of the chest; per tick Impack03 + Shiny02 sprites
+## (+ hikorora rings once Scale > 1 / > 2) at size Bk; Alpha -0.1 per tick from LifeTime 40 (gone at 30).
+func _impact(light: Color) -> void:
+	var st := {"lt": 80, "scale": 0.0, "alpha": 1.0}
+	lib.every_tick(func(i: int) -> bool:
+		var bk: float
+		if st["scale"] < 2.0:
+			st["scale"] += 0.1
+			bk = st["scale"]
+		else:
+			st["scale"] = st["scale"] + 0.02 if st["scale"] < 2.4 else 2.0
+			bk = 2.2 - (st["scale"] - 2.2) if st["scale"] >= 2.2 else st["scale"]
+		if st["lt"] <= 40:
+			st["alpha"] -= 0.1
+		var l: Color = light * maxf(float(st["alpha"]), 0.0)
+		var p := rot(Vector3.ZERO, Vector3(-10, -30, 0)) + Vector3(0, 0, 130)
+		var spin := -float(i) * 40.0 * 0.08            # WorldTime (40 ms per tick) * 0.08 deg
+		if l.r + l.g + l.b > 0.01:
+			sprite("Impack03", {"pos": p, "scale": bk, "light": l, "life": 2})
+			sprite("Shiny02", {"pos": p, "scale": bk, "light": l, "life": 2, "rotation": spin})
+			if st["scale"] > 1.0:
+				sprite("hikorora", {"pos": p, "scale": bk, "light": l, "life": 2, "rotation": spin})
+			if st["scale"] > 2.0:
+				sprite("hikorora", {"pos": p, "scale": bk, "light": l, "life": 2, "rotation": -spin})
+		st["lt"] -= 1
+		return st["lt"] > 0)
+
+
+## BITMAP_FLARE joint sub 47 (ZzzEffectJoint.cpp:1739, 5682): Flare, width 30, MaxTails 15, LifeTime 30 + m (m 0..9),
+## Light (0.7,0.7,1). Swirls out on a GetMagicScrewAt sphere (radius up to 150, 1 m up), then collapses into the
+## target with a 25-unit wobble; /1.3 per tick below LifeTime 10.
+func _flare47(idx: int, t0: float) -> void:
+	var m := rand_i(0, 9)
+	var tp := Vector3.ZERO                                # TargetPosition = spawn point; Target->Position = the hero
+	var j := joint("Flare", {"pos": tp + Vector3(0, 0, 100), "width": 30.0, "life": 30 + m, "light": Color(0.7, 0.7, 1.0)}, 15)
+	j["update"] = func(o: Dictionary) -> void:
+		var lt := float(o["life"]) + 1.0
+		var clock := float(o["age"]) + t0
+		var frame := (clock if idx % 2 == 1 else -clock) + idx * 53731.0
+		var v := _screw(frame)
+		var fl := lt * 40.0 / 30.0
+		var fpos := (fl * 7.0 if fl < 10.0 else fl + 60.0) / (30.0 + m) * 30.0
+		var circ := minf(maxf(0.0, 40.0 - fl) * 15.0, 150.0)
+		var p := tp + v * circ
+		for k in 3:
+			var w := 25.0 * cos((idx * 51231.0 + k * 3711.0 + frame / 10.0) * 0.01)
+			p[k] = (fpos * p[k] + (100.0 - fpos) * (Vector3.ZERO[k] + w)) * 0.01
+		p.z += 100.0
+		if lt < 10.0:
+			o["light"] = o["light"] / 1.3
+		o["pos"] = p
+		push_tail(o, p)

@@ -16,21 +16,30 @@ const FOV := 35.0              # client gluPerspective FOV (ZzzScene.cpp:1573)
 const CAM_YAW := PI * 0.25     # client CameraAngle[2] = -45 (MU) -> Godot +45 deg around Y
 const SHADOW_AXIS := 45.0      # MuShadow axis_deg so the shear runs along MU +X = Godot +X under this camera
 const HERO_H := 2.1
+const BLOOM_FEED := 1.0        # mu_fx_bloom while the bloom setting is on: how far bright light texels go past 1.0
 const HERO_HW := 0.55
 const EDGE_PX := 6.0           # actors keep this many pixels inside the window
 const SLOTS := MuCharacter.SLOTS
 const TERRAIN_SCRIPT := "res://scripts/mu_terrain.gd"
+const SHOWCASE_START_DELAY := 1.5   # s after start before a saved showcase mode is switched on
 
 var S := PetSettings.new()
 var classes: Array = []
+var mounts: Array = []          # data/mounts.json (Dark Horse, Fenrir...)
 var ch: MuCharacter
 var cam: Camera3D
 var env: Environment
 var battle: Node
+var showcase = null            # pet_showcase.gd while the showcase mode is on (5 classes in a row)
 var terrain = null             # MuTerrain when scenery is on
 var ui: Window
 var tray: StatusIndicator
 var menu: PopupMenu
+var bar_panel: Control          # Android: the on-screen menu (collapsible), instead of a long press on the hero
+var bar_checks := {}            # setting key -> CheckButton on that menu
+var bar_root: Control           # the menu button + panel (touches there are not hero drags)
+var _bar_k := 1.0               # its touch scale
+var _bar_show := Callable()     # opens / closes its panel
 var fade: ColorRect
 var helper := {}
 var px_per_m := 120.0          # pixels per metre at the focus distance
@@ -56,6 +65,18 @@ var _shot_i := 0
 var _occ_img: Image             # occlusion fade data for the map objects (global shader uniform mu_occ)
 var _occ_tex: ImageTexture
 var _occ_n := -1
+var _perf_t := 0.0
+var _perf_n := 0
+var _perf_sum := 0.0
+var _perf_max := 0.0
+
+
+var mobile := OS.has_feature("android")
+var _press_t := 0.0             # Android: long press on the hero opens the menu (no right button)
+var _press_pos := Vector2.ZERO
+var _touches := {}              # Android: finger index -> position, for the two-finger pinch zoom
+var _pinch_d := 0.0             # finger distance when the pinch started (0 = no pinch)
+var _pinch_px := 0.0            # size_px (showcase: showcase_zoom) when the pinch started
 
 
 func _ready() -> void:
@@ -63,7 +84,14 @@ func _ready() -> void:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	S.load_file()
-	for k in ["class", "terrain_map:map", "spot", "scenery", "walk", "pitch", "size_px", "shadow_alpha", "wave_size", "home_x", "home_y"]:
+	if args.has("mobile_test"):   # test: run the Android layout on the desktop (portrait window via --resolution)
+		mobile = true
+		get_viewport().gui_embed_subwindows = true
+	if mobile:   # an Android app can't float see-through over other apps: always show the map scenery
+		S.d["scenery"] = true
+		get_tree().quit_on_go_back = false   # Back closes the settings / opens the menu instead
+	for k in ["class", "terrain_map:map", "spot", "scenery", "walk", "pitch", "size_px", "shadow_alpha", "wave_size", "wave_min", "wave_max", "waves", "fps", "shadow",
+			"home_x", "home_y", "excellent", "effects", "bloom", "bloom_strength", "hero_yaw", "bar_open", "showcase", "showcase_zoom"]:
 		var pair: PackedStringArray = k.split(":")
 		var arg := pair[0]
 		var key := pair[-1]
@@ -72,6 +100,8 @@ func _ready() -> void:
 			var v: String = args[arg]
 			S.d[key] = (v == "1" or v == "true") if cur is bool else (float(v) if cur is float else (int(v) if cur is int else v))
 	classes = JSON.parse_string(FileAccess.get_file_as_string("res://data/classes.json"))
+	if FileAccess.file_exists("res://data/mounts.json"):
+		mounts = JSON.parse_string(FileAccess.get_file_as_string("res://data/mounts.json"))
 	Engine.max_fps = int(S.d["fps"])
 	_setup_world()
 	_place_window()
@@ -80,13 +110,30 @@ func _ready() -> void:
 	battle.main = self
 	add_child(battle)
 	_setup_menu()
+	if mobile:
+		_setup_mobile_bar()
 	_start_helper()
 	apply_mode()
 	S.changed.connect(_on_setting)
+	if bool(S.d["showcase"]):    # saved on (or --showcase): start in the showcase mode once the app has settled
+		_set_orientation(true)   # Android: turn the screen to landscape at once, the row follows after the delay
+		# (switching it on in the very first frames, with the map and the window still loading, coincided with a
+		# D3D12 device loss on the Intel Iris Xe test laptop in --mobile_test; a switch after 0.5 s never did)
+		get_tree().create_timer(SHOWCASE_START_DELAY).timeout.connect(func():
+			if bool(S.d["showcase"]):
+				set_showcase(true))
+	if mobile:   # the Android screen size can settle after start (cutouts, system bars)
+		get_viewport().size_changed.connect(func():
+			_place_window()
+			_place_bar()
+			_layout_actors()
+			_rebuild_settings())
 	if args.has("settings"):
 		open_settings.call_deferred()
 	if args.has("wave"):
 		battle.call_deferred("start_wave", args.get("map", ""))
+	if args.has("monster"):         # test: --monster=kundun,medusa spawns those monsters at once
+		battle.call_deferred("spawn_keys", String(args["monster"]))
 
 
 # ------------------------------------------------------------------ window / camera
@@ -95,10 +142,13 @@ func _setup_world() -> void:
 	env.background_mode = Environment.BG_CLEAR_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-	env.glow_enabled = bool(S.d["bloom"])
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
-	env.glow_hdr_threshold = 1.0
-	env.glow_intensity = 0.6
+	env.glow_hdr_threshold = 1.0     # opaque passes stay <= 1: only light passes fed by mu_fx() glow
+	env.glow_intensity = 0.7
+	env.glow_strength = 1.0
+	for i in 7:                      # soft, wide halo (the newer clients' bloom), not a tight edge
+		env.set_glow_level(i, [0.0, 0.6, 1.0, 1.0, 0.8, 0.0, 0.0][i])
+	_apply_bloom()
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -119,6 +169,16 @@ func _setup_world() -> void:
 	cl.add_child(fade)
 
 
+## Bloom setting: the Environment's glow plus the bloom feed of the MU light passes (mu_fx_bloom, mu_gamma.gdshaderinc).
+## Works on the transparent overlay too: the halo is added light (alpha stays 0), like the additive passes.
+func _apply_bloom() -> void:
+	var k := clampf(float(S.d["bloom_strength"]), 0.0, 2.0)   # "bloom_strength" slider: 0 = no halo, 1 = default, 2 = double
+	var on := bool(S.d["bloom"]) and k > 0.0
+	env.glow_enabled = on
+	env.glow_intensity = 0.7 * k
+	RenderingServer.global_shader_parameter_set("mu_fx_bloom", BLOOM_FEED * k if on else 0.0)
+
+
 func screen_id() -> int:
 	var s := int(S.d["screen"])
 	return s if s >= 0 and s < DisplayServer.get_screen_count() else DisplayServer.get_primary_screen()
@@ -129,7 +189,9 @@ func _place_window() -> void:
 	var sid := screen_id()
 	win_rect = DisplayServer.screen_get_usable_rect(sid)
 	var w := get_window()
-	if wallpaper:
+	if mobile:   # Android: the app window is the whole screen and can't be moved or resized
+		win_rect = Rect2i(Vector2i.ZERO, w.size)
+	elif wallpaper:
 		_helper_cmd("wallpaper 1 %d %d %d %d" % [win_rect.position.x, win_rect.position.y, win_rect.size.x, win_rect.size.y])
 	else:
 		w.borderless = true
@@ -144,6 +206,10 @@ func _place_window() -> void:
 func _update_camera() -> void:
 	var vh := float(win_rect.size.y) if win_rect.size.y > 0 else view_size().y
 	px_per_m = float(S.d["size_px"]) / CHAR_H_M
+	if showcase != null and is_finite(showcase.px_cap):   # the showcase sets its own size (fit x showcase_zoom)
+		px_per_m = showcase.px_cap
+	if not is_finite(px_per_m) or px_per_m < 1.0:   # never an infinite / NaN camera distance
+		px_per_m = maxf(1.0, float(S.d["size_px"]) / CHAR_H_M) if is_finite(float(S.d["size_px"])) else 120.0
 	cam_dist = vh / (px_per_m * 2.0 * tan(deg_to_rad(FOV * 0.5)))
 	max_dist = cam_dist * 2.1
 	cam.rotation = Vector3(-deg_to_rad(clampf(float(S.d["pitch"]), 5.0, 85.0)), CAM_YAW, 0.0)
@@ -347,8 +413,15 @@ func apply_mode() -> void:
 			_helper_cmd("top")
 			_pt = -1
 		_update_camera()
+	_layout_actors()
+
+
+## Camera / window / terrain changed: re-place the hero and the monsters (and the showcase row).
+func _layout_actors() -> void:
 	if battle != null:
 		battle.on_layout()
+	if showcase != null:
+		showcase.layout()
 
 
 ## (Re)builds the terrain at a map spot and re-grounds the actors.
@@ -381,6 +454,8 @@ func _apply_ambient() -> void:
 		_hero_shadow()
 	if battle != null:
 		battle.set_shadows(bool(S.d["shadow"]))
+	if showcase != null:
+		showcase.refresh_look()
 
 
 func _col(v) -> Color:
@@ -401,8 +476,7 @@ func travel(map_key: String, spot_key: String) -> void:
 	tw.tween_property(fade, "color:a", 1.0, 0.8)
 	await tw.finished
 	_load_spot(map_key, spot_key)
-	if battle != null:
-		battle.on_layout()
+	_layout_actors()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var tw2 := create_tween()
@@ -415,7 +489,7 @@ func load_class(cls: String) -> void:
 	if ch != null:
 		ch.queue_free()
 		ch = null
-	FxLib.tex_files = PackedStringArray(["textures_MON.mub", "textures_%s.mub" % cls])  # MON first: keeps alpha of TGA bitmaps
+	FxLib.tex_files = _fx_tex_files(cls)
 	FxLib._tex.clear()
 	S.d["class"] = cls
 	ch = MuCharacter.new()
@@ -431,14 +505,76 @@ func load_class(cls: String) -> void:
 			ch.equip(slot, eq[slot])
 		if lv.has(slot):
 			ch.set_level(slot, int(lv[slot]))
+	for slot in ["wing", "right", "left", "helm", "armor", "pants", "gloves", "boots"]:   # test overrides: --wing=12_40 --right=0_14 --mount=darkhorse (not saved)
+		if args.has(slot):
+			ch.equip(slot, "" if args[slot] == "none" else String(args[slot]))
+	for slot in SLOTS:   # test overrides: --level=15 (every slot) --level_boots=9 (not saved)
+		if args.has("level_" + slot) or args.has("level"):
+			ch.set_level(slot, int(args.get("level_" + slot, args.get("level"))))
+	var mid := String(args.get("mount", eq.get("mount", "")))
+	if mid == "none":
+		mid = ""
+	ch.equip_mount(mid, mount_def(mid))
 	ch.scene_light = hero_light
 	ch.set_effects(bool(S.d["effects"]))
+	ch.excellent = bool(S.d["excellent"])
+	ch._refresh_excellent()
 	_hero_shadow()
 	ch.position = home
 	ch.rotation.y = face_cam_yaw() + deg_to_rad(float(S.d["hero_yaw"]))
 	ch.play_idle()
+	if showcase != null:   # the hero stays hidden while the showcase row is on screen
+		_hide_hero(true)
 	if battle != null:
 		battle.on_hero_changed()
+
+
+## Effect textures of the class(es) on screen: MON first (keeps the alpha of the TGA bitmaps), then the hero's class,
+## and in the showcase mode every class (their effect bitmaps share no names, so the order does not matter).
+func _fx_tex_files(cls: String) -> PackedStringArray:
+	var out := PackedStringArray(["textures_MON.mub", "textures_%s.mub" % cls])
+	if showcase != null:
+		for c in classes:
+			var f := "textures_%s.mub" % String(c.get("key", c.get("class", "")))
+			if not out.has(f) and FileAccess.file_exists("res://data/fx/" + f):
+				out.append(f)
+	return out
+
+
+func _hide_hero(on: bool) -> void:
+	if ch == null:
+		return
+	ch.visible = not on
+	ch.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+
+
+## Showcase mode (menu "Trưng bày", setting "showcase"): the 5 classes in a row taking turns at buffs and emotes
+## (pet_showcase.gd). The battle and the walk mode pause and the hero hides meanwhile; off restores them.
+func set_showcase(on: bool) -> void:
+	_set_orientation(on)
+	if on == (showcase != null):
+		return
+	if on:
+		if bar_panel != null and bar_panel.visible and _bar_show.is_valid():
+			_bar_show.call(false)    # Android: fold the menu away, it would cover the end of the row
+			S.set_v("bar_open", false)
+		showcase = load("res://scripts/pet/pet_showcase.gd").new()
+		showcase.main = self
+		if battle != null:
+			battle.set_paused(true)
+		_hide_hero(true)
+		FxLib.tex_files = _fx_tex_files(String(S.d["class"]))
+		add_child(showcase)
+		return
+	showcase.queue_free()
+	showcase = null
+	FxLib.tex_files = _fx_tex_files(String(S.d["class"]))
+	_update_camera()
+	_hide_hero(false)
+	if ch != null:
+		ch.play_idle()
+	if battle != null:
+		battle.set_paused(false)
 
 
 func shadow_alpha() -> float:
@@ -463,34 +599,68 @@ func equip(slot: String, id: String) -> void:
 		ch.shadow.refresh()
 	S.equip_of(String(S.d["class"]))[slot] = id
 	S.save()
+	if showcase != null:
+		showcase.equip(String(S.d["class"]), slot, id)
+
+
+func mount_def(id: String) -> Dictionary:
+	if id == "":
+		return {}
+	for m in mounts:
+		if String(m.get("id", "")) == id:
+			return m
+	return {}
+
+
+func equip_mount(id: String) -> void:
+	if ch == null:
+		return
+	ch.equip_mount(id, mount_def(id))
+	if ch.shadow != null:
+		ch.shadow.refresh()
+	S.equip_of(String(S.d["class"]))["mount"] = id
+	S.save()
+	if showcase != null:
+		showcase.equip_mount(String(S.d["class"]), id)
 
 
 func set_level(slot: String, lvl: int) -> void:
 	ch.set_level(slot, lvl)
 	S.levels_of(String(S.d["class"]))[slot] = lvl
 	S.save()
+	if showcase != null:
+		showcase.set_level(String(S.d["class"]), slot, lvl)
 
 
 func _on_setting(k: String) -> void:
+	if bar_checks.has(k):   # keep the Android menu's switches in step with the settings window
+		(bar_checks[k] as CheckButton).set_pressed_no_signal(bool(S.d[k]))
 	match k:
 		"size_px", "screen":
 			_place_window()
-			if battle:
-				battle.on_layout()
+			_layout_actors()
 		"home_x", "home_y":
 			home = home_point()
 		"pitch":
 			_update_camera()
-			if battle:
-				battle.on_layout()
-		"bloom":
-			env.glow_enabled = bool(S.d["bloom"])
+			_layout_actors()
+		"bloom", "bloom_strength":
+			_apply_bloom()
 		"effects":
 			ch.set_effects(bool(S.d["effects"]))
+			if showcase != null:
+				showcase.refresh_look()
+		"excellent":
+			ch.excellent = bool(S.d["excellent"])
+			ch._refresh_excellent()
+			if showcase != null:
+				showcase.refresh_look()
 		"shadow", "shadow_alpha":
 			_hero_shadow()
 			if battle:
 				battle.set_shadows(bool(S.d["shadow"]))
+			if showcase != null:
+				showcase.refresh_look()
 		"fps":
 			Engine.max_fps = int(S.d["fps"])
 		"scenery":
@@ -499,11 +669,15 @@ func _on_setting(k: String) -> void:
 			if terrain != null:
 				var mk := pick_map(String(S.d["map"]), String(S.d["spot"]))
 				_load_spot(mk[0], mk[1])
-				if battle:
-					battle.on_layout()
+				_layout_actors()
 		"walk":
-			if battle:
+			if battle and showcase == null:
 				battle.on_walk_mode()
+		"showcase":
+			set_showcase(bool(S.d["showcase"]))
+		"showcase_zoom":
+			if showcase != null:
+				showcase.apply_zoom()
 		"autostart":
 			_helper_cmd("autostart " + (OS.get_executable_path() if bool(S.d["autostart"]) else "off"))
 
@@ -519,7 +693,7 @@ func _helper_path() -> String:
 
 func _start_helper() -> void:
 	var path := _helper_path()
-	if path == "" or args.has("nohelper"):
+	if mobile or path == "" or args.has("nohelper"):
 		return
 	var hw := DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE)
 	helper = OS.execute_with_pipe(path, [str(hw), "tool", "top"], false)
@@ -540,6 +714,16 @@ func _set_click_through(on: bool) -> void:
 		return
 	_pt = v
 	_helper_cmd("pt %d" % v)
+
+
+## True when window pixel `px` is over the hero (showcase: over one of its characters).
+func over_actor(px: Vector2) -> bool:
+	if showcase != null:
+		for c in showcase.chars:
+			if c != null and c.visible and actor_rect(c.global_position, HERO_H, HERO_HW).grow(6).has_point(px):
+				return true
+		return false
+	return hero_rect().grow(6).has_point(px)
 
 
 ## Window-space rectangle covering the character (for mouse interaction).
@@ -570,7 +754,11 @@ const OCC_MIN_H := 0.4         # m above the actor's feet: lower object parts (f
 
 func _update_occluders() -> void:
 	var acts := []
-	if terrain != null and ch != null:
+	if terrain != null and showcase != null:
+		for c in showcase.chars:
+			if c != null and c.visible:
+				acts.append([c.global_position, HERO_H, HERO_HW])
+	elif terrain != null and ch != null:
 		acts.append([ch.global_position, HERO_H, HERO_HW])
 		if battle != null:
 			for m in battle.alive():
@@ -612,6 +800,91 @@ func is_dragging() -> bool:
 
 
 # ------------------------------------------------------------------ menus
+## Android: a menu button in the top-right corner that opens a panel with every menu action, one tap away.
+## The open / closed state is saved (setting "bar_open").
+func _setup_mobile_bar() -> void:
+	var k := touch_scale()
+	var th := Theme.new()
+	th.default_font_size = int(18 * k)
+	var cl := CanvasLayer.new()
+	cl.layer = 90
+	add_child(cl)
+	var root := VBoxContainer.new()
+	root.theme = th
+	root.anchor_left = 1.0
+	root.anchor_right = 1.0
+	root.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	root.alignment = BoxContainer.ALIGNMENT_BEGIN
+	root.add_theme_constant_override("separation", int(6 * k))
+	cl.add_child(root)
+	bar_root = root
+	_bar_k = k
+	_place_bar()
+	var toggle := Button.new()
+	toggle.custom_minimum_size = Vector2(150, 54) * k
+	toggle.size_flags_horizontal = Control.SIZE_SHRINK_END
+	toggle.focus_mode = Control.FOCUS_NONE
+	root.add_child(toggle)
+	var panel := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.06, 0.07, 0.1, 0.82)
+	sb.set_corner_radius_all(int(10 * k))
+	sb.set_content_margin_all(10 * k)
+	panel.add_theme_stylebox_override("panel", sb)
+	root.add_child(panel)
+	bar_panel = panel
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", int(6 * k))
+	panel.add_child(col)
+	var add_btn := func(text: String, f: Callable) -> void:
+		var b := Button.new()
+		b.text = text
+		b.custom_minimum_size = Vector2(260, 56) * k
+		b.focus_mode = Control.FOCUS_NONE
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.pressed.connect(f)
+		col.add_child(b)
+	var add_check := func(text: String, key: String) -> void:
+		var c := CheckButton.new()
+		c.text = text
+		c.custom_minimum_size = Vector2(260, 56) * k
+		c.focus_mode = Control.FOCUS_NONE
+		c.button_pressed = bool(S.d[key])
+		c.toggled.connect(func(on: bool): S.set_v(key, on))
+		bar_checks[key] = c
+		col.add_child(c)
+	add_btn.call("⚙  Cài đặt", open_settings)
+	add_btn.call("⚔  Gọi đợt quái ngay", func(): battle.start_wave(""))
+	add_check.call("Tự động gọi quái", "waves")
+	add_check.call("Chế độ dạo chơi", "walk")
+	add_check.call("Trưng bày 5 nhân vật", "showcase")
+	add_btn.call("⏻  Thoát", quit)
+	var show := func(open: bool) -> void:
+		panel.visible = open
+		toggle.text = "✕  Đóng menu" if open else "☰  Menu"
+	toggle.pressed.connect(func():
+		var open := not panel.visible
+		show.call(open)
+		S.set_v("bar_open", open))
+	show.call(bool(S.d["bar_open"]))
+	_bar_show = show
+
+
+## Android menu corner: clear of the notch and the system bars, which move when the screen turns.
+func _place_bar() -> void:
+	if bar_root == null:
+		return
+	var top := 10.0 * _bar_k
+	var right := 10.0 * _bar_k
+	if OS.has_feature("android"):
+		var safe := DisplayServer.get_display_safe_area()
+		if safe.size.x > 0:
+			top += safe.position.y
+			right += maxf(view_size().x - safe.end.x, 0.0)
+	bar_root.offset_right = -right
+	bar_root.offset_top = top
+
+
 func _setup_menu() -> void:
 	menu = PopupMenu.new()
 	menu.add_item("Cài đặt…", 0)
@@ -619,14 +892,22 @@ func _setup_menu() -> void:
 	menu.add_check_item("Tự động gọi quái", 2)
 	menu.add_check_item("Phong cảnh MU (hình nền động)", 3)
 	menu.add_check_item("Chế độ dạo chơi", 4)
+	menu.add_check_item("Trưng bày 5 nhân vật", 5)
 	menu.add_separator()
 	menu.add_item("Thoát", 9)
 	menu.id_pressed.connect(_on_menu)
+	if mobile:   # finger-sized menu text
+		var th := Theme.new()
+		th.default_font_size = int(16 * touch_scale())
+		menu.theme = th
 	menu.about_to_popup.connect(func():
 		menu.set_item_checked(menu.get_item_index(2), bool(S.d["waves"]))
 		menu.set_item_checked(menu.get_item_index(3), bool(S.d["scenery"]))
-		menu.set_item_checked(menu.get_item_index(4), bool(S.d["walk"])))
+		menu.set_item_checked(menu.get_item_index(4), bool(S.d["walk"]))
+		menu.set_item_checked(menu.get_item_index(5), bool(S.d["showcase"])))
 	add_child(menu)
+	if mobile:   # no system tray on Android
+		return
 	tray = StatusIndicator.new()
 	tray.tooltip = "MU Desktop Live"
 	var icon_path := "res://branding/icon.png"
@@ -653,8 +934,45 @@ func _on_menu(id: int) -> void:
 			S.set_v("scenery", not bool(S.d["scenery"]))
 		4:
 			S.set_v("walk", not bool(S.d["walk"]))
+		5:
+			S.set_v("showcase", not bool(S.d["showcase"]))
 		9:
 			quit()
+
+
+## Android: the showcase row is wide, so the showcase mode turns the screen to landscape (either way round,
+## following the sensor) and off turns it back to the app's portrait. --mobile_test on the desktop swaps the
+## window's width and height instead, to try the landscape layout.
+func _set_orientation(landscape: bool) -> void:
+	if OS.has_feature("android"):
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE if landscape \
+				else DisplayServer.SCREEN_PORTRAIT)
+	elif mobile:
+		var w := get_window()
+		if (w.size.x > w.size.y) != landscape:
+			w.size = Vector2i(w.size.y, w.size.x)
+
+
+## The screen turned (Android): the settings window was laid out for the old shape: build it again, same tab.
+func _rebuild_settings() -> void:
+	if ui == null or not is_instance_valid(ui) or Vector2i(view_size()) == ui.size:
+		return
+	var was_open: bool = ui.visible
+	var tabs: TabContainer = ui.get("tabs")
+	var tab := tabs.current_tab if tabs != null else 0
+	ui.queue_free()
+	ui = null
+	if was_open:
+		open_settings()
+		tabs = ui.get("tabs")
+		if tabs != null:
+			tabs.current_tab = tab
+
+
+## Scale of the finger-sized Android controls: from the short side, so a landscape screen does not blow them up.
+func touch_scale() -> float:
+	var v := view_size()
+	return clampf(minf(v.x, v.y) / 600.0, 1.0, 3.0)
 
 
 func open_settings() -> void:
@@ -677,7 +995,7 @@ func _process(delta: float) -> void:
 	if not wallpaper:
 		# click-through except over the character (so it can be dragged / right-clicked)
 		var mp := Vector2(DisplayServer.mouse_get_position() - win_rect.position)
-		var over := hero_rect().grow(6).has_point(mp)
+		var over := over_actor(mp)
 		_set_click_through(not (over or _drag))
 		_top_t += delta
 		if _top_t > 5.0:
@@ -685,6 +1003,8 @@ func _process(delta: float) -> void:
 			_helper_cmd("top")
 	_elapsed += delta
 	_update_occluders()
+	if args.has("print_perf"):
+		_perf(delta)
 	if args.has("print_hero") and _frames % 60 == 0:   # test: hero rect in screen pixels, for Win32 probes
 		var hr := hero_rect()
 		print("hero_rect %d %d %d %d mode=%s" % [hr.position.x + win_rect.position.x, hr.position.y + win_rect.position.y, hr.size.x, hr.size.y, "wallpaper" if wallpaper else "overlay"])
@@ -697,6 +1017,13 @@ func _process(delta: float) -> void:
 		if done < tt.size() and _elapsed >= float(tt[done]):
 			args["_toggled"] = str(done + 1)
 			S.set_v("scenery", not bool(S.d["scenery"]))
+	if args.has("showcase_at"):    # test: --showcase_at=10,30 toggles the showcase mode at those seconds (not saved)
+		var st: PackedStringArray = String(args["showcase_at"]).split(",")
+		var sd := int(args.get("_showcased", "0"))
+		if sd < st.size() and _elapsed >= float(st[sd]):
+			args["_showcased"] = str(sd + 1)
+			S.d["showcase"] = not bool(S.d["showcase"])
+			set_showcase(bool(S.d["showcase"]))
 	if args.has("autoshot") and _elapsed >= float(args.get("t", "3")) and not _shot_done:
 		_shot_done = true
 		_autoshot()
@@ -710,6 +1037,25 @@ func _process(delta: float) -> void:
 				quit()
 
 
+## --print_perf: average / worst frame time every 5 s (test: compare the showcase with the normal mode).
+func _perf(delta: float) -> void:
+	_perf_t += delta
+	_perf_n += 1
+	_perf_sum += delta
+	_perf_max = maxf(_perf_max, delta)
+	if _perf_t >= 5.0:
+		print("perf %s: avg %.2f ms (%.0f fps)  worst %.2f ms  process %.2f ms  draws %d  objects %d  nodes %d  mem %.0f MB" % [
+			"showcase" if showcase != null else "normal", _perf_sum / _perf_n * 1000.0, _perf_n / _perf_sum, _perf_max * 1000.0,
+			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+			Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+		_perf_t = 0.0
+		_perf_n = 0
+		_perf_sum = 0.0
+		_perf_max = 0.0
+
+
 func _autoshot() -> void:
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(String(args["autoshot"]))
@@ -718,12 +1064,76 @@ func _autoshot() -> void:
 		quit()
 
 
+## Largest character size: a phone screen is tall, so allow most of its height there.
+func max_size_px() -> float:
+	return maxf(900.0, view_size().y * 0.9) if mobile else 900.0
+
+
+## Opens the right-click menu at a window pixel (Android: embedded, kept inside the screen).
+func _popup_menu(at: Vector2) -> void:
+	if not mobile:
+		menu.position = DisplayServer.mouse_get_position()
+		menu.popup()
+		return
+	menu.popup(Rect2i(Vector2i(at), Vector2i.ZERO))
+	var vs := Vector2i(view_size())
+	menu.position = menu.position.clamp(Vector2i.ZERO, (vs - menu.size).max(Vector2i.ZERO))
+
+
+## Setting a pinch / the mouse wheel scales: the showcase row's own size while it is on, else the hero's.
+func _zoom_key() -> String:
+	return "showcase_zoom" if showcase != null else "size_px"
+
+
+## Android two-finger pinch: scales size_px (showcase: showcase_zoom) live, saves when a finger lifts.
+func _pinch(e: InputEvent) -> void:
+	if e is InputEventScreenTouch:
+		var t := e as InputEventScreenTouch
+		if t.pressed:
+			_touches[t.index] = t.position
+		else:
+			_touches.erase(t.index)
+		if t.pressed and _touches.size() == 2:
+			var ps: Array = _touches.values()
+			_pinch_d = maxf((ps[0] as Vector2).distance_to(ps[1]), 10.0)
+			_pinch_px = float(S.d[_zoom_key()])
+			_drag = false        # a second finger cancels the hero drag and the long press
+			_press_t = -1.0
+		elif _touches.size() < 2 and _pinch_d > 0.0:
+			_pinch_d = 0.0
+			S.set_v(_zoom_key(), S.d[_zoom_key()])
+	elif e is InputEventScreenDrag:
+		var dr := e as InputEventScreenDrag
+		_touches[dr.index] = dr.position
+		if _pinch_d > 0.0 and _touches.size() >= 2:
+			var ps: Array = _touches.values()
+			var f := (ps[0] as Vector2).distance_to(ps[1]) / _pinch_d
+			if showcase != null:
+				S.d["showcase_zoom"] = clampf(_pinch_px * f, showcase.ZOOM_MIN, showcase.ZOOM_MAX)
+				showcase.apply_zoom()
+			else:
+				S.d["size_px"] = int(clampf(_pinch_px * f, 90.0, max_size_px()))
+				_update_camera()
+
+
 func _input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch or e is InputEventScreenDrag:
+		_pinch(e)
+		return
+	if _pinch_d > 0.0:
+		return
+	if bar_root != null and e is InputEventMouseButton and (e as InputEventMouseButton).pressed \
+			and bar_root.get_global_rect().has_point((e as InputEventMouseButton).position):
+		return   # a tap on the Android menu, not on the hero behind it
 	if e is InputEventMouseButton:
 		var mb := e as InputEventMouseButton
-		var over := hero_rect().grow(6).has_point(mb.position)
+		var over := over_actor(mb.position)
 		if mb.button_index == MOUSE_BUTTON_LEFT:
-			if mb.pressed and over:
+			if mb.pressed and over and mobile:
+				_press_t = Time.get_ticks_msec() / 1000.0
+				_press_pos = mb.position
+				get_tree().create_timer(0.6).timeout.connect(_long_press.bind(_press_t))
+			if mb.pressed and over and showcase == null:
 				_drag = true
 				var g := _ground_under(mb.position)
 				_drag_off = Vector3(ch.position.x - g.x, 0, ch.position.z - g.z)
@@ -732,18 +1142,28 @@ func _input(e: InputEvent) -> void:
 				var px := to_px(ch.global_position)
 				S.d["home_y"] = clampf(px.y / view_size().y, 0.05, 0.98)
 				S.set_v("home_x", clampf(px.x / view_size().x, 0.02, 0.98))
-			if mb.double_click and over:
+			if mb.double_click and over and showcase == null:
 				battle.hero_flourish()
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and over:
-			menu.position = DisplayServer.mouse_get_position()
-			menu.popup()
+			_popup_menu(mb.position)
 		elif over and mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			var f := 1.08 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.08
-			S.set_v("size_px", int(clampf(float(S.d["size_px"]) * f, 90.0, 900.0)))
+			if showcase != null:   # the showcase row: its own size setting
+				S.set_v("showcase_zoom", clampf(float(S.d["showcase_zoom"]) * f, showcase.ZOOM_MIN, showcase.ZOOM_MAX))
+			else:
+				S.set_v("size_px", int(clampf(float(S.d["size_px"]) * f, 90.0, max_size_px())))
 	elif e is InputEventMouseMotion and _drag:
 		var g := _ground_under((e as InputEventMouseMotion).position) + _drag_off
 		ch.position = keep_inside(ch.position, g, HERO_H, HERO_HW)
 		home = ch.position
+
+
+## Android: still held, and barely moved, 0.6 s after touching the hero -> the right-click menu.
+func _long_press(t: float) -> void:
+	if not _drag or t != _press_t or get_viewport().get_mouse_position().distance_to(_press_pos) > 24.0:
+		return
+	_drag = false
+	_popup_menu(_press_pos)
 
 
 ## Ground point under a window pixel, on the plane at the hero's feet height (drag on the ground plane).
@@ -761,3 +1181,10 @@ func _ground_under(px: Vector2) -> Vector3:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		quit()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and mobile:   # Android Back button
+		if ui != null and is_instance_valid(ui) and ui.visible:
+			ui.hide()
+		elif menu.visible:
+			menu.hide()
+		else:
+			_popup_menu(view_size() * 0.5)

@@ -37,7 +37,7 @@ Cả hai đều phủ từ mép trên taskbar lên hết màn hình. Khi thoát 
 | **Nhân vật** | Class (5 class của 001–005), cả bộ đồ hoặc từng món, cấp +0 đến +15, hiệu ứng |
 | **Thế giới** | Chế độ hiển thị, bản đồ, địa điểm, dạo chơi |
 | **Hiển thị** | Kích thước, vị trí, màn hình, FPS, góc nhìn 15–55°, hướng nhân vật, bóng và độ đậm (mặc định 100%), bloom, số sát thương, thanh máu |
-| **Quái vật** | Tự gọi quái, thời gian giữa các đợt (mặc định 40–110 giây), số quái (5), tỉ lệ boss (20%), chọn map quái, gọi ngay |
+| **Quái vật** | Tự gọi quái, thời gian giữa các đợt (mặc định 40–110 giây), số quái (5), tỉ lệ boss (20%), tỉ lệ quái vàng (10%), chọn map quái, gọi ngay |
 | **Hệ thống** | Khởi động cùng Windows, hướng dẫn, thoát |
 
 Cài đặt lưu ở `%APPDATA%\Godot\app_userdata\MU Desktop Live 006\settings.cfg`. Xóa file này để về mặc định.
@@ -56,7 +56,7 @@ Cài đặt lưu ở `%APPDATA%\Godot\app_userdata\MU Desktop Live 006\settings.
 | Karutan | Hẻm núi Karutan |
 | Tarkan | Phế tích sa mạc, Ốc đảo Tarkan |
 
-**Quái (25 loài)** thuộc Lorencia, Dungeon, Devias, Noria, Lost Tower, Atlans, Tarkan, Icarus. Mỗi đợt kéo tới từ 2–4 hướng.
+**Quái (45 loài, cấp cao)** thuộc Lost Tower, Atlans, Tarkan, Icarus, Kalima, Vùng Đất Thử Thách, Aida, Crywolf, Kanturu, Raklion, Đầm Lầy Yên Tĩnh, sự kiện xâm lược (Rồng Đỏ, Phù Thủy Trắng) và Quái Vàng. Mỗi đợt kéo tới từ 2–4 hướng; thỉnh thoảng boss của map (Kundun, Balgass, Medusa, Selupan, Nightmare, Erohim, Hell Maine…) xuất hiện cuối đợt, kèm hào quang dưới chân; đôi khi một con quái vàng chen vào đợt.
 
 **Dạo chơi** (mặc định tắt): không có quái, nhân vật đi quanh mỗi địa điểm khoảng 60–90 giây rồi sang nơi khác.
 
@@ -74,7 +74,7 @@ Cài đặt lưu ở `%APPDATA%\Godot\app_userdata\MU Desktop Live 006\settings.
 | `data/` | Đồ trang bị (91 MB), map (30 MB), quái, hiệu ứng |
 | `tools/` | `mu_pet_helper.exe` (mã nguồn: `_analysis/desktop_live/helper/`) |
 
-Tài liệu thiết kế: `D:\MU-Online\_analysis\desktop_live\DESIGN.md` và `DESIGN2.md`.
+Tài liệu thiết kế: `D:\src\Desktop-live\_analysis\desktop_live\DESIGN.md` và `DESIGN2.md`.
 
 ## Tham số thử nghiệm
 Viết sau dấu `--`:
@@ -90,7 +90,10 @@ bin\MU_DesktopLive.exe -- --class=DK --scenery=1 --terrain_map=lorencia --wave
 | `--terrain_map=`, `--spot=` | Map và địa điểm (khóa trong `data/maps/maps.json`) |
 | `--walk=1` | Dạo chơi |
 | `--wave` (kèm `--map=`) | Gọi ngay một đợt quái |
+| `--monster=kundun,medusa` | Gọi ngay những con quái này (khóa trong `data/monsters/monsters.json`) |
 | `--pitch=`, `--size_px=`, `--shadow_alpha=` | Góc nhìn, kích thước, độ đậm bóng (0–1) |
+| `--wing=12_40`, `--right=0_14`, `--left=6_14`, `--mount=darkhorse` | Đeo thử cánh/áo choàng, vũ khí, thú cưỡi (`none` để bỏ); không lưu |
+| `--hero_yaw=` | Hướng nhân vật (độ, 0 = nhìn về phía người xem) |
 | `--settings` | Mở sẵn cài đặt |
 | `--shots=4,8 --shot_prefix=D:/x/s` | Chụp ở giây 4 và 8 rồi thoát |
 
@@ -98,7 +101,7 @@ bin\MU_DesktopLive.exe -- --class=DK --scenery=1 --terrain_map=lorencia --wave
 
 ## Đóng gói lại exe
 ```
-python D:/MU-Online/_analysis/build_godot_project.py D:/MU-Online/Godot_MU_DesktopLive_006
+python D:/src/Desktop-live/_analysis/build_godot_project.py D:/src/Desktop-live/MU_DesktopLive
 ```
 Phải giữ driver Direct3D 12: với Vulkan, nền trong suốt thành màu đen.
 

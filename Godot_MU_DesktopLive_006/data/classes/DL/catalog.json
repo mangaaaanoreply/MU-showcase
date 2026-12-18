@@ -2161,7 +2161,7 @@
      0.2
     ],
     "glow_src": "client",
-    "kb": 66
+    "kb": 67
    },
    {
     "id": "2_18",
@@ -2189,7 +2189,7 @@
      0
     ],
     "glow_src": "default",
-    "kb": 68
+    "kb": 82
    },
    {
     "id": "2_22",
@@ -2203,7 +2203,7 @@
      0.0
     ],
     "glow_src": "estimated",
-    "kb": 92
+    "kb": 94
    },
    {
     "id": "2_25",
@@ -2217,7 +2217,7 @@
      1.0
     ],
     "glow_src": "estimated",
-    "kb": 273
+    "kb": 276
    },
    {
     "id": "2_26",
@@ -2231,7 +2231,7 @@
      0.737
     ],
     "glow_src": "estimated",
-    "kb": 82
+    "kb": 83
    },
    {
     "id": "2_27",
@@ -2259,7 +2259,7 @@
      0.0
     ],
     "glow_src": "estimated",
-    "kb": 98
+    "kb": 100
    },
    {
     "id": "2_40",
@@ -2273,7 +2273,7 @@
      1.0
     ],
     "glow_src": "estimated",
-    "kb": 111
+    "kb": 113
    },
    {
     "id": "2_42",
@@ -2287,7 +2287,7 @@
      0.726
     ],
     "glow_src": "estimated",
-    "kb": 159
+    "kb": 161
    },
    {
     "id": "2_44",
@@ -2301,7 +2301,7 @@
      1.0
     ],
     "glow_src": "estimated",
-    "kb": 515
+    "kb": 516
    },
    {
     "id": "2_46",
@@ -2315,7 +2315,7 @@
      0.364
     ],
     "glow_src": "estimated",
-    "kb": 114
+    "kb": 115
    },
    {
     "id": "2_48",
@@ -2357,7 +2357,7 @@
      0.0
     ],
     "glow_src": "estimated",
-    "kb": 335
+    "kb": 337
    },
    {
     "id": "2_73",
@@ -2371,7 +2371,7 @@
      0.549
     ],
     "glow_src": "estimated",
-    "kb": 242
+    "kb": 243
    }
   ],
   "left": [
@@ -2555,7 +2555,7 @@
      0.0
     ],
     "glow_src": "estimated",
-    "kb": 94
+    "kb": 113
    },
    {
     "id": "6_70",
@@ -2639,7 +2639,7 @@
      0.693
     ],
     "glow_src": "estimated",
-    "kb": 188
+    "kb": 189
    },
    {
     "id": "6_76",
@@ -2896,7 +2896,137 @@
   "left": null,
   "wing": "12_40"
  },
- "sprite_files": {},
+ "sprite_files": {
+  "Magic_Ground1": "sprites/Magic_Ground1.jpg",
+  "shiny05": "sprites/shiny05.jpg",
+  "pin_lights": "sprites/pin_lights.jpg",
+  "flareRed": "sprites/flareRed.jpg",
+  "bab2": "sprites/bab2.jpg",
+  "msword01_r": "sprites/msword01_r.jpg",
+  "light": "sprites/light.jpg",
+  "ChaWing_renderbright": "sprites/ChaWing_renderbright.jpg",
+  "Spark03_puple": "sprites/Spark03_puple.jpg",
+  "Spark04_red": "sprites/Spark04_red.jpg",
+  "Spark05": "sprites/Spark05.jpg",
+  "Flare_yellow": "sprites/Flare_yellow.jpg",
+  "Fire02": "sprites/Fire02.jpg",
+  "Shiny02": "sprites/Shiny02.jpg",
+  "energy02": "sprites/energy02.jpg",
+  "JointThunder01": "sprites/JointThunder01.jpg",
+  "Fifth_Magic_Wing_02_render": "sprites/Fifth_Magic_Wing_02_render.jpg",
+  "Fifth_Magic_Wing_03_render": "sprites/Fifth_Magic_Wing_03_render.jpg",
+  "Fifth_Dknight_Wing_02_render": "sprites/Fifth_Dknight_Wing_02_render.jpg",
+  "magicianwing4da_render": "sprites/magicianwing4da_render.jpg",
+  "dknightwing4db_render": "sprites/dknightwing4db_render.jpg",
+  "darklordwing4de_render": "sprites/darklordwing4de_render.jpg",
+  "darklordwing4dd_render": "sprites/darklordwing4dd_render.jpg",
+  "season_wing_period_render": "sprites/season_wing_period_render.jpg",
+  "Shiny03": "sprites/Shiny03.jpg",
+  "Spark01": "sprites/Spark01.jpg",
+  "Spark02": "sprites/Spark02.jpg",
+  "Spark03": "sprites/Spark03.jpg",
+  "lightmarks": "sprites/lightmarks.jpg",
+  "ShockWave": "sprites/ShockWave.jpg",
+  "lighting_mega01": "sprites/lighting_mega01.jpg",
+  "lighting_mega02": "sprites/lighting_mega02.jpg",
+  "lighting_mega03": "sprites/lighting_mega03.jpg",
+  "waterFall2": "sprites/waterFall2.jpg",
+  "waterFall4": "sprites/waterFall4.jpg",
+  "JointLaser01": "sprites/JointLaser01.jpg",
+  "energy01": "sprites/energy01.jpg",
+  "Chrome06": "sprites/Chrome06.jpg",
+  "Chrome07": "sprites/Chrome07.jpg",
+  "Chrome01": "sprites/Chrome01.jpg",
+  "firehik01": "sprites/firehik01.jpg",
+  "firehik02": "sprites/firehik02.jpg",
+  "firehik03": "sprites/firehik03.jpg",
+  "Impack03": "sprites/Impack03.jpg",
+  "impack01": "sprites/impack01.jpg",
+  "lava": "sprites/lava.jpg",
+  "soketmagic_stape02": "sprites/soketmagic_stape02.jpg",
+  "blur01": "sprites/blur01.jpg",
+  "motion_blur": "sprites/motion_blur.jpg",
+  "motion_blur_r": "sprites/motion_blur_r.jpg",
+  "motion_blur_r3": "sprites/motion_blur_r3.jpg",
+  "flare": "sprites/flare.jpg",
+  "flareBlue": "sprites/flareBlue.jpg",
+  "cloud64": "sprites/cloud64.jpg",
+  "BoodAnelsword_render": "sprites/BoodAnelsword_render.jpg",
+  "absolute02_swordrender": "sprites/absolute02_swordrender.jpg",
+  "soulknightswordB_render": "sprites/soulknightswordB_render.jpg",
+  "soulknightswordA_render": "sprites/soulknightswordA_render.jpg",
+  "soulmagicswordA_render": "sprites/soulmagicswordA_render.jpg",
+  "hs_blueeyeknightA02_render": "sprites/hs_blueeyeknightA02_render.jpg",
+  "masteryknsw_render": "sprites/masteryknsw_render.jpg",
+  "cha_7magic_swordsa_render": "sprites/cha_7magic_swordsa_render.jpg",
+  "MDHsword5b_render": "sprites/MDHsword5b_render.jpg",
+  "MDHsword5c_render": "sprites/MDHsword5c_render.jpg",
+  "master_twohandswx_render": "sprites/master_twohandswx_render.jpg",
+  "M8swordC_render": "sprites/M8swordC_render.jpg",
+  "magic_sword_08wing_render": "sprites/magic_sword_08wing_render.jpg",
+  "sword_mastery8hand_render": "sprites/sword_mastery8hand_render.jpg",
+  "blueeyesceptre_render": "sprites/blueeyesceptre_render.jpg",
+  "mastery_darkoad7smax_render": "sprites/mastery_darkoad7smax_render.jpg",
+  "M8sceptreA_render": "sprites/M8sceptreA_render.jpg",
+  "M8sceptreC_render": "sprites/M8sceptreC_render.jpg",
+  "hs_soularcherbowA01_render": "sprites/hs_soularcherbowA01_render.jpg",
+  "bowmastery07_render": "sprites/bowmastery07_render.jpg",
+  "bloodangelstaff01_render": "sprites/bloodangelstaff01_render.jpg",
+  "Darkangel_StaffA_render": "sprites/Darkangel_StaffA_render.jpg",
+  "sd_SoulWizardStaff01_render": "sprites/sd_SoulWizardStaff01_render.jpg",
+  "blue_eye_ws02_render": "sprites/blue_eye_ws02_render.jpg",
+  "staff_master07a_render": "sprites/staff_master07a_render.jpg",
+  "M8staffC_render": "sprites/M8staffC_render.jpg",
+  "fsd1a_render": "sprites/fsd1a_render.jpg",
+  "fsd1b_render": "sprites/fsd1b_render.jpg",
+  "fsd2c_render": "sprites/fsd2c_render.jpg",
+  "fsd3b_render": "sprites/fsd3b_render.jpg",
+  "hs_8thmasteryshield02_render": "sprites/hs_8thmasteryshield02_render.jpg",
+  "hs_blueeyeknightA03r": "sprites/hs_blueeyeknightA03r.jpg",
+  "blueeyemagicsword02r": "sprites/blueeyemagicsword02r.jpg",
+  "TempleGuard_sword_04_R": "sprites/TempleGuard_sword_04_R.jpg",
+  "TempleGuard_TH_sword_03_R": "sprites/TempleGuard_TH_sword_03_R.jpg",
+  "Imperial_Magicsword_01_R": "sprites/Imperial_Magicsword_01_R.jpg",
+  "Imperial_Magicsword_04_R": "sprites/Imperial_Magicsword_04_R.jpg",
+  "Imperial_TH_sword_01_R": "sprites/Imperial_TH_sword_01_R.jpg",
+  "Imperial_TH_sword_04_R": "sprites/Imperial_TH_sword_04_R.jpg",
+  "booldangel_sapterr": "sprites/booldangel_sapterr.jpg",
+  "TempleGuard_scepter_03_r": "sprites/TempleGuard_scepter_03_r.jpg",
+  "Imperial_scepter_01_R": "sprites/Imperial_scepter_01_R.jpg",
+  "Imperial_scepter_04_R": "sprites/Imperial_scepter_04_R.jpg",
+  "TempleGuard_bow_03_r": "sprites/TempleGuard_bow_03_r.jpg",
+  "imperial_bow_03_R": "sprites/imperial_bow_03_R.jpg",
+  "TempleGuard_Staff_03_r": "sprites/TempleGuard_Staff_03_r.jpg",
+  "Imperial_Staff_01_r": "sprites/Imperial_Staff_01_r.jpg",
+  "TempleGuard_F_Shild_04_r": "sprites/TempleGuard_F_Shild_04_r.jpg",
+  "Imperial_shield_01_R": "sprites/Imperial_shield_01_R.jpg",
+  "Imperial_F_shield_04_R": "sprites/Imperial_F_shield_04_R.jpg",
+  "Item1115_Glove_render": "sprites/Item1115_Glove_render.jpg",
+  "Item1115_Helm_render": "sprites/Item1115_Helm_render.jpg",
+  "Item1117_render": "sprites/Item1117_render.jpg",
+  "Item1119_Armor3_render": "sprites/Item1119_Armor3_render.jpg",
+  "Item1119_Glove3_render": "sprites/Item1119_Glove3_render.jpg",
+  "Item1119_Pant3_render": "sprites/Item1119_Pant3_render.jpg",
+  "Item1119_Pant_render": "sprites/Item1119_Pant_render.jpg",
+  "Item1120_Armor3_render": "sprites/Item1120_Armor3_render.jpg",
+  "Item1120_Pant_render": "sprites/Item1120_Pant_render.jpg",
+  "Item1120_render": "sprites/Item1120_render.jpg",
+  "Item1151_Armor_render": "sprites/Item1151_Armor_render.jpg",
+  "Item1151_Helm_render": "sprites/Item1151_Helm_render.jpg",
+  "Item1151_cloth1_render": "sprites/Item1151_cloth1_render.jpg",
+  "Item1151_cloth_render": "sprites/Item1151_cloth_render.jpg",
+  "Item1161_Blue_render": "sprites/Item1161_Blue_render.jpg",
+  "Item1161_skirt_render": "sprites/Item1161_skirt_render.jpg",
+  "Item1163_Blue_render": "sprites/Item1163_Blue_render.jpg",
+  "Item1163_skirt_render": "sprites/Item1163_skirt_render.jpg",
+  "Item1164_Blue_render": "sprites/Item1164_Blue_render.jpg",
+  "Item1164_skirt_render": "sprites/Item1164_skirt_render.jpg",
+  "Item2116_Armor_render": "sprites/Item2116_Armor_render.jpg",
+  "Item2116_Boot_render": "sprites/Item2116_Boot_render.jpg",
+  "Item2116_Glove_render": "sprites/Item2116_Glove_render.jpg",
+  "Item2116_Helm_render": "sprites/Item2116_Helm_render.jpg",
+  "Item2116_Pant_render": "sprites/Item2116_Pant_render.jpg"
+ },
  "stance": {
   "default": {
    "ground": 1,
@@ -2932,7 +3062,9 @@
   "82": 0.2,
   "87": 0.3,
   "152": 0.4,
-  "148": 0.29
+  "148": 0.29,
+  "81": 0.28,
+  "146": 0.29
  },
  "skills": [
   {
@@ -2979,6 +3111,24 @@
    "fx": "electric_spike",
    "source": "client",
    "tail": 0.6
+  },
+  {
+   "key": "summon",
+   "en": "Summon",
+   "vn": "Triệu Hồi",
+   "action": 81,
+   "fx": "summon",
+   "source": "client",
+   "tail": 3.0
+  },
+  {
+   "key": "critical_damage",
+   "en": "Critical Damage",
+   "vn": "Tăng Chí Mạng",
+   "action": 146,
+   "fx": "critical_damage",
+   "source": "client",
+   "tail": 6.0
   }
  ]
 }

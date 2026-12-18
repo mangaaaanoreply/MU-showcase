@@ -16,6 +16,10 @@ uniform sampler2D chrome_tex : filter_linear, repeat_enable;   // Effect/Chrome0
 uniform sampler2D chrome2_tex : filter_nearest, repeat_disable; // Effect/Chrome02
 uniform sampler2D shiny_tex : filter_linear, repeat_disable;    // Effect/Shiny01
 uniform float time_offset = 0.0;
+uniform bool use_mask = false;                // the mesh is alpha-masked: no light where its texture is cut away
+uniform sampler2D mask_tex : filter_linear, repeat_enable;
+uniform bool mask_invert = false;             // light only where the texture is cut away: a pass drawn BEFORE the
+                                              // alpha-tested texture pass, which covers it elsewhere (Wings of Darkness)
 
 varying vec2 v_uv;
 
@@ -38,6 +42,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (use_mask && (texture(mask_tex, UV).a < 0.25) != mask_invert) {
+		discard;
+	}
 	ALPHA = 0.0;  // additive light: premultiplied with alpha 0 adds colour without covering a transparent window
 	vec3 t;
 	if (mode == 1 || mode == 3) {

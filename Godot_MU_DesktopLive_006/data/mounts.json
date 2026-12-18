@@ -1,0 +1,146 @@
+[
+ {
+  "id": "darkhorse",
+  "name": "Ngựa Bóng Tối",
+  "name_en": "Dark Horse",
+  "scale": 1.0,
+  "ride_h": 0,
+  "yaw": 0,
+  "offset": [
+   0,
+   0,
+   0
+  ],
+  "anim_idle": 0,
+  "anim_move": 1,
+  "attack": 82,
+  "stance": {
+   "ground": 78,
+   "ground_weapon": 78,
+   "fly": 78,
+   "run": 79,
+   "run_weapon": 79
+  },
+  "classes": [
+   "DL"
+  ],
+  "file": "darkhorse.mub",
+  "kb": 217
+ },
+ {
+  "id": "fenrir_black",
+  "name": "Fenrir Đen",
+  "name_en": "Fenrir (Black)",
+  "scale": 0.9,
+  "ride_h": -18,
+  "yaw": 0,
+  "offset": [
+   0,
+   -10,
+   0
+  ],
+  "anim_idle": 0,
+  "anim_move": 2,
+  "attack": 90,
+  "opaque_meshes": [
+   1
+  ],
+  "stance": {
+   "ground": 122,
+   "ground_weapon": 122,
+   "fly": 122,
+   "run": 110,
+   "run_weapon": 110
+  },
+  "classes": [],
+  "file": "fenrir_black.mub",
+  "kb": 185
+ },
+ {
+  "id": "fenrir_blue",
+  "name": "Fenrir Xanh",
+  "name_en": "Fenrir (Blue)",
+  "scale": 0.9,
+  "ride_h": -18,
+  "yaw": 0,
+  "offset": [
+   0,
+   -10,
+   0
+  ],
+  "anim_idle": 0,
+  "anim_move": 2,
+  "attack": 90,
+  "opaque_meshes": [
+   1
+  ],
+  "stance": {
+   "ground": 122,
+   "ground_weapon": 122,
+   "fly": 122,
+   "run": 110,
+   "run_weapon": 110
+  },
+  "classes": [],
+  "file": "fenrir_blue.mub",
+  "kb": 201
+ },
+ {
+  "id": "fenrir_gold",
+  "name": "Fenrir Vàng",
+  "name_en": "Fenrir (Gold)",
+  "scale": 0.9,
+  "ride_h": -18,
+  "yaw": 0,
+  "offset": [
+   0,
+   -10,
+   0
+  ],
+  "anim_idle": 0,
+  "anim_move": 2,
+  "attack": 90,
+  "opaque_meshes": [
+   1
+  ],
+  "stance": {
+   "ground": 122,
+   "ground_weapon": 122,
+   "fly": 122,
+   "run": 110,
+   "run_weapon": 110
+  },
+  "classes": [],
+  "file": "fenrir_gold.mub",
+  "kb": 207
+ },
+ {
+  "id": "fenrir_red",
+  "name": "Fenrir Đỏ",
+  "name_en": "Fenrir (Red)",
+  "scale": 0.9,
+  "ride_h": -18,
+  "yaw": 0,
+  "offset": [
+   0,
+   -10,
+   0
+  ],
+  "anim_idle": 0,
+  "anim_move": 2,
+  "attack": 90,
+  "opaque_meshes": [
+   1
+  ],
+  "stance": {
+   "ground": 122,
+   "ground_weapon": 122,
+   "fly": 122,
+   "run": 110,
+   "run_weapon": 110
+  },
+  "classes": [],
+  "file": "fenrir_red.mub",
+  "kb": 205
+ }
+]

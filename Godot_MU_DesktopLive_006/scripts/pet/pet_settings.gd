@@ -12,13 +12,16 @@ var d := {
 	"home_x": 0.62,          # character's home ground point: fraction of the screen width ...
 	"home_y": 0.6,           # ... and of the screen height (feet)
 	"effects": true,         # MU item effects (+level glow, wing sprites)
-	"bloom": true,
+	"excellent": true,       # excellent-option aura on equipped items
+	"bloom": true,           # glow halo around wing / weapon light (Environment glow + mu_fx_bloom)
+	"bloom_strength": 1.0,   # bloom intensity, 0..2 (1 = default look)
 	"fps": 60,
 	"waves": true,
 	"wave_min": 40,          # seconds between waves
 	"wave_max": 110,
 	"wave_size": 5,          # monsters per wave (bosses count 1)
 	"boss_chance": 0.2,
+	"golden_chance": 0.1,    # chance that one monster of a wave is a golden monster
 	"maps": [],              # enabled map keys; empty = all
 	"damage_numbers": true,
 	"hp_bars": true,
@@ -31,7 +34,11 @@ var d := {
 	"scenery": false,        # false: transparent overlay; true: MU map scenery as a live wallpaper
 	"map": "noria",          # MuTerrain map key
 	"spot": "",              # MuTerrain spot key ("" = the map's first spot)
+	"bar_open": true,        # Android: on-screen menu panel open
 	"walk": false,           # walk mode: the hero strolls from spot to spot, no monsters
+	"showcase": false,       # showcase mode: the 5 classes in a row, taking turns at buffs and emotes
+	"showcase_zoom": 1.0,    # showcase size, times the size that just fits the row in the window (0.3..2.5)
+	"ui_opacity": 0.85,      # settings window background opacity, 0.3..1 (1 = opaque)
 	"equip": {},             # class -> {slot: item id or ""}
 	"levels": {},            # class -> {slot: 0..15}
 }

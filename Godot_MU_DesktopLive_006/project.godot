@@ -36,12 +36,14 @@ window/size/transparent=true
 window/energy_saving/keep_screen_on=false
 window/subwindows/embed_subwindows=false
 window/per_pixel_transparency/allowed=true
+window/handheld/orientation=1
 
 [rendering]
 
 rendering_device/driver.windows="d3d12"
 rendering_device/fallback_to_vulkan=false
 textures/default_filters/anisotropic_filtering_level=4
+textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=2
 viewport/transparent_background=true
 
@@ -50,6 +52,10 @@ viewport/transparent_background=true
 mu_gamma_blend={
 "type": "bool",
 "value": false
+}
+mu_fx_bloom={
+"type": "float",
+"value": 0.0
 }
 mu_occ={
 "type": "sampler2D",

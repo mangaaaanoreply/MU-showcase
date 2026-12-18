@@ -87,7 +87,7 @@ func _casts(mi: MeshInstance3D) -> bool:
 		return false
 	if mi.has_meta("mu_entry"):
 		var e: Dictionary = mi.get_meta("mu_entry")
-		return e.get("blend", "") != "add"
+		return e.get("blend", "") != "add" and not String(e.get("texname", "")).to_lower().get_basename() in MuCharacter.FORCE_ADDITIVE
 	if mi.has_meta("mu_casts_shadow"):
 		return bool(mi.get_meta("mu_casts_shadow"))
 	var m := mi.material_override

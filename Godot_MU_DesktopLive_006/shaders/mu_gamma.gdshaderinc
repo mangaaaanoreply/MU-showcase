@@ -6,6 +6,11 @@
 //  - mu_gamma_blend = true (MuGamma.set_client_gamma): output the raw value; blending then happens on raw values
 //    like the client, and the Environment's colour-correction LUT (sRGB->linear) cancels Godot's output encoding.
 global uniform bool mu_gamma_blend;
+// Bloom feed of light-emitting passes (MuCharacter additive meshes, sprites, wing particles), set by the viewer's
+// "bloom" setting (0 = off). The viewer's Environment glows only above 1.0, which opaque passes never reach
+// (texel x light, clamped); mu_fx() pushes the brightest texels of a light pass past it so they get a soft halo,
+// like the bloom of the newer clients, while dim parts of the same pass are left as they are.
+global uniform float mu_fx_bloom;
 
 vec3 mu_out(vec3 g) {
 	if (mu_gamma_blend) {
@@ -19,4 +24,13 @@ vec3 mu_out(vec3 g) {
 // (CameraAngle[2] = -45, ZzzScene.cpp): MU +X = Godot (0.707, 0, 0.707), MU +Y = (0.707, 0, -0.707), MU +Z = up.
 vec3 mu_world_dir(vec3 g) {
 	return vec3((g.x + g.z) * 0.70710678, (g.x - g.z) * 0.70710678, g.y);
+}
+
+// out = mu_out() of a light pass -> same colour, its bright texels raised above the glow threshold (see mu_fx_bloom).
+vec3 mu_fx(vec3 c) {
+	if (mu_fx_bloom <= 0.0) {
+		return c;
+	}
+	float m = max(c.r, max(c.g, c.b));
+	return c * (1.0 + mu_fx_bloom * smoothstep(0.3, 1.0, m));
 }

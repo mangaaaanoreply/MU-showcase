@@ -32,6 +32,8 @@ var hero_busy := 0.0
 var hero_moving := false
 var _pending := {}                 # skill chosen while walking into range
 var _buff_t := 20.0
+var _cbuff_t := 10.0               # DW: seconds of fighting until the next mid-fight buff
+var _recent: Array = []            # keys of the last attack skills cast (newest first), for variety
 var _roam_t := 4.0
 var _roam_to = null                # Vector3 idle stroll target
 var _stuck := 0.0
@@ -103,13 +105,35 @@ func on_walk_mode() -> void:
 	_stay = _rng.randf_range(STAY_MIN, STAY_MAX)
 	if not walk_mode():
 		return
+	_clear_monsters()
+	_pending = {}
+
+
+## No more spawns; the alive monsters fade away.
+func _clear_monsters() -> void:
 	queue.clear()
 	for m in alive():
 		m.set_meta("leaving", true)
 		var tw: Tween = m.create_tween()
 		tw.tween_method(func(a: float): _set_actor_alpha(m, a), 1.0, 0.0, 0.7)
 		tw.tween_callback(m.vanish)
-	_pending = {}
+
+
+## Showcase mode (pet_showcase.gd) on: the monsters fade away, no waves, the hero stops and the fight / walk mode
+## pause (this node stops processing). Off: everything resumes as before, the next wave after the usual wait.
+func set_paused(on: bool) -> void:
+	if on:
+		_clear_monsters()
+		_stop_walk()
+		_pending = {}
+		_roam_to = null
+		process_mode = Node.PROCESS_MODE_DISABLED
+		return
+	process_mode = Node.PROCESS_MODE_INHERIT
+	hero_busy = 0.0
+	_schedule()
+	on_walk_mode()
+	on_layout()
 
 
 func _set_actor_alpha(m, a: float) -> void:
@@ -128,20 +152,28 @@ func enabled_maps() -> Array:
 	for m in maps:
 		if on.is_empty() or m["key"] in on:
 			out.append(m["key"])
+	if out.is_empty():                # saved keys of maps that are no longer in the roster: all maps
+		for m in maps:
+			out.append(m["key"])
 	return out
 
 
 ## A wave comes from 2..4 sides of the screen at once (left, right, far side, near side), a few monsters
-## per side, at random places along each edge.
+## per side, at random places along each edge. The monsters come from one map; now and then (boss_chance) a boss
+## of that map ends the wave, a little after the others. Golden monsters only come in the "golden" map's waves
+## (a golden invasion, whose boss is a golden boss) or, with golden_chance, as one special in another wave.
 func start_wave(map_key: String) -> void:
-	if defs.is_empty() or walk_mode():
+	if defs.is_empty() or walk_mode() or main.showcase != null:
 		return
 	var keys := enabled_maps()
 	if map_key == "" and not keys.is_empty():
 		map_key = keys[_rng.randi() % keys.size()]
 	var normal := []
 	var bosses := []
+	var golden := []
 	for d in defs:
+		if bool(d.get("golden", false)) and not bool(d.get("boss", false)):
+			golden.append(d)
 		if map_key == "" or d.get("map", "") == map_key:
 			(bosses if d.get("boss", false) else normal).append(d)
 	if normal.is_empty():
@@ -149,17 +181,35 @@ func start_wave(map_key: String) -> void:
 	if normal.is_empty():
 		return
 	var n := int(main.S.d["wave_size"])
+	var special := -1
+	if map_key != "golden" and not golden.is_empty() and _rng.randf() < float(main.S.d.get("golden_chance", 0.0)):
+		special = _rng.randi() % n
 	var sides: Array = SIDES.duplicate()
 	sides.shuffle()
 	sides = sides.slice(0, clampi(_rng.randi_range(2, 4), 1, maxi(1, n)))
 	var t := 0.0
 	for i in n:
 		var d: Dictionary = normal[_rng.randi() % normal.size()]
+		if i == special:
+			d = golden[_rng.randi() % golden.size()]
 		if i == n - 1 and not bosses.is_empty() and _rng.randf() < float(main.S.d["boss_chance"]):
 			d = bosses[_rng.randi() % bosses.size()]
+			t += 1.5
 		var side: String = sides[i % sides.size()] if i < sides.size() else sides[_rng.randi() % sides.size()]
 		queue.append({"t": t, "def": d, "side": side})
 		t += _rng.randf_range(0.15, 0.8)
+
+
+## Test: a wave of the given monster keys ("kundun,medusa"), one each, from alternating sides.
+func spawn_keys(list: String) -> void:
+	var t := 0.0
+	var i := 0
+	for k in list.split(","):
+		for d in defs:
+			if d["key"] == k:
+				queue.append({"t": t, "def": d, "side": SIDES[i % 2]})
+				t += 0.3
+				i += 1
 
 
 func _mon_h(d: Dictionary) -> float:
@@ -371,7 +421,7 @@ func _monster_ai(m, delta: float) -> void:
 
 
 func _hero_hit(m) -> void:
-	if main.ch == null or walk_mode():
+	if main.ch == null or walk_mode() or main.showcase != null:
 		return
 	var tier := 1
 	if is_instance_valid(m):
@@ -396,14 +446,62 @@ func _skills(use: String) -> Array:
 	return out
 
 
-func _skill_action(s: Dictionary) -> int:
-	if main.ch.has_wing() and s.has("action_fly"):
-		return int(s["action_fly"])
-	return int(s["action"])
+## Player action of skill s on character `who`: its flying variant while winged, the mount's attack while riding.
+## (Shared with pet_showcase.gd, like chain_casts and cast_fx.)
+static func skill_act(who: MuCharacter, s: Dictionary) -> int:
+	var a := int(s["action"])
+	if who.has_wing() and s.has("action_fly"):
+		a = int(s["action_fly"])
+	return who.attack_action(a)
+
+
+## The casts of skill s with its skill_combat.json entry c as [[delay s, skill]...]: one, or with "chain": n, n back
+## to back at "anim_speed" x the animation speed ("chain_pairs" is handed to the effect per cast).
+static func chain_casts(who: MuCharacter, s: Dictionary, c: Dictionary) -> Array:
+	var n: int = int(c.get("chain", 1))
+	if n <= 1:
+		return [[0.0, s]]
+	var sp: float = maxf(1.0, float(c.get("anim_speed", 1.0)))
+	var period: float = maxf(0.3, who.action_duration(skill_act(who, s)) / sp)
+	var pairs: Array = c.get("chain_pairs", [])
+	var out := []
+	for k in n:
+		var sk := s.duplicate()
+		sk["anim_speed"] = sp
+		sk["chain_k"] = k
+		if k < pairs.size():
+			sk["pairs"] = int(pairs[k])
+		out.append([period * k, sk])
+	return out
+
+
+## Plays skill s on `who` and starts its effect under `root`, aimed at `target`: a node (live target), a Vector3
+## (fixed feet point in the caster's MU frame, forward = -Y) or null (the effect's own default target).
+## Returns the action's length (s) at the skill's "anim_speed".
+static func cast_fx(who: MuCharacter, s: Dictionary, root: Node, target = null) -> float:
+	var act := skill_act(who, s)
+	var sp: float = maxf(1.0, float(s.get("anim_speed", 1.0)))
+	who.play(act, false)
+	who.action_kps *= sp
+	var fx = load("res://scripts/fx/skill_fx.gd").new()
+	fx.mu_xform_on_ready = false
+	fx.character = who
+	root.add_child(fx)
+	fx.global_transform = who.mu_root.global_transform
+	fx.setup()
+	if fx.impl != null and target is Node3D:
+		fx.impl.TARGET = fx.global_transform.affine_inverse() * (target as Node3D).global_position
+		fx.impl.target_node = target
+	elif fx.impl != null and target is Vector3:
+		fx.impl.TARGET = target
+	fx.cast(s)
+	return maxf(0.4, who.action_duration(act) / sp)
 
 
 func _hero_ai(delta: float) -> void:
 	var hero: MuCharacter = main.ch
+	if _cbuff_t > 0.0 and not monsters.is_empty():
+		_cbuff_t -= delta
 	if hero_busy > 0.0:
 		hero_busy -= delta
 		return
@@ -419,6 +517,8 @@ func _hero_ai(delta: float) -> void:
 		if hp.distance_to(_flat(f.position)) < hp.distance_to(_flat(target.position)):
 			target = f
 	var dist: float = hp.distance_to(_flat(target.position))
+	if _pending.is_empty() and _combat_buff():
+		return
 	if _pending.is_empty():
 		_pending = _choose(target, foes)
 		if _pending.is_empty():
@@ -437,6 +537,21 @@ func _hero_ai(delta: float) -> void:
 	_stop_walk()
 	_cast(_pending["s"], _pending["c"], target)
 	_pending = {}
+
+
+## DW casts its buffs (Soul Barrier, Expansion of Wizardry, Teleport...) now and then during a fight too,
+## not only while idle. Returns true when a buff was cast this frame.
+func _combat_buff() -> bool:
+	if String(main.ch.catalog["class"]) != "DW" or _cbuff_t > 0.0:
+		return false
+	_cbuff_t = _rng.randf_range(9.0, 16.0)
+	var buffs := _skills("buff")
+	if buffs.is_empty():
+		return false
+	var b: Array = buffs[_rng.randi() % buffs.size()]
+	_stop_walk()
+	_cast(b[0], b[1], null)
+	return true
 
 
 ## Monsters the hero may fight: alive and at least partly on screen (the ones still walking in are ignored).
@@ -574,6 +689,9 @@ func _choose(target, foes: Array) -> Dictionary:
 	var opts := _skills("attack")
 	if opts.is_empty():
 		return {}
+	# DW: favour a varied rotation: skills cast recently are much less likely, and the crowd bonus of area
+	# skills is capped so single-target spells still come up in big fights
+	var varied := String(main.ch.catalog["class"]) == "DW"
 	var total := 0.0
 	var scored := []
 	for o in opts:
@@ -586,15 +704,26 @@ func _choose(target, foes: Array) -> Dictionary:
 			for f in foes:
 				if _flat(f.position).distance_to(_flat(target.position)) <= r + 0.3:
 					n += 1
-			w *= 1.0 + 0.6 * float(n - 1)
+			var bonus := 1.0 + 0.6 * float(n - 1)
+			w *= minf(bonus, 1.6) if varied else bonus
+		if varied:
+			var age := _recent.find(String(o[0]["key"]))
+			if age >= 0:
+				w *= [0.03, 0.15, 0.35, 0.55, 0.75, 0.9][age]
 		scored.append([w, o])
 		total += w
 	var pick := _rng.randf() * total
+	var got: Array = scored[-1][1]
 	for e in scored:
 		pick -= e[0]
 		if pick <= 0.0:
-			return {"s": e[1][0], "c": e[1][1]}
-	return {"s": scored[-1][1][0], "c": scored[-1][1][1]}
+			got = e[1]
+			break
+	if varied:
+		_recent.push_front(String(got[0]["key"]))
+		if _recent.size() > 6:
+			_recent.resize(6)
+	return {"s": got[0], "c": got[1]}
 
 
 ## One step towards ground point p (x, z); keeps inside the visible region. Returns true while still walking
@@ -619,10 +748,10 @@ func _walk_to(p: Vector3, tol: float, delta: float) -> bool:
 	hero.rotation.y = lerp_angle(hero.rotation.y, atan2(d.x, d.y), minf(1.0, delta * 10.0))
 	if not hero_moving:
 		hero_moving = true
-		var act := ACT_WALK
-		if fly:
+		var act := hero.walk_action(ACT_WALK)
+		if fly and not hero.mounted():
 			act = ACT_FLY
-		elif hero.catalog.get("female", false):
+		elif not hero.mounted() and hero.catalog.get("female", false):
 			act = ACT_WALK_F
 		hero.play(act, true)
 	return true
@@ -634,32 +763,42 @@ func _stop_walk() -> void:
 		main.ch.play_idle()
 
 
-## Cast `s` at `target` (null = no target: buff / flourish).
+## Cast `s` at `target` (null = no target: buff / flourish). A combat entry with "chain": n casts it n times
+## back to back at "anim_speed" x the animation speed ("chain_pairs" is handed to the effect per cast).
 func _cast(s: Dictionary, c: Dictionary, target) -> void:
+	var casts := chain_casts(main.ch, s, c)
+	if casts.size() <= 1:
+		_cast_one(s, c, target)
+		return
+	var hero: MuCharacter = main.ch
+	for e in casts:
+		var sk: Dictionary = e[1]
+		if float(e[0]) <= 0.0:
+			_cast_one(sk, c, target)
+		else:
+			get_tree().create_timer(float(e[0])).timeout.connect(func():
+				if main.ch == hero and is_instance_valid(hero):
+					_cast_one(sk, c, target if is_instance_valid(target) else null))
+	hero_busy = float(casts[1][0]) * casts.size() + 0.12   # n periods
+
+
+func _cast_one(s: Dictionary, c: Dictionary, target) -> void:
 	var hero: MuCharacter = main.ch
 	if target != null:
 		var d: Vector3 = target.global_position - hero.global_position
 		hero.rotation.y = atan2(d.x, d.z)
-	var act := _skill_action(s)
-	hero.play(act, false)
-	hero_busy = maxf(0.4, hero.action_duration(act)) + 0.12
-	var fx = load("res://scripts/fx/skill_fx.gd").new()
-	fx.mu_xform_on_ready = false
-	fx.character = hero
-	fx_root.add_child(fx)
-	fx.global_transform = hero.mu_root.global_transform
-	fx.setup()
-	if fx.impl != null and target != null and "target_node" in fx.impl:
-		fx.impl.TARGET = fx.global_transform.affine_inverse() * target.global_position
-		fx.impl.target_node = target
-	fx.cast(s)
+	if main.args.has("print_cast"):   # test: log every cast (skill, chain index, time)
+		print("cast %.1f %s k=%s pairs=%s" % [main._elapsed, s["key"], s.get("chain_k", "-"), s.get("pairs", "-")])
+	var sp: float = maxf(1.0, float(s.get("anim_speed", 1.0)))
+	hero_busy = cast_fx(hero, s, fx_root, target) + 0.12
 	if target == null or String(c.get("use", "attack")) != "attack":
 		return
 	# projectile skills: hit times were measured at distance `ref` (MU units); shift by travel time at `speed`
-	var shift := 0.0
+	# a faster animation releases the effect earlier (DW casts release at 0.56 s at normal speed)
+	var shift := -0.56 * (1.0 - 1.0 / sp) if sp > 1.0 else 0.0
 	if c.has("ref") and c.has("speed") and float(c["speed"]) > 0.0:
 		var dist_mu: float = _flat(target.position - hero.position).length() / MU_M
-		shift = (dist_mu - float(c["ref"])) / float(c["speed"])
+		shift += (dist_mu - float(c["ref"])) / float(c["speed"])
 	for t in c.get("hits", [0.9]):
 		var tmr := get_tree().create_timer(maxf(0.05, float(t) + shift))
 		tmr.timeout.connect(_apply_hits.bind(c, target, hero.position, hero.rotation.y))
@@ -739,7 +878,7 @@ func set_shadows(on: bool) -> void:
 
 
 func hero_flourish() -> void:
-	if hero_busy > 0.0 or main.ch == null:
+	if hero_busy > 0.0 or main.ch == null or main.showcase != null:
 		return
 	var opts := _skills("attack")
 	if opts.is_empty():

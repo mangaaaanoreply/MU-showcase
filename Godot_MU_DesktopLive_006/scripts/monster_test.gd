@@ -45,7 +45,7 @@ func _ready() -> void:
 	add_child(ground)
 	var js: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/monsters/monsters.json"))
 	var defs: Array = js["monsters"]
-	var key: String = args.get("monster", "spider")
+	var key: String = args.get("monster", "kundun")
 	var pick: Array = []
 	for d in defs:
 		if key == "all" or d["key"] == key or (key.begins_with("map:") and d["map"] == key.substr(4)):

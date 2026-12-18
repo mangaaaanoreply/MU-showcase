@@ -11,6 +11,20 @@ const TICK := 1.0 / 25.0
 ## Asset locations, shared by every FxLib instance (the desktop app points these at per-class files).
 static var data_dir := "res://data/fx/"
 static var tex_files: PackedStringArray = ["textures.mub"]
+## Display density of skill effects relative to the client (user choice: 30% denser than the game). Skill code
+## scales its particle / sprite / debris counts with dense(n) and its per-tick spawn chances with dense_p(p);
+## timing, damage and hit counts stay as in the client.
+static var density := 1.3
+
+
+## n client objects -> n * density (rounded, at least n when n > 0).
+static func dense(n: int) -> int:
+	return maxi(n, roundi(n * density)) if n > 0 else n
+
+
+## Per-tick spawn probability p (0..1) -> p * density, capped at 1.
+static func dense_p(p: float) -> float:
+	return minf(1.0, p * density)
 
 var paused := false
 var objects: Array = []          # Array[Dictionary]
@@ -26,6 +40,28 @@ var _model_shader: Shader = preload("res://shaders/mu_fx_model.gdshader")
 var _model_shader_normal: Shader = preload("res://shaders/mu_fx_model_normal.gdshader")
 var _quad := QuadMesh.new()
 var rng := RandomNumberGenerator.new()
+## Batched additive sprites (spawn_batch_sprite): one MultiMesh per texture instead of a node + material per
+## sprite, for effects that spawn thousands of tiny flares (Nova's charge). tex name -> {mmi, mm, objs, buf, cap}
+var _batches := {}
+var _batch_dirty := false
+var _cam_xf := Transform3D()
+static var _batch_shader: Shader
+const _BATCH_SPR := """shader_type spatial;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled;
+uniform sampler2D tex : source_color, filter_linear, repeat_disable;
+varying vec3 v_col;
+void vertex() {
+	vec4 c = MODELVIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0);
+	float cs = cos(INSTANCE_CUSTOM.y), sn = sin(INSTANCE_CUSTOM.y);
+	vec2 q = mat2(vec2(cs, sn), vec2(-sn, cs)) * (VERTEX.xy * INSTANCE_CUSTOM.x);
+	POSITION = PROJECTION_MATRIX * (c + vec4(q, 0.0, 0.0));
+	v_col = COLOR.rgb;
+}
+void fragment() {
+	ALPHA = 0.0;
+	ALBEDO = texture(tex, UV).rgb * clamp(v_col, 0.0, 1.0);
+}
+"""
 
 
 func _ready() -> void:
@@ -54,6 +90,10 @@ func texture(name: String) -> Texture2D:
 				break
 		if t != null:
 			break
+	if t == null:   # shared character sprites (data/sprites, imported), e.g. motion_blur_r3 of Sword+17
+		var sp := data_dir.path_join("../sprites/%s.jpg" % name).simplify_path()
+		if ResourceLoader.exists(sp):
+			t = load(sp) as Texture2D
 	if t == null:
 		push_warning("fx texture missing: " + name)
 	_tex[key] = t
@@ -121,6 +161,80 @@ func spawn_sprite(tex_name: String, o: Dictionary) -> Dictionary:
 	return o
 
 
+## Additive camera-facing sprite drawn through a shared per-texture MultiMesh (same look as the DW "spr_add"
+## sprites: square quad of texture width * scale, colour clamped to 0..1, optional rotation). No node or
+## material of its own: o["node"] is null and o["mats"] empty, so it cannot be re-shaded.
+func spawn_batch_sprite(tex_name: String, o: Dictionary) -> Dictionary:
+	o = _defaults(o)
+	o["kind"] = "bsprite"
+	o["node"] = null
+	o["mats"] = []
+	var b: Dictionary = _batches.get(tex_name, {})
+	if b.is_empty():
+		if _batch_shader == null:
+			_batch_shader = Shader.new()
+			_batch_shader.code = MuGamma.patch(_BATCH_SPR)
+		var t := texture(tex_name)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.use_custom_data = true
+		mm.mesh = _quad
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.custom_aabb = AABB(Vector3.ONE * -100000.0, Vector3.ONE * 200000.0)
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := ShaderMaterial.new()
+		m.shader = _batch_shader
+		m.set_shader_parameter("tex", t)
+		m.render_priority = 4
+		mmi.material_override = m
+		add_child(mmi)
+		b = {"mmi": mmi, "mm": mm, "objs": [], "buf": PackedFloat32Array(), "cap": 0,
+			"tex_w": float(t.get_width()) if t else 64.0}
+		_batches[tex_name] = b
+	o["tex_w"] = b["tex_w"]
+	b["objs"].append(o)
+	objects.append(o)
+	_batch_dirty = true
+	return o
+
+
+func _flush_batches() -> void:
+	_batch_dirty = false
+	for k in _batches:
+		var b: Dictionary = _batches[k]
+		var live: Array = []
+		for o in b["objs"]:
+			if o["life"] > 0:
+				live.append(o)
+		b["objs"] = live
+		var n := live.size()
+		var mm: MultiMesh = b["mm"]
+		if n > b["cap"]:
+			b["cap"] = maxi(64, nearest_po2(n))
+			mm.instance_count = b["cap"]
+			b["buf"].resize(b["cap"] * 20)
+		var buf: PackedFloat32Array = b["buf"]
+		var i := 0
+		for o in live:
+			var p: Vector3 = o["pos"]
+			var c: Color = o["light"]
+			var a: float = float(o["alpha"])
+			buf[i] = 1.0; buf[i + 1] = 0.0; buf[i + 2] = 0.0; buf[i + 3] = p.x
+			buf[i + 4] = 0.0; buf[i + 5] = 1.0; buf[i + 6] = 0.0; buf[i + 7] = p.y
+			buf[i + 8] = 0.0; buf[i + 9] = 0.0; buf[i + 10] = 1.0; buf[i + 11] = p.z
+			buf[i + 12] = c.r * a; buf[i + 13] = c.g * a; buf[i + 14] = c.b * a; buf[i + 15] = 1.0
+			buf[i + 16] = float(o["tex_w"]) * float(o["scale"]) * 0.01
+			buf[i + 17] = deg_to_rad(float(o["rotation"]))
+			buf[i + 18] = 0.0; buf[i + 19] = 0.0
+			i += 20
+		b["buf"] = buf
+		if b["cap"] > 0:
+			mm.buffer = buf
+		mm.visible_instance_count = n
+
+
 func spawn_ground(tex_name: String, o: Dictionary) -> Dictionary:
 	o = _defaults(o)
 	o["kind"] = "ground"
@@ -176,8 +290,12 @@ func idle() -> bool:
 
 func clear() -> void:
 	for o in objects:
-		o["node"].queue_free()
+		if o["node"] != null:
+			o["node"].queue_free()
 	objects.clear()
+	for k in _batches:
+		_batches[k]["objs"] = []
+	_batch_dirty = true
 	timers.clear()
 	tick_hooks.clear()
 
@@ -201,11 +319,23 @@ func _process(delta: float) -> void:
 	if paused:
 		return
 	_acc += delta
+	var ticked := false
 	while _acc >= TICK:
 		_acc -= TICK
 		_tick()
+		ticked = true
+		_batch_dirty = true
+	# object state only changes on ticks (spawns apply themselves), so re-apply only then; beams are re-meshed
+	# every frame while the camera moves, so they keep facing it
+	var cam := get_viewport().get_camera_3d()
+	var cam_xf := cam.global_transform if cam else Transform3D()
+	var cam_moved := cam_xf != _cam_xf
+	_cam_xf = cam_xf
 	for o in objects:
-		_apply(o)
+		if o["node"] != null and (ticked or (cam_moved and o["kind"] == "beam")):
+			_apply(o)
+	if _batch_dirty and not _batches.is_empty():   # batched sprites only move on ticks
+		_flush_batches()
 
 
 ## Run `fn` after `ticks` client ticks (0 = next tick).
@@ -244,7 +374,8 @@ func _tick() -> void:
 	var alive: Array = []
 	for o in objects:
 		if o["life"] <= 0:
-			o["node"].queue_free()
+			if o["node"] != null:
+				o["node"].queue_free()
 		else:
 			alive.append(o)
 	objects = alive
@@ -285,6 +416,11 @@ func _draw_beam(o: Dictionary) -> void:
 	var cam := get_viewport().get_camera_3d()
 	var eye := global_transform.affine_inverse() * cam.global_position if cam else Vector3(0, -1000, 100)
 	var w: float = float(o["width"]) * 0.5
+	if not eye.is_finite() or not is_finite(w):   # degenerate camera / caster transform: draw nothing this tick
+		return
+	for p in pts:   # never hand NaN / INF vertices to the GPU (an owner freed or scaled to 0 mid-flight)
+		if not p.is_finite():
+			return
 	im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	var total := 0.0
 	for i in pts.size():

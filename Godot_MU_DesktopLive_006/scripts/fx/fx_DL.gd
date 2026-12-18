@@ -171,6 +171,14 @@ func _weapon_trail(from_tick: int, to_tick: int) -> void:
 		im.surface_end()
 
 
+## Display density (FxLib.density, 30 % above the client): n client spawns -> FxLib.dense(n); a single spawn
+## gets an extra one with probability density - 1, so the average is n * density for every n.
+func _dn(n: int) -> int:
+	if n == 1:
+		return 2 if lib.rng.randf() < FxLib.density - 1.0 else 1
+	return FxLib.dense(n)
+
+
 # ------------------------------------------------------------------ MU angle maths (AngleMath.cpp)
 static func _turn(a: float, target: float, d: float) -> float:          # TurnAngle2 / StepTowardsAngle
 	var delta := fposmod(target - a + 180.0, 360.0) - 180.0
@@ -253,7 +261,8 @@ func _pier_puff(p: Vector3, a: Vector3, mu_life: int) -> void:
 	o["update"] = func(d: Dictionary) -> void:
 		if d["life"] < 5:
 			d["alpha"] = float(d["alpha"]) / 1.3
-	_fire_particle(p, a)
+	for k in _dn(1):
+		_fire_particle(p, a)
 
 
 ## BITMAP_FIRE+1 sub 0 (Fire02, 64 px): LifeTime 12, forward 9.6-11.7 *1.05/tick, Scale 0.8 += Gravity (+0.02/tick),
@@ -307,8 +316,9 @@ func _fury_impact() -> void:
 	_eq(1, base, Vector3.ZERO, 1.5)
 	_eq(2, base, Vector3.ZERO, 1.5)
 	var st := rand_i(0, 99)
-	for i in 5:
-		var p := sp + FxLib.angle_basis(Vector3(0, 0, st + 72.0 * i)) * Vector3(0, rand_i(100, 249), 0)
+	var n_debris := _dn(5)                     # ground debris ring (client 5 at 72 deg)
+	for i in n_debris:
+		var p := sp + FxLib.angle_basis(Vector3(0, 0, st + 360.0 / n_debris * i)) * Vector3(0, rand_i(100, 249), 0)
 		p.z = 3.0
 		var sc := rand_i(40, 89) / 100.0
 		var ang := Vector3(0, 0, 45 + rand_i(-15, 14))
@@ -370,8 +380,9 @@ func _eq(k: int, p: Vector3, a: Vector3, sc: float) -> void:
 ## the client's own animation (0.3 keys/tick) lifts bone 0 by 112 / 174 units in key 1, emulated as a z lift.
 func _ground_stones(r: float) -> void:
 	var a0 := rand_i(0, 359)
-	for k in 6:
-		var p := FxLib.angle_basis(Vector3(0, 0, a0 + 60.0 * k)) * Vector3(0, -r, 0)
+	var n_st := _dn(6)                         # client 6 at 60 deg
+	for k in n_st:
+		var p := FxLib.angle_basis(Vector3(0, 0, a0 + 360.0 / n_st * k)) * Vector3(0, -r, 0)
 		var two := rand_i(0, 1) == 1
 		var nm := "GroundStone2" if two else "GroundStone"
 		var sc := (1.0 if two else 1.2) + rand_i(0, 29) / 100.0
@@ -386,7 +397,8 @@ func _ground_stones(r: float) -> void:
 			glow["pos"] = d["pos"]
 			var lt := int(d["life"]) + 1
 			if lt > 32 and lt < 37:
-				_stone_smoke(d["pos"] + Vector3(60, -60, 50))
+				for s_i in _dn(1):
+					_stone_smoke(d["pos"] + Vector3(60, -60, 50))
 			if lt < 8:
 				d["alpha"] = float(d["alpha"]) / 1.3
 				glow["light"] = glow["light"] * 0.5
@@ -428,7 +440,8 @@ func _scream(base: Vector3, yaw: float) -> void:
 		var q: Vector3 = d["pos"]
 		q.z = 3.0
 		d["pos"] = q
-		_flame(q, a, (float(d["scale"]) - 0.4) * 3.5)
+		for k in _dn(1):
+			_flame(q, a, (float(d["scale"]) - 0.4) * 3.5)
 	var fire := _model("darkfirescrem01", {"pos": p, "angle": a, "scale": 2.3, "shrink": 0.14, "life": 20, "vel": v})
 	fire["update"] = upd
 	var ring := _model("darkfirescrem02", {"pos": p, "angle": a, "scale": 0.9, "shrink": 0.04, "life": 20, "vel": v}, "normal")
@@ -482,14 +495,14 @@ func cast_chaotic_diseier(_s: Dictionary) -> void:
 	lib.every_tick(func(i: int) -> bool:
 		if i >= 24:
 			return false
-		for e in 5:
+		for e in _dn(5):
 			var b := rand_i(0, ch.skel.get_bone_count() - 1)
 			_sprite("shiny05", {"pos": bone(b) + FxLib.forward(Vector3.ZERO, 20.0), "scale": 2.0,
 				"light": Color(0.5, 0.5, 0.5), "life": 2, "rotation": 0.0}, "sprite_sub")
 		return true
 	)
 	var ty := target_yaw()
-	for k in 8:
+	for k in _dn(8):
 		_ghost(ty)
 	_bomb(target_now())
 
@@ -513,7 +526,8 @@ func _ghost(yaw: float) -> void:
 		t.push_front([d["head"], FxLib.angle_basis(a)])
 		while t.size() > 26:
 			t.pop_back()
-		_smoke59(d["head"])
+		for k in _dn(1):
+			_smoke59(d["head"])
 		_draw_ribbon(d)
 	if desair:
 		# MODEL_DESAIR (Subtract, scale 1.4, LifeTime 52) rides the joint head; MODEL_FEATHER 2/3 when LifeTime%10==0
@@ -522,8 +536,8 @@ func _ghost(yaw: float) -> void:
 			d["pos"] = j["head"]
 			d["angle"] = j["ang"]
 			if (int(d["life"]) + 1) % 10 == 0:
-				_feather(d["pos"])
-				_feather(d["pos"])
+				for k in _dn(2):
+					_feather(d["pos"])
 
 
 ## BITMAP_SMOKE sub 59: Subtract smoke01, LifeTime 40, Scale 0.64-1.27 +0.09/tick, Light (LifeTime/40)*0.9.
@@ -553,7 +567,7 @@ func _feather(p: Vector3) -> void:
 ## CreateBomb (local hero with a target): 20 BITMAP_SPARK sub 2 + 1 BITMAP_EXPLOTION (Light 0.7, scale 1.0), z+80.
 func _bomb(at: Vector3) -> void:
 	var p := at + Vector3(0, 0, 80)
-	for i in 20:
+	for i in _dn(20):
 		_spark(p)
 	_explosion(p, 1.0, Color(0.7, 0.7, 0.7), false)
 
@@ -608,7 +622,7 @@ func _gathering() -> void:
 		if i >= 20:
 			return false
 		var c := bone(W_BONE) + Vector3(0, 0, 10)
-		for k in 3:
+		for k in _dn(3):
 			var pt := c + Vector3(rand_f(-1, 1), rand_f(-1, 1), rand_f(-1, 1)).normalized() * 120.0
 			if (20 - i) % 2 == 0:
 				_bolt(pt, c, 10.0, 5)
@@ -690,3 +704,188 @@ func _weapon_flash() -> void:
 	var p := bone(W_BONE)
 	for a in [Vector3(180, 45, 0), Vector3.ZERO]:
 		lib.spawn_model("DarkLordSkill", {"pos": p, "angle": a, "scale": 0.2, "light": Color(0.8, 0.5, 1), "life": 13})
+
+
+# ================================================================== Summon (AT_SKILL_PARTY_TELEPORT)
+## PLAYER_ATTACK_TELEPORT 81 @0.28, PlaySpeed /10 past frame 5.5 (ZzzCharacter.cpp:2467) -- the long hold of the cast.
+## Limit switch when AttackTime > 5 (tick 5, :2904): MODEL_CIRCLE sub 2 (Circle01 + Magic_b) and MODEL_CIRCLE_LIGHT
+## sub 3 (Circle02, falling blue flares), both 250 ticks (:4409). While the hold lasts, one BITMAP_LIGHT sub 0 per tick
+## rises from the left hand (bone 42, :4146). The client then teleports the party to the caster: no extra actors here.
+const L_BONE := 42
+
+
+func cast_summon(_s: Dictionary) -> void:
+	lib.every_tick(func(_i: int) -> bool:
+		if ch.action_id != 81:
+			return false
+		var f: float = ch.action_t * ch.action_kps
+		if f > 5.5:
+			ch.action_t -= FxLib.TICK * 0.9           # PlaySpeed / 10
+			for k in _dn(1):
+				_hand_light(bone(L_BONE))
+		return f < float(ch.act(81).get("keys", 8)) - 0.05)
+	_at(5, func() -> void:
+		_magic_emblem()
+		_circle_light())
+
+
+## BITMAP_LIGHT particle sub 0 (ZzzEffectParticle.cpp:3182, 7970): flare01, LifeTime 10..19, Scale 0.5..1.0, drifts
+## (+-0.2 xy) and rises 2.5/tick, Scale -0.05/tick, Light = (Scale, Scale, Scale) after the first move (blue (0.3,0.5,1)
+## only on the first tick); dies at Scale <= 0.1.
+func _hand_light(p: Vector3) -> void:
+	var o := _sprite("flare01", {"pos": p, "scale": rand_i(50, 99) / 100.0, "life": rand_i(10, 19) + 1,
+		"light": Color(0.3, 0.5, 1.0)})
+	o["update"] = func(d: Dictionary) -> void:
+		var q: Vector3 = d["pos"]
+		q.x += (rand_i(0, 2000) - 1000) * 0.0004 * 0.5
+		q.y += (rand_i(0, 2000) - 1000) * 0.0004 * 0.5
+		q.z += 2.5
+		d["pos"] = q
+		d["scale"] = float(d["scale"]) - 0.05
+		var s := float(d["scale"])
+		d["light"] = Color(s, s, s)
+		if s <= 0.1:
+			d["life"] = 0
+
+
+## MODEL_CIRCLE sub 2 (MoveHandlers.cpp:3793, ZzzObject.cpp:804): Circle01 (8 m disc) with the Magic_b emblem texture,
+## additive BlendMesh at BlendMeshLight = LT*0.1 ((250-LT)*0.1 over the first 10 ticks), saturating at 1.
+func _magic_emblem() -> void:
+	var o := lib.spawn_model("Circle01", {"pos": Vector3.ZERO, "scale": 1.0, "life": 251, "light": Color(0, 0, 0),
+		"tex_override": lib.texture("Magic_b")})
+	o["update"] = func(d: Dictionary) -> void:
+		var lt := int(d["life"]) + 1
+		var bml := minf((250 - lt) * 0.1 if lt > 240 else lt * 0.1, 1.0)
+		d["light"] = Color(bml, bml, bml)
+	o["update"].call(o)
+
+
+## MODEL_CIRCLE_LIGHT sub 3 (MoveHandlers.cpp:3896, ZzzObject.cpp:797): Circle02 light column, BML min(0.5, ramp), U
+## scroll -LT*0.01; while LifeTime > 30, with chance 1/2 per tick at a random point within 2 m: a rising BITMAP_FLARE_BLUE
+## particle and (LifeTime > 40) a BITMAP_FLARE_BLUE joint sub 19 falling from 6 m.
+func _circle_light() -> void:
+	var o := lib.spawn_model("Circle02", {"pos": Vector3.ZERO, "scale": 1.0, "life": 251, "light": Color(0, 0, 0)})
+	o["update"] = func(d: Dictionary) -> void:
+		var lt := int(d["life"]) + 1
+		var bml := minf((250 - lt) * 0.1 if lt >= 240 else lt * 0.1, 0.5)
+		d["light"] = Color(bml, bml, bml)
+		d["uv_off"] = Vector2(-lt * 0.01, 0)
+	o["update"].call(o)
+	var st := {"lt": 250}
+	lib.every_tick(func(_i: int) -> bool:
+		var lt: int = st["lt"]
+		if lt > 30 and lib.rng.randf() < FxLib.dense_p(0.5):
+			var p := FxLib.angle_basis(Vector3(0, 0, rand_i(0, 359))) * Vector3(0, rand_i(0, 199), 0)
+			_flare_blue_dot(p)
+			if lt > 40:
+				_flare_blue_fall(p + Vector3(0, 0, 600))
+		st["lt"] = lt - 1
+		return st["lt"] > 0)
+
+
+## BITMAP_FLARE_BLUE particle sub 0 (ZzzEffectParticle.cpp:176, 3981): Scale 0.2, rises 0..2 +0.4/tick (max 8),
+## LifeTime 30..39, Light *0.98 below LifeTime 5.
+func _flare_blue_dot(p: Vector3) -> void:
+	var o := _sprite("flareBlue", {"pos": p, "scale": 0.2, "life": 30 + rand_i(0, 9), "vz": rand_i(0, 99) / 50.0})
+	o["update"] = func(d: Dictionary) -> void:
+		d["vz"] = minf(float(d["vz"]) + 0.4, 8.0)
+		var q: Vector3 = d["pos"]
+		q.z += float(d["vz"])
+		d["pos"] = q
+		if int(d["life"]) < 5:
+			d["light"] = d["light"] * 0.98
+
+
+## BITMAP_FLARE_BLUE joint sub 19 (ZzzEffectJoint.cpp:1917, 5593): flareBlue ribbon, width 40, MaxTails 20, LifeTime
+## 25..74; hangs until LifeTime 25, then falls (Direction z -(35..54), -5 per tick).
+func _flare_blue_fall(p: Vector3) -> void:
+	var o := lib.spawn_beam("flareBlue", {"pos": p, "width": 40.0, "life": 25 + rand_i(0, 49) + 1,
+		"dz": -float(rand_i(35, 54)), "points": PackedVector3Array([p])})
+	o["update"] = func(d: Dictionary) -> void:
+		var q: Vector3 = d["pos"]
+		if int(d["life"]) <= 25:
+			d["dz"] = float(d["dz"]) - 5.0
+			q.z = maxf(q.z + float(d["dz"]), 0.0)
+			d["pos"] = q
+		var pts: PackedVector3Array = d["points"]
+		pts.insert(0, q)
+		if pts.size() > 20:
+			pts.resize(20)
+		d["points"] = pts
+		var l := 0.0
+		for i in pts.size() - 1:
+			l += pts[i].distance_to(pts[i + 1])
+		d["tex_len"] = maxf(l, 1.0)
+
+
+# ================================================================== Critical Damage (AT_SKILL_ADD_CRITICAL)
+## PLAYER_SKILL_HAND1 146 @0.29, default limit switch (tick 14): MODEL_DARKLORD_SKILL sub 0 at the right weapon bone and
+## sub 1 at the left one (no shield there), Light (1,0.6,0.3) (ZzzCharacter.cpp:4391). The buff
+## (eBuff_AddCriticalDamage, registered on receipt) bursts every 1.2 s at each held weapon: BITMAP_FLARE_FORCE sub 1 ->
+## 3 FLARE_FORCE joints (sub 5/6/7) spiralling out along the weapon, 1 in 20 times plus a DARKLORD_SKILL
+## (UpdateHeldWeaponEffects, :10407-10450). Shown for BUFF_TICKS.
+const BUFF_TICKS := 150
+
+
+func cast_critical_damage(_s: Dictionary) -> void:
+	_at(14, func() -> void:
+		_lord_skill(bone(W_BONE), 0)
+		if not _left_is_shield():
+			_lord_skill(bone(L_BONE), 1))
+	lib.every_tick(func(i: int) -> bool:
+		if i % 30 == 0:                                # CritDamageEffectInterval 1200 ms
+			var wave := lib.rng.randi() % 20 == 0
+			if not ch.equipped.get("right", {}).is_empty():
+				_flare_force_burst(W_BONE)
+				if wave:
+					_lord_skill(bone(W_BONE), 0)
+			var l: Dictionary = ch.equipped.get("left", {})
+			if not l.is_empty() and not _left_is_shield():
+				_flare_force_burst(L_BONE)
+				if wave:
+					_lord_skill(bone(L_BONE), 1)
+		return i < BUFF_TICKS)
+
+
+func _left_is_shield() -> bool:
+	var l: Dictionary = ch.equipped.get("left", {})
+	return not l.is_empty() and int(l.get("group", -1)) == 6
+
+
+## MODEL_DARKLORD_SKILL sub 0/1: DarkLordSkill.bmd, world-fixed angle (45, +-45, 0), scale 0.2, LifeTime 10.
+func _lord_skill(p: Vector3, sub: int) -> void:
+	lib.spawn_model("DarkLordSkill", {"pos": p, "angle": Vector3(45, -45.0 if sub == 1 else 45.0, 0), "scale": 0.2,
+		"light": Color(1, 0.6, 0.3), "life": 11})
+
+
+## FLARE_FORCE joints sub 5/6/7 (ZzzEffectJoint.cpp:2560-2644, 6591): rebuilt every tick from the weapon bone point
+## (0,20,0): N segments (N = 1, 2, 3 ... +1 per tick, max 30), each stepping along the bone's (0,-4,0) (-0.1 more per
+## step) while rolling +-40 deg about X on a radius 30 that shrinks 0.15 per segment (kept across ticks); Fire04
+## ribbon width 20, Light (1,0.8,1) /1.5 per tick below LifeTime 7, a Flare sprite (scale 0.5) on every 2nd segment.
+func _flare_force_burst(lb: int) -> void:
+	for sub: int in [5, 6, 7]:
+		var o := lib.spawn_beam("Fire04", {"pos": Vector3.ZERO, "width": 20.0, "life": 16, "light": Color(1, 0.8, 1),
+			"n": 1, "r": 30.0, "points": PackedVector3Array()})
+		o["update"] = func(d: Dictionary) -> void:
+			var bx: Transform3D = ch.skel.get_bone_global_pose(lb)
+			var sp := bx * Vector3(0, 20, 0)
+			var dir := Vector3(0, -4, 0)
+			var ang: float = sub * 90.0
+			var pts := PackedVector3Array()
+			var n := mini(int(d["n"]), 30)
+			for i in n:
+				sp += bx.basis * dir
+				ang += 40.0 if sub % 2 == 1 else -40.0
+				pts.append(sp + FxLib.angle_basis(Vector3(ang, 0, 0)) * Vector3(0, 0, float(d["r"])))
+				d["r"] = float(d["r"]) - 0.15
+				dir.y -= 0.1
+				if i % 2 == 0:
+					_sprite("Flare", {"pos": sp, "scale": d["light"].r * 0.5, "light": d["light"], "life": 1})
+			d["n"] = int(d["n"]) + 1
+			d["points"] = pts
+			var l := 0.0
+			for i in pts.size() - 1:
+				l += pts[i].distance_to(pts[i + 1])
+			d["tex_len"] = maxf(l, 1.0)
+			if int(d["life"]) + 1 < 7:
+				d["light"] = d["light"] / 1.5

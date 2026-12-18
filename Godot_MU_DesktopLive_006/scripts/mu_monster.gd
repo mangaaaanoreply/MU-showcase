@@ -62,7 +62,8 @@ func setup(d: Dictionary) -> void:
 	mub = _open(String(d["mub"]))
 	mu_root = Node3D.new()
 	mu_root.name = "MU"
-	mu_root.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2).scaled(Vector3.ONE * 0.01 * mu_scale), Vector3.ZERO)
+	mu_root.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2).scaled(Vector3.ONE * 0.01 * mu_scale),
+			Vector3(0, float(d.get("look", {}).get("lift", 0.0)) * 0.01, 0))   # flying monsters hover above their shadow
 	add_child(mu_root)
 	skel = mub.build_skeleton(int(_anims().get("stop1", 0)))
 	skel.name = "Skeleton"
@@ -83,7 +84,10 @@ func setup(d: Dictionary) -> void:
 		mi.skin = skin
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.extra_cull_margin = 600.0
-		mi.material_override = _body_material(e, look)
+		var mat: Material = _layer_material(e, look) if look.has("layers") else _body_material(e, look)
+		if mat == null:
+			continue
+		mi.material_override = mat
 		skel.add_child(mi)
 		mi.skeleton = NodePath("..")
 	for w in d.get("weapons", []):
@@ -202,6 +206,70 @@ func _body_material(e: Dictionary, look: Dictionary) -> Material:
 	return m
 
 
+## A mesh drawn by its RenderStyles.json layers (look.layers, converted by export_monsters.py style_layers):
+## the first "base" layer covering the mesh is its textured pass (BodyLight = light, optional texture override and
+## UV scroll; additive when it is the glow mesh), "glow" layers add the texture (BRIGHT, BlendMeshLight = glow or a
+## pulse between wave[0] and wave[1] over wave[2] s), "refl" layers add a chrome pass (mode 0 CHROME = slowDrift,
+## 1 CHROME4 = stripes, 2 METAL = stillShine, 3 CHROME2 = fastSweep; tex = the reflection texture).
+## A mesh no layer covers is not drawn; one only glow / refl layers cover is drawn additively only.
+func _layer_material(e: Dictionary, look: Dictionary) -> Material:
+	var idx := int(e["index"])
+	var glow_mesh := int(look.get("glowMesh", -1))
+	var mesh_tex: Texture2D = e["tex"]
+	var first: Material = null
+	var last: Material = null
+	var has_base := false
+	for L in look["layers"]:
+		if not _layer_covers(L.get("m", "all"), idx):
+			continue
+		var k := String(L["k"])
+		if k == "base" and has_base:
+			continue
+		var tex: Texture2D = mub.texture(int(L.get("tex", -1))) if int(L.get("tex", -1)) >= 0 else mesh_tex
+		var lt: Array = L.get("light", [1, 1, 1])
+		var col := Vector3(lt[0], lt[1], lt[2])
+		var sc: Array = L.get("scroll", [0, 0])
+		var c: Material
+		if k == "base" and idx != glow_mesh and String(e["blend"]) != "add":
+			has_base = true
+			var m := ShaderMaterial.new()
+			m.shader = _base_shader
+			m.set_shader_parameter("albedo_tex", tex)
+			m.set_shader_parameter("alpha_mask", String(e["blend"]) == "mask")
+			m.set_shader_parameter("lit", bool(look.get("light", true)))
+			m.set_shader_parameter("uv_scroll", Vector2(sc[0], sc[1]))
+			m.set_shader_parameter("body_light", col)
+			_mats.append([m, "base", 1.0])
+			c = m
+		elif k == "base" or k == "glow":
+			has_base = has_base or k == "base"
+			var a := _add_material(tex, col, float(L.get("glow", 1.0)), Vector2(sc[0], sc[1]))
+			if L.has("wave"):
+				var w: Array = L["wave"]
+				a.set_shader_parameter("wave", Vector3(w[0], w[1], w[2]))
+			c = a
+		else:
+			var r := _chrome_pass(int(L.get("mode", 0)), col, tex if int(L.get("tex", -1)) >= 0 else null)
+			if String(e["blend"]) == "mask":
+				r.set_shader_parameter("use_mask", true)
+				r.set_shader_parameter("mask_tex", mesh_tex)
+			c = r
+		if first == null:
+			first = c
+		else:
+			last.next_pass = c
+		last = c
+	return first
+
+
+static func _layer_covers(m, idx: int) -> bool:
+	if m is String:
+		return true
+	if m is Dictionary:
+		return not (float(idx) in m.get("but", []) or idx in m.get("but", []))
+	return float(idx) in m or idx in m
+
+
 ## Render-style layers after the TEXTURE layer (RenderStyles.json via MONSTERS.md §3). [mode, colour, tex?] are
 ## chrome passes (mu_chrome modes 0 CHROME, 2 METAL, 3 CHROME2); ["body", colour] sets the TEXTURE BodyLight.
 func _style_passes(style: String, mesh: int, e: Dictionary) -> Array:
@@ -233,9 +301,9 @@ func _chrome_pass(mode: int, color: Vector3, tex = null) -> ShaderMaterial:
 	c.shader = _chrome_shader
 	c.set_shader_parameter("mode", mode)
 	c.set_shader_parameter("color", color)
-	c.set_shader_parameter("chrome_tex", tex if tex != null else _tex_chrome)
-	c.set_shader_parameter("chrome2_tex", _tex_chrome2)
-	c.set_shader_parameter("shiny_tex", _tex_shiny)
+	c.set_shader_parameter("chrome_tex", tex if tex != null and mode == 0 else _tex_chrome)
+	c.set_shader_parameter("chrome2_tex", tex if tex != null and (mode == 1 or mode == 3) else _tex_chrome2)
+	c.set_shader_parameter("shiny_tex", tex if tex != null and mode == 2 else _tex_shiny)
 	c.render_priority = 1
 	_mats.append([c, "chrome", 1.0])
 	return c
@@ -660,12 +728,21 @@ func link_bone(hand: int) -> int:
 	return int(lb[mini(hand, lb.size() - 1)])
 
 
+## Golden variants share their base monster's always-on effects (the client keys them by model).
+const LOOK_ALIAS := {"golden_lizard_king": "lizard_king", "golden_wheel": "iron_wheel", "golden_tantalos": "tantalos"}
+
+
 func _start_look() -> void:
 	if _fx_script == null:
 		return
 	var probe = _fx_script.new()
-	var fn := "look_" + String(def.get("key", ""))
-	if not probe.has_method(fn):
+	var key := String(def.get("key", ""))
+	var fns: Array = []
+	if probe.has_method("look_" + String(LOOK_ALIAS.get(key, key))):
+		fns.append("look_" + String(LOOK_ALIAS.get(key, key)))
+	if def.get("look", {}).has("aura") and probe.has_method("look_aura"):
+		fns.append("look_aura")
+	if fns.is_empty():
 		return
 	var lib := FxLib.new()
 	lib.mu_xform_on_ready = false
@@ -674,5 +751,6 @@ func _start_look() -> void:
 	lib.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2).scaled(Vector3.ONE * 0.01), Vector3.ZERO)
 	probe.lib = lib
 	probe.mon = self
-	probe.call(fn)
+	for fn in fns:
+		probe.call(fn)
 	_look_fx = probe

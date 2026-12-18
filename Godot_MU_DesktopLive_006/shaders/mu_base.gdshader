@@ -7,33 +7,7 @@
 //    = sin(WorldTime * 0.004) * 0.15 + 0.6 (ZzzScene.cpp:2794).
 //  - Textures: level 0 only, GL_LINEAR, no mipmaps (GlobalBitmap.cpp); alpha test GL_GREATER 0.25 (ZzzOpenglUtil.cpp:665).
 shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_opaque;
-#include "res://shaders/mu_gamma.gdshaderinc"
-
-uniform sampler2D albedo_tex : filter_linear, repeat_enable;
-uniform vec3 body_light = vec3(1.0);          // BodyLight (scene light x level factor), set by mu_character.gd
-uniform vec3 mu_light = vec3(1.3, 0.0, 2.0);  // MU world space light vector (HighLight)
-uniform bool level_pulse = false;             // +3..+6: BodyLight *= g_Luminosity
-uniform bool alpha_mask = false;              // textures with alpha (wing feathers, hair)
-uniform float alpha_cutoff = 0.25;
-
-varying vec3 v_col;
-
-void vertex() {
-	vec3 n = mu_world_dir(normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz));
-	float lum = max(dot(n, mu_light) * 0.8 + 0.4, 0.2);
-	vec3 body = body_light;
-	if (level_pulse) {
-		body *= sin(TIME * 4.0) * 0.15 + 0.6;
-	}
-	v_col = min(body * lum, vec3(1.0));
-}
-
-void fragment() {
-	vec4 c = texture(albedo_tex, UV);
-	if (alpha_mask) {
-		ALPHA = c.a;
-		ALPHA_SCISSOR_THRESHOLD = alpha_cutoff;
-	}
-	ALBEDO = mu_out(c.rgb * v_col);
-}
+// Opaque meshes are one-sided: the client culls back faces unless it alpha-tests (DisableAlphaBlend -> EnableCullFace,
+// EnableAlphaTest -> DisableCullFace, ZzzOpenglUtil.cpp); drawing the inside made armour joints look hollow.
+render_mode unshaded, cull_front, depth_draw_opaque;   // the converted meshes wind the other way: cull_front drops their back faces
+#include "res://shaders/mu_base.gdshaderinc"

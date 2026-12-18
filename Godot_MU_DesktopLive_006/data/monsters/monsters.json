@@ -1,1012 +1,16 @@
 {
  "monsters": [
   {
-   "key": "spider",
-   "number": 3,
-   "name_en": "Spider",
-   "name_vn": "Nhện",
-   "map": "lorencia",
-   "boss": false,
-   "tier": 1,
-   "hp": 1,
-   "mub": "monsters/spider.mub",
-   "scale": 0.4,
-   "box_max_z": 127.6,
-   "box_min": [
-    -136.2,
-    -94.5,
-    0.7
-   ],
-   "box_max": [
-    136.7,
-    67.5,
-    127.6
-   ],
-   "client_box_max": [
-    50,
-    50,
-    80
-   ],
-   "head_bone": -1,
-   "link_bones": [
-    33,
-    42
-   ],
-   "weapons": [],
-   "look": {},
-   "anims": {
-    "stop1": 0,
-    "stop2": 1,
-    "walk": 2,
-    "attack1": 3,
-    "attack2": 4,
-    "shock": 5,
-    "die": 6
-   },
-   "speeds": {
-    "stop1": 0.25,
-    "stop2": 0.2,
-    "walk": 1.2,
-    "attack1": 0.33,
-    "attack2": 0.33,
-    "shock": 0.5,
-    "die": 0.55
-   },
-   "hit_frame": 5,
-   "hold_last": [
-    "die"
-   ],
-   "move_speed": 10,
-   "attack_range": 150,
-   "attack_fx": "",
-   "attack_anims": [
-    "attack1",
-    "attack2",
-    "attack2"
-   ],
-   "openmu_skill": null,
-   "model_file": "Data/Monster/Monster10.bmd"
-  },
-  {
-   "key": "budge_dragon",
-   "number": 2,
-   "name_en": "Budge Dragon",
-   "name_vn": "Budge Dragon",
-   "map": "lorencia",
-   "boss": false,
-   "tier": 1,
-   "hp": 2,
-   "mub": "monsters/budge_dragon.mub",
-   "scale": 0.5,
-   "box_max_z": 175.3,
-   "box_min": [
-    -48.6,
-    -74.5,
-    4.4
-   ],
-   "box_max": [
-    53.4,
-    111.6,
-    175.3
-   ],
-   "client_box_max": [
-    50,
-    50,
-    80
-   ],
-   "head_bone": 7,
-   "link_bones": [
-    33,
-    42
-   ],
-   "weapons": [],
-   "look": {},
-   "anims": {
-    "stop1": 0,
-    "stop2": 1,
-    "walk": 2,
-    "attack1": 3,
-    "attack2": 4,
-    "shock": 5,
-    "die": 6
-   },
-   "speeds": {
-    "stop1": 0.25,
-    "stop2": 0.2,
-    "walk": 0.7,
-    "attack1": 0.33,
-    "attack2": 0.33,
-    "shock": 0.5,
-    "die": 0.55
-   },
-   "hit_frame": 5,
-   "hold_last": [
-    "die"
-   ],
-   "move_speed": 10,
-   "attack_range": 150,
-   "attack_fx": "",
-   "attack_anims": [
-    "attack1",
-    "attack2",
-    "attack2"
-   ],
-   "openmu_skill": null,
-   "model_file": "Data/Monster/Monster03.bmd"
-  },
-  {
-   "key": "lich",
-   "number": 6,
-   "name_en": "Lich",
-   "name_vn": "Lich",
-   "map": "lorencia",
-   "boss": false,
-   "tier": 2,
-   "hp": 3,
-   "mub": "monsters/lich.mub",
-   "scale": 0.85,
-   "box_max_z": 183.1,
-   "box_min": [
-    -50.5,
-    -54.6,
-    -2.0
-   ],
-   "box_max": [
-    47.2,
-    53.6,
-    183.1
-   ],
-   "client_box_max": [
-    50,
-    50,
-    150
-   ],
-   "head_bone": 20,
-   "link_bones": [
-    41,
-    32
-   ],
-   "weapons": [
-    {
-     "mub": "monsters/w_5_2.mub",
-     "bone": 41,
-     "hand": 0,
-     "group": 5,
-     "number": 2,
-     "level": 0
-    }
-   ],
-   "look": {},
-   "anims": {
-    "stop1": 0,
-    "stop2": 1,
-    "walk": 2,
-    "attack1": 3,
-    "attack2": 4,
-    "shock": 5,
-    "die": 6
-   },
-   "speeds": {
-    "stop1": 0.25,
-    "stop2": 0.2,
-    "walk": 0.34,
-    "attack1": 0.33,
-    "attack2": 0.33,
-    "shock": 0.5,
-    "die": 0.55
-   },
-   "hit_frame": 5,
-   "hold_last": [
-    "die"
-   ],
-   "move_speed": 10,
-   "attack_range": 400,
-   "attack_fx": "meteorite",
-   "attack_anims": [
-    "attack1",
-    "attack2",
-    "attack2"
-   ],
-   "openmu_skill": "Meteorite",
-   "model_file": "Data/Monster/Monster05.bmd"
-  },
-  {
-   "key": "golden_budge",
-   "number": 43,
-   "name_en": "Golden Budge Dragon",
-   "name_vn": "Golden Budge Dragon",
-   "map": "lorencia",
-   "boss": true,
-   "tier": 3,
-   "hp": 10,
-   "mub": "monsters/golden_budge.mub",
-   "scale": 0.7,
-   "box_max_z": 175.3,
-   "box_min": [
-    -48.6,
-    -74.5,
-    4.4
-   ],
-   "box_max": [
-    53.4,
-    111.6,
-    175.3
-   ],
-   "client_box_max": [
-    50,
-    50,
-    80
-   ],
-   "head_bone": 7,
-   "link_bones": [
-    33,
-    42
-   ],
-   "weapons": [],
-   "look": {
-    "renderStyle": "goldenChrome"
-   },
-   "anims": {
-    "stop1": 0,
-    "stop2": 1,
-    "walk": 2,
-    "attack1": 3,
-    "attack2": 4,
-    "shock": 5,
-    "die": 6
-   },
-   "speeds": {
-    "stop1": 0.25,
-    "stop2": 0.2,
-    "walk": 0.7,
-    "attack1": 0.33,
-    "attack2": 0.33,
-    "shock": 0.5,
-    "die": 0.55
-   },
-   "hit_frame": 5,
-   "hold_last": [
-    "die"
-   ],
-   "move_speed": 10,
-   "attack_range": 150,
-   "attack_fx": "",
-   "attack_anims": [
-    "attack1",
-    "attack2",
-    "attack2"
-   ],
-   "openmu_skill": null,
-   "model_file": "Data/Monster/Monster03.bmd"
-  },
-  {
-   "key": "red_dragon",
-   "number": 42,
-   "name_en": "Red Dragon",
-   "name_vn": "Rồng Đỏ",
-   "map": "lorencia",
-   "boss": true,
-   "tier": 5,
-   "hp": 20,
-   "mub": "monsters/red_dragon.mub",
-   "scale": 1.3,
-   "box_max_z": 418.8,
-   "box_min": [
-    -154.5,
-    -185.7,
-    -4.0
-   ],
-   "box_max": [
-    154.5,
-    501.4,
-    418.8
-   ],
-   "client_box_max": [
-    70,
-    70,
-    250
-   ],
-   "head_bone": -1,
-   "link_bones": [
-    33,
-    42
-   ],
-   "weapons": [],
-   "look": {},
-   "anims": {
-    "stop1": 0,
-    "stop2": 1,
-    "walk": 2,
-    "attack1": 3,
-    "attack2": 4,
-    "shock": 5,
-    "die": 6,
-    "appear": 7
-   },
-   "speeds": {
-    "stop1": 0.25,
-    "stop2": 0.8,
-    "walk": 0.34,
-    "attack1": 0.5,
-    "attack2": 0.7,
-    "shock": 0.5,
-    "die": 0.55,
-    "appear": 0.8
-   },
-   "hit_frame": 5,
-   "hold_last": [
-    "stop2",
-    "die"
-   ],
-   "move_speed": 10,
-   "attack_range": 300,
-   "attack_fx": "red_dragon",
-   "attack_anims": [
-    "attack1",
-    "attack2",
-    "attack2"
-   ],
-   "openmu_skill": null,
-   "model_file": "Data/Monster/Monster32.bmd"
-  },
-  {
-   "key": "larva",
-   "number": 12,
-   "name_en": "Larva",
-   "name_vn": "Larva",
-   "map": "dungeon",
-   "boss": false,
-   "tier": 1,
-   "hp": 2,
-   "mub": "monsters/larva.mub",
-   "scale": 0.6,
-   "box_max_z": 111.5,
-   "box_min": [
-    -25.3,
-    -141.2,
-    -4.2
-   ],
-   "box_max": [
-    25.3,
-    124.0,
-    111.5
-   ],
-   "client_box_max": [
-    50,
-    50,
-    80
-   ],
-   "head_bone": -1,
-   "link_bones": [
-    33,
-    42
-   ],
-   "weapons": [],
-   "look": {},
-   "anims": {
-    "stop1": 0,
-    "stop2": 1,
-    "walk": 2,
-    "attack1": 3,
-    "attack2": 4,
-    "shock": 5,
-    "die": 6
-   },
-   "speeds": {
-    "stop1": 0.25,
-    "stop2": 0.2,
-    "walk": 0.6,
-    "attack1": 0.33,
-    "attack2": 0.33,
-    "shock": 0.5,
-    "die": 0.55
-   },
-   "hit_frame": 5,
-   "hold_last": [
-    "die"
-   ],
-   "move_speed": 10,
-   "attack_range": 150,
-   "attack_fx": "poison",
-   "attack_anims": [
-    "attack1",
-    "attack2",
-    "attack2"
-   ],
-   "openmu_skill": "Poison",
-   "model_file": "Data/Monster/Monster07.bmd"
-  },
-  {
-   "key": "thunder_lich",
-   "number": 9,
-   "name_en": "Thunder Lich",
-   "name_vn": "Thunder Lich",
-   "map": "dungeon",
-   "boss": false,
-   "tier": 2,
-   "hp": 3,
-   "mub": "monsters/thunder_lich.mub",
-   "scale": 1.1,
-   "box_max_z": 183.1,
-   "box_min": [
-    -50.5,
-    -54.6,
-    -2.0
-   ],
-   "box_max": [
-    47.2,
-    53.6,
-    183.1
-   ],
-   "client_box_max": [
-    50,
-    50,
-    150
-   ],
-   "head_bone": 20,
-   "link_bones": [
-    41,
-    32
-   ],
-   "weapons": [
-    {
-     "mub": "monsters/w_5_3.mub",
-     "bone": 41,
-     "hand": 0,
-     "group": 5,
-     "number": 3,
-     "level": 0
-    }
-   ],
-   "look": {
-    "lookLevel": 1
-   },
-   "anims": {
-    "stop1": 0,
-    "stop2": 1,
-    "walk": 2,
-    "attack1": 3,
-    "attack2": 4,
-    "shock": 5,
-    "die": 6
-   },
-   "speeds": {
-    "stop1": 0.25,
-    "stop2": 0.2,
-    "walk": 0.34,
-    "attack1": 0.33,
-    "attack2": 0.33,
-    "shock": 0.5,
-    "die": 0.55
-   },
-   "hit_frame": 5,
-   "hold_last": [
-    "die"
-   ],
-   "move_speed": 10,
-   "attack_range": 400,
-   "attack_fx": "lightning",
-   "attack_anims": [
-    "attack1",
-    "attack2",
-    "attack2"
-   ],
-   "openmu_skill": "Lightning",
-   "model_file": "Data/Monster/Monster05.bmd"
-  },
-  {
-   "key": "gorgon",
-   "number": 18,
-   "name_en": "Gorgon",
-   "name_vn": "Gorgon",
-   "map": "dungeon",
-   "boss": true,
-   "tier": 3,
-   "hp": 12,
-   "mub": "monsters/gorgon.mub",
-   "scale": 1.5,
-   "box_max_z": 194.4,
-   "box_min": [
-    -79.5,
-    -56.2,
-    -0.6
-   ],
-   "box_max": [
-    56.2,
-    68.8,
-    194.4
-   ],
-   "client_box_max": [
-    70,
-    70,
-    250
-   ],
-   "head_bone": 20,
-   "link_bones": [
-    30,
-    39
-   ],
-   "weapons": [
-    {
-     "mub": "monsters/w_5_4.mub",
-     "bone": 30,
-     "hand": 0,
-     "group": 5,
-     "number": 4,
-     "level": 0
-    }
-   ],
-   "look": {
-    "glowMesh": 1
-   },
-   "anims": {
-    "stop1": 0,
-    "stop2": 1,
-    "walk": 2,
-    "attack1": 3,
-    "attack2": 4,
-    "shock": 5,
-    "die": 6
-   },
-   "speeds": {
-    "stop1": 0.25,
-    "stop2": 0.2,
-    "walk": 0.34,
-    "attack1": 0.33,
-    "attack2": 0.33,
-    "shock": 0.5,
-    "die": 0.55
-   },
-   "hit_frame": 5,
-   "hold_last": [
-    "die"
-   ],
-   "move_speed": 10,
-   "attack_range": 150,
-   "attack_fx": "",
-   "attack_anims": [
-    "attack1",
-    "attack2",
-    "attack2"
-   ],
-   "openmu_skill": null,
-   "model_file": "Data/Monster/Monster12.bmd"
-  },
-  {
-   "key": "yeti",
-   "number": 19,
-   "name_en": "Yeti",
-   "name_vn": "Yeti",
-   "map": "devias",
-   "boss": false,
-   "tier": 2,
-   "hp": 3,
-   "mub": "monsters/yeti.mub",
-   "scale": 1.1,
-   "box_max_z": 145.8,
-   "box_min": [
-    -60.7,
-    -80.6,
-    -2.1
-   ],
-   "box_max": [
-    65.3,
-    47.9,
-    145.8
-   ],
-   "client_box_max": [
-    50,
-    50,
-    150
-   ],
-   "head_bone": 20,
-   "link_bones": [
-    33,
-    42
-   ],
-   "weapons": [],
-   "look": {},
-   "anims": {
-    "stop1": 0,
-    "stop2": 1,
-    "walk": 2,
-    "attack1": 3,
-    "attack2": 4,
-    "shock": 5,
-    "die": 6
-   },
-   "speeds": {
-    "stop1": 0.25,
-    "stop2": 0.2,
-    "walk": 0.3,
-    "attack1": 0.33,
-    "attack2": 0.33,
-    "shock": 0.5,
-    "die": 0.55
-   },
-   "hit_frame": 5,
-   "hold_last": [
-    "die"
-   ],
-   "move_speed": 10,
-   "attack_range": 400,
-   "attack_fx": "snowball",
-   "attack_anims": [
-    "attack1",
-    "attack2",
-    "attack2"
-   ],
-   "openmu_skill": "EnergyBall",
-   "model_file": "Data/Monster/Monster13.bmd"
-  },
-  {
-   "key": "ice_monster",
-   "number": 22,
-   "name_en": "Ice Monster",
-   "name_vn": "Ice Monster",
-   "map": "devias",
-   "boss": false,
-   "tier": 2,
-   "hp": 3,
-   "mub": "monsters/ice_monster.mub",
-   "scale": 1.0,
-   "box_max_z": 195.0,
-   "box_min": [
-    -97.1,
-    -148.7,
-    -14.5
-   ],
-   "box_max": [
-    97.2,
-    100.5,
-    195.0
-   ],
-   "client_box_max": [
-    50,
-    50,
-    150
-   ],
-   "head_bone": 19,
-   "link_bones": [
-    33,
-    42
-   ],
-   "weapons": [],
-   "look": {
-    "glowMesh": 0
-   },
-   "anims": {
-    "stop1": 0,
-    "stop2": 1,
-    "walk": 2,
-    "attack1": 3,
-    "attack2": 4,
-    "shock": 5,
-    "die": 6
-   },
-   "speeds": {
-    "stop1": 0.25,
-    "stop2": 0.2,
-    "walk": 0.34,
-    "attack1": 0.33,
-    "attack2": 0.33,
-    "shock": 0.5,
-    "die": 0.55
-   },
-   "hit_frame": 5,
-   "hold_last": [
-    "die"
-   ],
-   "move_speed": 10,
-   "attack_range": 150,
-   "attack_fx": "ice",
-   "attack_anims": [
-    "attack1",
-    "attack2",
-    "attack2"
-   ],
-   "openmu_skill": "Ice",
-   "model_file": "Data/Monster/Monster16.bmd"
-  },
-  {
-   "key": "ice_queen",
-   "number": 25,
-   "name_en": "Ice Queen",
-   "name_vn": "Ice Queen",
-   "map": "devias",
-   "boss": true,
-   "tier": 3,
-   "hp": 14,
-   "mub": "monsters/ice_queen.mub",
-   "scale": 1.1,
-   "box_max_z": 291.3,
-   "box_min": [
-    -206.9,
-    -60.4,
-    -18.1
-   ],
-   "box_max": [
-    206.7,
-    207.5,
-    291.3
-   ],
-   "client_box_max": [
-    50,
-    50,
-    150
-   ],
-   "head_bone": 16,
-   "link_bones": [
-    26,
-    35
-   ],
-   "weapons": [
-    {
-     "mub": "monsters/w_5_1.mub",
-     "bone": 26,
-     "hand": 0,
-     "group": 5,
-     "number": 1,
-     "level": 0
-    }
-   ],
-   "look": {
-    "glowMesh": 2,
-    "lookLevel": 3,
-    "light": false
-   },
-   "anims": {
-    "stop1": 0,
-    "stop2": 1,
-    "walk": 2,
-    "attack1": 3,
-    "attack2": 4,
-    "shock": 5,
-    "die": 6
-   },
-   "speeds": {
-    "stop1": 0.25,
-    "stop2": 0.2,
-    "walk": 0.34,
-    "attack1": 0.33,
-    "attack2": 0.33,
-    "shock": 0.5,
-    "die": 0.55
-   },
-   "hit_frame": 5,
-   "hold_last": [
-    "die"
-   ],
-   "move_speed": 10,
-   "attack_range": 400,
-   "attack_fx": "ice_queen",
-   "attack_anims": [
-    "attack1",
-    "attack2",
-    "attack2"
-   ],
-   "openmu_skill": "PowerWave",
-   "model_file": "Data/Monster/Monster19.bmd"
-  },
-  {
-   "key": "chain_scorpion",
-   "number": 27,
-   "name_en": "Chain Scorpion",
-   "name_vn": "Chain Scorpion",
-   "map": "noria",
-   "boss": false,
-   "tier": 1,
-   "hp": 2,
-   "mub": "monsters/chain_scorpion.mub",
-   "scale": 1.1,
-   "box_max_z": 90.7,
-   "box_min": [
-    -35.4,
-    -78.0,
-    -0.8
-   ],
-   "box_max": [
-    35.1,
-    85.5,
-    90.7
-   ],
-   "client_box_max": [
-    50,
-    50,
-    80
-   ],
-   "head_bone": -1,
-   "link_bones": [
-    33,
-    42
-   ],
-   "weapons": [],
-   "look": {},
-   "anims": {
-    "stop1": 0,
-    "stop2": 1,
-    "walk": 2,
-    "attack1": 3,
-    "attack2": 4,
-    "shock": 5,
-    "die": 6
-   },
-   "speeds": {
-    "stop1": 0.25,
-    "stop2": 0.2,
-    "walk": 0.4,
-    "attack1": 0.33,
-    "attack2": 0.33,
-    "shock": 0.5,
-    "die": 0.55
-   },
-   "hit_frame": 5,
-   "hold_last": [
-    "die"
-   ],
-   "move_speed": 10,
-   "attack_range": 150,
-   "attack_fx": "",
-   "attack_anims": [
-    "attack1",
-    "attack2",
-    "attack2"
-   ],
-   "openmu_skill": null,
-   "model_file": "Data/Monster/Monster21.bmd"
-  },
-  {
-   "key": "hunter",
-   "number": 29,
-   "name_en": "Hunter",
-   "name_vn": "Hunter",
-   "map": "noria",
-   "boss": false,
-   "tier": 2,
-   "hp": 3,
-   "mub": "monsters/hunter.mub",
-   "scale": 0.95,
-   "box_max_z": 177.2,
-   "box_min": [
-    -47.7,
-    -47.0,
-    -0.8
-   ],
-   "box_max": [
-    35.7,
-    47.3,
-    177.2
-   ],
-   "client_box_max": [
-    50,
-    50,
-    150
-   ],
-   "head_bone": 6,
-   "link_bones": [
-    25,
-    16
-   ],
-   "weapons": [
-    {
-     "mub": "monsters/w_4_10.mub",
-     "bone": 25,
-     "hand": 0,
-     "group": 4,
-     "number": 10,
-     "level": 0
-    }
-   ],
-   "look": {},
-   "anims": {
-    "stop1": 0,
-    "stop2": 1,
-    "walk": 2,
-    "attack1": 3,
-    "attack2": 4,
-    "shock": 5,
-    "die": 6
-   },
-   "speeds": {
-    "stop1": 0.25,
-    "stop2": 0.2,
-    "walk": 0.34,
-    "attack1": 0.33,
-    "attack2": 0.33,
-    "shock": 0.5,
-    "die": 0.55
-   },
-   "hit_frame": 5,
-   "hold_last": [
-    "die"
-   ],
-   "move_speed": 10,
-   "attack_range": 400,
-   "attack_fx": "arrow",
-   "attack_anims": [
-    "attack1",
-    "attack2",
-    "attack2"
-   ],
-   "openmu_skill": null,
-   "model_file": "Data/Monster/Monster23.bmd"
-  },
-  {
-   "key": "stone_golem",
-   "number": 32,
-   "name_en": "Stone Golem",
-   "name_vn": "Stone Golem",
-   "map": "noria",
-   "boss": true,
-   "tier": 3,
-   "hp": 12,
-   "mub": "monsters/stone_golem.mub",
-   "scale": 1.0,
-   "box_max_z": 315.2,
-   "box_min": [
-    -133.0,
-    -113.0,
-    -6.4
-   ],
-   "box_max": [
-    128.4,
-    83.0,
-    315.2
-   ],
-   "client_box_max": [
-    50,
-    50,
-    150
-   ],
-   "head_bone": 5,
-   "link_bones": [
-    33,
-    42
-   ],
-   "weapons": [],
-   "look": {},
-   "anims": {
-    "stop1": 0,
-    "stop2": 1,
-    "walk": 2,
-    "attack1": 3,
-    "attack2": 4,
-    "shock": 5,
-    "die": 6
-   },
-   "speeds": {
-    "stop1": 0.175,
-    "stop2": 0.14,
-    "walk": 0.238,
-    "attack1": 0.231,
-    "attack2": 0.231,
-    "shock": 0.35,
-    "die": 0.55
-   },
-   "hit_frame": 5,
-   "hold_last": [
-    "die"
-   ],
-   "move_speed": 10,
-   "attack_range": 200,
-   "attack_fx": "",
-   "attack_anims": [
-    "attack1",
-    "attack2",
-    "attack2"
-   ],
-   "openmu_skill": null,
-   "model_file": "Data/Monster/Monster26.bmd"
-  },
-  {
    "key": "devil",
    "number": 37,
    "name_en": "Devil",
    "name_vn": "Devil",
    "map": "lost_tower",
+   "level": 60,
    "boss": false,
+   "golden": false,
    "tier": 3,
-   "hp": 4,
+   "hp": 5,
    "mub": "monsters/devil.mub",
    "scale": 1.1,
    "box_max_z": 188.0,
@@ -1073,9 +77,11 @@
    "name_en": "Death Gorgon",
    "name_vn": "Death Gorgon",
    "map": "lost_tower",
-   "boss": true,
-   "tier": 4,
-   "hp": 15,
+   "level": 64,
+   "boss": false,
+   "golden": false,
+   "tier": 3,
+   "hp": 5,
    "mub": "monsters/death_gorgon.mub",
    "scale": 1.3,
    "box_max_z": 194.4,
@@ -1160,9 +166,11 @@
    "name_en": "Balrog",
    "name_vn": "Balrog",
    "map": "lost_tower",
+   "level": 66,
    "boss": true,
-   "tier": 4,
-   "hp": 16,
+   "golden": false,
+   "tier": 3,
+   "hp": 14,
    "mub": "monsters/balrog.mub",
    "scale": 1.6,
    "box_max_z": 206.9,
@@ -1198,7 +206,12 @@
    ],
    "look": {
     "renderStyle": "balrogChrome",
-    "streamMesh": 1
+    "streamMesh": 1,
+    "aura": [
+     1,
+     0.3,
+     0.05
+    ]
    },
    "anims": {
     "stop1": 0,
@@ -1234,79 +247,14 @@
    "model_file": "Data/Monster/Monster28.bmd"
   },
   {
-   "key": "vepar",
-   "number": 46,
-   "name_en": "Vepar",
-   "name_vn": "Vepar",
-   "map": "atlans",
-   "boss": false,
-   "tier": 3,
-   "hp": 4,
-   "mub": "monsters/vepar.mub",
-   "scale": 1.0,
-   "box_max_z": 245.0,
-   "box_min": [
-    -46.4,
-    -44.1,
-    15.2
-   ],
-   "box_max": [
-    45.9,
-    63.7,
-    245.0
-   ],
-   "client_box_max": [
-    50,
-    50,
-    150
-   ],
-   "head_bone": 20,
-   "link_bones": [
-    30,
-    39
-   ],
-   "weapons": [],
-   "look": {},
-   "anims": {
-    "stop1": 0,
-    "stop2": 1,
-    "walk": 2,
-    "attack1": 3,
-    "attack2": 4,
-    "shock": 5,
-    "die": 6
-   },
-   "speeds": {
-    "stop1": 0.25,
-    "stop2": 0.2,
-    "walk": 0.34,
-    "attack1": 0.5,
-    "attack2": 0.5,
-    "shock": 0.5,
-    "die": 0.55
-   },
-   "hit_frame": 5,
-   "hold_last": [
-    "die"
-   ],
-   "move_speed": 10,
-   "attack_range": 400,
-   "attack_fx": "vepar",
-   "attack_anims": [
-    "attack1",
-    "attack2",
-    "attack2"
-   ],
-   "openmu_skill": "EnergyBall",
-   "model_file": "Data/Monster/Monster35.bmd"
-  },
-  {
    "key": "lizard_king",
    "number": 48,
    "name_en": "Lizard King",
    "name_vn": "Lizard King",
    "map": "atlans",
+   "level": 70,
    "boss": false,
+   "golden": false,
    "tier": 3,
    "hp": 5,
    "mub": "monsters/lizard_king.mub",
@@ -1377,14 +325,114 @@
    "model_file": "Data/Monster/Monster37.bmd"
   },
   {
+   "key": "silver_valkyrie",
+   "number": 52,
+   "name_en": "Silver Valkyrie",
+   "name_vn": "Silver Valkyrie",
+   "map": "atlans",
+   "level": 68,
+   "boss": false,
+   "golden": false,
+   "tier": 3,
+   "hp": 5,
+   "mub": "monsters/silver_valkyrie.mub",
+   "scale": 1.241,
+   "box_max_z": 209.5,
+   "box_min": [
+    -37.8,
+    -44.4,
+    25.1
+   ],
+   "box_max": [
+    47.8,
+    62.8,
+    209.5
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": 19,
+   "link_bones": [
+    30,
+    39
+   ],
+   "weapons": [
+    {
+     "mub": "monsters/w_4_13.mub",
+     "bone": 30,
+     "hand": 0,
+     "group": 4,
+     "number": 13,
+     "level": 0
+    }
+   ],
+   "look": {
+    "renderStyle": "silverValkyrieChrome",
+    "layers": [
+     {
+      "m": "all",
+      "k": "base",
+      "tex": -1
+     },
+     {
+      "m": "all",
+      "k": "refl",
+      "mode": 0,
+      "tex": -1,
+      "light": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.55
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 400,
+   "attack_fx": "ice",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": "Ice",
+   "model_file": "Data/Monster/Monster36.bmd"
+  },
+  {
    "key": "hydra",
    "number": 49,
    "name_en": "Hydra",
    "name_vn": "Hydra",
    "map": "atlans",
+   "level": 74,
    "boss": true,
-   "tier": 4,
-   "hp": 16,
+   "golden": false,
+   "tier": 3,
+   "hp": 14,
    "mub": "monsters/hydra.mub",
    "scale": 1.0,
    "box_max_z": 328.3,
@@ -1411,7 +459,12 @@
    "weapons": [],
    "look": {
     "glowMesh": 5,
-    "glowLight": 0
+    "glowLight": 0,
+    "aura": [
+     0.3,
+     0.6,
+     1
+    ]
    },
    "anims": {
     "stop1": 0,
@@ -1452,11 +505,13 @@
    "name_en": "Iron Wheel",
    "name_vn": "Iron Wheel",
    "map": "tarkan",
+   "level": 80,
    "boss": false,
+   "golden": false,
    "tier": 4,
-   "hp": 5,
+   "hp": 6,
    "mub": "monsters/iron_wheel.mub",
-   "scale": 1.4,
+   "scale": 1.22,
    "box_max_z": 213.1,
    "box_min": [
     -114.7,
@@ -1540,11 +595,13 @@
    "name_en": "Beam Knight",
    "name_vn": "Beam Knight",
    "map": "tarkan",
+   "level": 84,
    "boss": false,
+   "golden": false,
    "tier": 4,
-   "hp": 5,
+   "hp": 6,
    "mub": "monsters/beam_knight.mub",
-   "scale": 1.5,
+   "scale": 0.924,
    "box_max_z": 281.5,
    "box_min": [
     -148.1,
@@ -1620,11 +677,13 @@
    "name_en": "Tantalos",
    "name_vn": "Tantalos",
    "map": "tarkan",
+   "level": 83,
    "boss": true,
-   "tier": 5,
-   "hp": 18,
+   "golden": false,
+   "tier": 4,
+   "hp": 14,
    "mub": "monsters/tantalos.mub",
-   "scale": 1.8,
+   "scale": 1.706,
    "box_max_z": 211.0,
    "box_min": [
     -71.8,
@@ -1668,6 +727,11 @@
       "subType": 3,
       "scale": 30
      }
+    ],
+    "aura": [
+     1,
+     0.4,
+     0.1
     ]
    },
    "anims": {
@@ -1709,11 +773,13 @@
    "name_en": "Drakan",
    "name_vn": "Drakan",
    "map": "icarus",
+   "level": 86,
    "boss": false,
+   "golden": false,
    "tier": 4,
-   "hp": 5,
+   "hp": 6,
    "mub": "monsters/drakan.mub",
-   "scale": 0.8,
+   "scale": 0.765,
    "box_max_z": 340.1,
    "box_min": [
     -75.6,
@@ -1778,16 +844,119 @@
    "model_file": "Data/Monster/Monster55.bmd"
   },
   {
+   "key": "alpha_crust",
+   "number": 74,
+   "name_en": "Alpha Crust",
+   "name_vn": "Alpha Crust",
+   "map": "icarus",
+   "level": 92,
+   "boss": false,
+   "golden": false,
+   "tier": 4,
+   "hp": 6,
+   "mub": "monsters/alpha_crust.mub",
+   "scale": 1.153,
+   "box_max_z": 225.5,
+   "box_min": [
+    -126.6,
+    -64.6,
+    1.4
+   ],
+   "box_max": [
+    126.6,
+    72.0,
+    225.5
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    36,
+    45
+   ],
+   "weapons": [
+    {
+     "mub": "monsters/w_0_18.mub",
+     "bone": 36,
+     "hand": 0,
+     "group": 0,
+     "number": 18,
+     "level": 9
+    },
+    {
+     "mub": "monsters/w_6_14.mub",
+     "bone": 45,
+     "hand": 1,
+     "group": 6,
+     "number": 14,
+     "level": 9
+    }
+   ],
+   "look": {
+    "renderStyle": "alphaCrust",
+    "glowMesh": 1,
+    "layers": [
+     {
+      "m": "all",
+      "k": "base",
+      "tex": -1,
+      "light": [
+       0.1,
+       1.0,
+       0.8
+      ]
+     }
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.22
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 150,
+   "attack_fx": "",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster53.bmd"
+  },
+  {
    "key": "phantom_knight",
    "number": 72,
    "name_en": "Phantom Knight",
    "name_vn": "Phantom Knight",
    "map": "icarus",
+   "level": 96,
    "boss": true,
-   "tier": 5,
-   "hp": 20,
+   "golden": false,
+   "tier": 4,
+   "hp": 16,
    "mub": "monsters/phantom_knight.mub",
-   "scale": 1.45,
+   "scale": 1.24,
    "box_max_z": 290.4,
    "box_min": [
     -115.6,
@@ -1820,7 +989,12 @@
     }
    ],
    "look": {
-    "renderStyle": "phantomKnight"
+    "renderStyle": "phantomKnight",
+    "aura": [
+     0.6,
+     0.4,
+     1
+    ]
    },
    "anims": {
     "stop1": 0,
@@ -1854,29 +1028,3048 @@
    ],
    "openmu_skill": "MonsterSkill",
    "model_file": "Data/Monster/Monster54.bmd"
+  },
+  {
+   "key": "phoenix_of_darkness",
+   "number": 77,
+   "name_en": "Phoenix of Darkness",
+   "name_vn": "Phượng Hoàng Bóng Tối",
+   "map": "icarus",
+   "level": 108,
+   "boss": true,
+   "golden": false,
+   "tier": 5,
+   "hp": 16,
+   "mub": "monsters/phoenix_of_darkness.mub",
+   "scale": 1.0,
+   "box_max_z": 213.9,
+   "box_min": [
+    -476.0,
+    -151.9,
+    -125.2
+   ],
+   "box_max": [
+    476.0,
+    218.4,
+    213.9
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    27,
+    18
+   ],
+   "weapons": [],
+   "look": {
+    "streamMesh": 0,
+    "aura": [
+     1,
+     0.3,
+     0.1
+    ],
+    "lift": 90
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.22
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 600,
+   "attack_fx": "red_dragon",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": "MonsterSkill",
+   "model_file": "Data/Monster/Monster56.bmd"
+  },
+  {
+   "key": "death_angel",
+   "number": 182,
+   "name_en": "Death Angel",
+   "name_vn": "Death Angel",
+   "map": "kalima",
+   "level": 110,
+   "boss": false,
+   "golden": false,
+   "tier": 5,
+   "hp": 7,
+   "mub": "monsters/death_angel.mub",
+   "scale": 1.2,
+   "box_max_z": 194.3,
+   "box_min": [
+    -115.3,
+    -49.0,
+    -24.0
+   ],
+   "box_max": [
+    115.2,
+    112.5,
+    194.3
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {
+    "glowMesh": 1
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.1
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 300,
+   "attack_fx": "lightning",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster64.bmd"
+  },
+  {
+   "key": "necron",
+   "number": 187,
+   "name_en": "Necron",
+   "name_vn": "Necron",
+   "map": "kalima",
+   "level": 118,
+   "boss": false,
+   "golden": false,
+   "tier": 5,
+   "hp": 7,
+   "mub": "monsters/necron.mub",
+   "scale": 1.2,
+   "box_max_z": 206.7,
+   "box_min": [
+    -103.1,
+    -97.1,
+    -25.7
+   ],
+   "box_max": [
+    131.1,
+    149.4,
+    206.7
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    60,
+    60
+   ],
+   "weapons": [],
+   "look": {
+    "glowMesh": 3
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.55
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 300,
+   "attack_fx": "poison",
+   "attack_anims": [
+    "attack2",
+    "attack1"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/monster69.bmd"
+  },
+  {
+   "key": "illusion_of_kundun",
+   "number": 189,
+   "name_en": "Illusion of Kundun",
+   "name_vn": "Ảo Ảnh Kundun",
+   "map": "kalima",
+   "level": 125,
+   "boss": false,
+   "golden": false,
+   "tier": 6,
+   "hp": 8,
+   "mub": "monsters/illusion_of_kundun.mub",
+   "scale": 0.813,
+   "box_max_z": 319.7,
+   "box_min": [
+    -78.2,
+    -42.2,
+    28.1
+   ],
+   "box_max": [
+    84.0,
+    68.6,
+    319.7
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    41,
+    51
+   ],
+   "weapons": [
+    {
+     "mub": "monsters/w_0_13.mub",
+     "bone": 41,
+     "hand": 0,
+     "group": 0,
+     "number": 13,
+     "level": 0
+    },
+    {
+     "mub": "monsters/w_0_13.mub",
+     "bone": 51,
+     "hand": 1,
+     "group": 0,
+     "number": 13,
+     "level": 0
+    }
+   ],
+   "look": {},
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.1
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 400,
+   "attack_fx": "meteorite",
+   "attack_anims": [
+    "attack1",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster70.bmd"
+  },
+  {
+   "key": "kundun",
+   "number": 275,
+   "name_en": "Kundun",
+   "name_vn": "Kundun",
+   "map": "kalima",
+   "level": 140,
+   "boss": true,
+   "golden": false,
+   "tier": 6,
+   "hp": 20,
+   "mub": "monsters/kundun.mub",
+   "scale": 1.514,
+   "box_max_z": 237.8,
+   "box_min": [
+    -152.5,
+    -59.9,
+    -10.6
+   ],
+   "box_max": [
+    152.5,
+    115.1,
+    237.8
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    29,
+    49
+   ],
+   "weapons": [
+    {
+     "mub": "monsters/w_5_11.mub",
+     "bone": 49,
+     "hand": 1,
+     "group": 5,
+     "number": 11,
+     "level": 0
+    }
+   ],
+   "look": {
+    "aura": [
+     0.7,
+     0.2,
+     1
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.3,
+    "attack2": 0.25,
+    "shock": 0.15,
+    "die": 0.25
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 400,
+   "attack_fx": "phantom_knight",
+   "attack_anims": [
+    "attack1",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/monster65.bmd"
+  },
+  {
+   "key": "queen_bee",
+   "number": 292,
+   "name_en": "Queen Bee",
+   "name_vn": "Ong Chúa",
+   "map": "land_of_trials",
+   "level": 84,
+   "boss": false,
+   "golden": false,
+   "tier": 4,
+   "hp": 6,
+   "mub": "monsters/queen_bee.mub",
+   "scale": 1.054,
+   "box_max_z": 246.6,
+   "box_min": [
+    -126.2,
+    -43.1,
+    21.4
+   ],
+   "box_max": [
+    126.2,
+    61.0,
+    246.6
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {
+    "renderStyle": "queenBee",
+    "layers": [
+     {
+      "m": {
+       "but": [
+        0
+       ]
+      },
+      "k": "base",
+      "tex": -1
+     },
+     {
+      "m": [
+       0
+      ],
+      "k": "base",
+      "tex": -1,
+      "light": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "glow": 1.0
+     },
+     {
+      "m": [
+       0
+      ],
+      "k": "refl",
+      "mode": 0,
+      "tex": -1,
+      "light": [
+       0.8,
+       0.6,
+       1.0
+      ],
+      "glow": 1.0
+     }
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.55
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 300,
+   "attack_fx": "poison",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster84.bmd"
+  },
+  {
+   "key": "gigas_golem",
+   "number": 303,
+   "name_en": "Gigas Golem",
+   "name_vn": "Gigas Golem",
+   "map": "land_of_trials",
+   "level": 112,
+   "boss": false,
+   "golden": false,
+   "tier": 5,
+   "hp": 7,
+   "mub": "monsters/gigas_golem.mub",
+   "scale": 1.329,
+   "box_max_z": 195.7,
+   "box_min": [
+    -114.7,
+    -60.9,
+    -0.4
+   ],
+   "box_max": [
+    109.9,
+    53.8,
+    195.7
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {
+    "renderStyle": "gigasGolem",
+    "layers": [
+     {
+      "m": [
+       1
+      ],
+      "k": "base",
+      "tex": -1,
+      "light": [
+       0.13,
+       1.0,
+       0.13
+      ],
+      "scroll": [
+       0.2,
+       0.2
+      ]
+     },
+     {
+      "m": [
+       1
+      ],
+      "k": "refl",
+      "mode": 0,
+      "tex": 3
+     },
+     {
+      "m": [
+       0
+      ],
+      "k": "base",
+      "tex": -1,
+      "light": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "m": [
+       0
+      ],
+      "k": "refl",
+      "mode": 0,
+      "tex": 3
+     },
+     {
+      "m": [
+       2
+      ],
+      "k": "base",
+      "tex": -1,
+      "glow": 0.5
+     },
+     {
+      "m": [
+       2
+      ],
+      "k": "refl",
+      "mode": 0,
+      "tex": 3
+     }
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.55
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 200,
+   "attack_fx": "tantalos",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster85.bmd"
+  },
+  {
+   "key": "erohim",
+   "number": 295,
+   "name_en": "Erohim",
+   "name_vn": "Erohim",
+   "map": "land_of_trials",
+   "level": 128,
+   "boss": true,
+   "golden": false,
+   "tier": 6,
+   "hp": 18,
+   "mub": "monsters/erohim.mub",
+   "scale": 1.606,
+   "box_max_z": 224.2,
+   "box_min": [
+    -119.1,
+    -112.6,
+    2.0
+   ],
+   "box_max": [
+    105.9,
+    62.4,
+    224.2
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {
+    "renderStyle": "erohim",
+    "layers": [
+     {
+      "m": {
+       "but": [
+        5
+       ]
+      },
+      "k": "base",
+      "tex": -1
+     },
+     {
+      "m": [
+       5
+      ],
+      "k": "base",
+      "tex": 6
+     },
+     {
+      "m": [
+       5
+      ],
+      "k": "base",
+      "tex": -1
+     },
+     {
+      "m": [
+       4
+      ],
+      "k": "refl",
+      "mode": 0,
+      "tex": -1,
+      "light": [
+       1.0,
+       0.5,
+       0.0
+      ]
+     },
+     {
+      "m": [
+       0
+      ],
+      "k": "refl",
+      "mode": 0,
+      "tex": -1,
+      "light": [
+       0.75,
+       0.65,
+       0.5
+      ]
+     },
+     {
+      "m": [
+       1
+      ],
+      "k": "refl",
+      "mode": 0,
+      "tex": -1
+     },
+     {
+      "m": [
+       3
+      ],
+      "k": "refl",
+      "mode": 0,
+      "tex": -1
+     },
+     {
+      "m": [
+       0
+      ],
+      "k": "base",
+      "tex": 7,
+      "wave": [
+       0.3,
+       0.9,
+       5.235987755982989
+      ]
+     }
+    ],
+    "aura": [
+     1,
+     0.5,
+     0.1
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.55
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 300,
+   "attack_fx": "balrog",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster88.bmd"
+  },
+  {
+   "key": "witch_queen",
+   "number": 304,
+   "name_en": "Witch Queen",
+   "name_vn": "Nữ Hoàng Phù Thủy",
+   "map": "aida",
+   "level": 98,
+   "boss": false,
+   "golden": false,
+   "tier": 4,
+   "hp": 6,
+   "mub": "monsters/witch_queen.mub",
+   "scale": 1.4,
+   "box_max_z": 170.2,
+   "box_min": [
+    -93.4,
+    -108.6,
+    1.3
+   ],
+   "box_max": [
+    93.3,
+    92.2,
+    170.2
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {},
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.2
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 400,
+   "attack_fx": "meteorite",
+   "attack_anims": [
+    "attack1"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/monster101.bmd"
+  },
+  {
+   "key": "death_tree",
+   "number": 308,
+   "name_en": "Death Tree",
+   "name_vn": "Cây Chết",
+   "map": "aida",
+   "level": 96,
+   "boss": false,
+   "golden": false,
+   "tier": 4,
+   "hp": 6,
+   "mub": "monsters/death_tree.mub",
+   "scale": 1.103,
+   "box_max_z": 235.8,
+   "box_min": [
+    -71.0,
+    -99.8,
+    -2.9
+   ],
+   "box_max": [
+    73.7,
+    81.5,
+    235.8
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {},
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.2
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 200,
+   "attack_fx": "poison",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/monster105.bmd"
+  },
+  {
+   "key": "hell_maine",
+   "number": 309,
+   "name_en": "Hell Maine",
+   "name_vn": "Hell Maine",
+   "map": "aida",
+   "level": 112,
+   "boss": true,
+   "golden": false,
+   "tier": 5,
+   "hp": 18,
+   "mub": "monsters/hell_maine.mub",
+   "scale": 1.431,
+   "box_max_z": 251.6,
+   "box_min": [
+    -126.7,
+    -66.9,
+    -0.8
+   ],
+   "box_max": [
+    126.7,
+    59.6,
+    251.6
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {
+    "renderStyle": "hellMaine",
+    "layers": [
+     {
+      "m": [
+       0
+      ],
+      "k": "base",
+      "tex": -1,
+      "light": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "m": [
+       0
+      ],
+      "k": "refl",
+      "mode": 0,
+      "tex": -1,
+      "light": [
+       1.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "m": [
+       1
+      ],
+      "k": "base",
+      "tex": -1,
+      "light": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "m": [
+       2
+      ],
+      "k": "base",
+      "tex": -1
+     },
+     {
+      "m": [
+       2
+      ],
+      "k": "refl",
+      "mode": 0,
+      "tex": -1,
+      "light": [
+       0.5,
+       0.0,
+       0.0
+      ]
+     }
+    ],
+    "aura": [
+     1,
+     0.15,
+     0.1
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6,
+    "appear": 7,
+    "attack3": 8
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.15,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.55,
+    "appear": 0.25,
+    "attack3": 0.25
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 300,
+   "attack_fx": "death_gorgon",
+   "attack_anims": [
+    "attack1",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/monster106.bmd"
+  },
+  {
+   "key": "balram",
+   "number": 316,
+   "name_en": "Balram",
+   "name_vn": "Balram",
+   "map": "crywolf",
+   "level": 124,
+   "boss": false,
+   "golden": false,
+   "tier": 6,
+   "hp": 8,
+   "mub": "monsters/balram.mub",
+   "scale": 1.25,
+   "box_max_z": 205.7,
+   "box_min": [
+    -43.0,
+    -42.5,
+    -0.0
+   ],
+   "box_max": [
+    96.7,
+    111.0,
+    205.7
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {},
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.55
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 200,
+   "attack_fx": "",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster92.bmd"
+  },
+  {
+   "key": "dark_elf",
+   "number": 340,
+   "name_en": "Dark Elf",
+   "name_vn": "Tiên Nữ Bóng Tối",
+   "map": "crywolf",
+   "level": 135,
+   "boss": false,
+   "golden": false,
+   "tier": 6,
+   "hp": 8,
+   "mub": "monsters/dark_elf.mub",
+   "scale": 1.339,
+   "box_max_z": 194.2,
+   "box_min": [
+    -89.2,
+    -35.4,
+    -6.5
+   ],
+   "box_max": [
+    34.4,
+    121.2,
+    194.2
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {},
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6,
+    "appear": 7,
+    "attack3": 8
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.55,
+    "appear": 0.33,
+    "attack3": 0.33
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 500,
+   "attack_fx": "arrow",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack3"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster93.bmd"
+  },
+  {
+   "key": "balgass",
+   "number": 349,
+   "name_en": "Balgass",
+   "name_vn": "Balgass",
+   "map": "crywolf",
+   "level": 145,
+   "boss": true,
+   "golden": false,
+   "tier": 6,
+   "hp": 20,
+   "mub": "monsters/balgass.mub",
+   "scale": 1.895,
+   "box_max_z": 190.0,
+   "box_min": [
+    -92.8,
+    -97.2,
+    -2.3
+   ],
+   "box_max": [
+    45.9,
+    103.2,
+    190.0
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {
+    "spawnEffects": [
+     {
+      "joint": "BITMAP_JOINT_ENERGY",
+      "subType": 2,
+      "scale": 30
+     },
+     {
+      "joint": "BITMAP_JOINT_ENERGY",
+      "subType": 3,
+      "scale": 30
+     }
+    ],
+    "renderStyle": "balgass",
+    "layers": [
+     {
+      "m": [
+       0
+      ],
+      "k": "base",
+      "tex": -1,
+      "light": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "m": [
+       0
+      ],
+      "k": "refl",
+      "mode": 3,
+      "tex": 4
+     },
+     {
+      "m": [
+       1
+      ],
+      "k": "base",
+      "tex": -1
+     },
+     {
+      "m": [
+       1
+      ],
+      "k": "refl",
+      "mode": 3,
+      "tex": 4
+     },
+     {
+      "m": [
+       2
+      ],
+      "k": "base",
+      "tex": -1
+     },
+     {
+      "m": [
+       2
+      ],
+      "k": "refl",
+      "mode": 3,
+      "tex": 4
+     },
+     {
+      "m": [
+       3
+      ],
+      "k": "base",
+      "tex": -1
+     },
+     {
+      "m": [
+       3
+      ],
+      "k": "refl",
+      "mode": 3,
+      "tex": 4
+     }
+    ],
+    "aura": [
+     1,
+     0.2,
+     0.1
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6,
+    "appear": 7,
+    "attack3": 8,
+    "attack4": 9
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.55,
+    "appear": 0.33,
+    "attack3": 0.33,
+    "attack4": 0.33
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 300,
+   "attack_fx": "balrog",
+   "attack_anims": [
+    "attack1",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster90.bmd"
+  },
+  {
+   "key": "berserker",
+   "number": 350,
+   "name_en": "Berserker",
+   "name_vn": "Berserker",
+   "map": "kanturu",
+   "level": 95,
+   "boss": false,
+   "golden": false,
+   "tier": 4,
+   "hp": 6,
+   "mub": "monsters/berserker.mub",
+   "scale": 0.95,
+   "box_max_z": 234.8,
+   "box_min": [
+    -100.1,
+    -94.3,
+    -0.1
+   ],
+   "box_max": [
+    93.2,
+    78.7,
+    234.8
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {
+    "renderStyle": "berserk",
+    "layers": [
+     {
+      "m": "all",
+      "k": "base",
+      "tex": -1
+     },
+     {
+      "m": [
+       0
+      ],
+      "k": "glow",
+      "tex": 2,
+      "wave": [
+       0.0,
+       2.0,
+       3.141592653589793
+      ]
+     },
+     {
+      "m": [
+       1
+      ],
+      "k": "glow",
+      "tex": 3,
+      "wave": [
+       0.0,
+       2.0,
+       3.141592653589793
+      ]
+     }
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.25,
+    "walk": 0.23,
+    "attack1": 0.28,
+    "attack2": 0.28,
+    "shock": 0.5,
+    "die": 0.19
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 200,
+   "attack_fx": "",
+   "attack_anims": [
+    "attack1",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster107.bmd"
+  },
+  {
+   "key": "blade_hunter",
+   "number": 354,
+   "name_en": "Blade Hunter",
+   "name_vn": "Blade Hunter",
+   "map": "kanturu",
+   "level": 96,
+   "boss": false,
+   "golden": false,
+   "tier": 4,
+   "hp": 6,
+   "mub": "monsters/blade_hunter.mub",
+   "scale": 1.257,
+   "box_max_z": 206.8,
+   "box_min": [
+    -76.1,
+    -46.0,
+    -0.1
+   ],
+   "box_max": [
+    75.9,
+    49.9,
+    206.8
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {
+    "renderStyle": "bladeHunter",
+    "layers": [
+     {
+      "m": "all",
+      "k": "base",
+      "tex": -1
+     },
+     {
+      "m": [
+       0
+      ],
+      "k": "glow",
+      "tex": 1,
+      "wave": [
+       0.0,
+       2.0,
+       3.141592653589793
+      ]
+     }
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.23,
+    "attack2": 0.23,
+    "shock": 0.5,
+    "die": 0.2
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 200,
+   "attack_fx": "",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/monster111.bmd"
+  },
+  {
+   "key": "nightmare",
+   "number": 361,
+   "name_en": "Nightmare",
+   "name_vn": "Nightmare",
+   "map": "kanturu",
+   "level": 145,
+   "boss": true,
+   "golden": false,
+   "tier": 6,
+   "hp": 20,
+   "mub": "monsters/nightmare.mub",
+   "scale": 1.273,
+   "box_max_z": 282.7,
+   "box_min": [
+    -125.9,
+    -112.1,
+    -0.5
+   ],
+   "box_max": [
+    124.5,
+    54.8,
+    282.7
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {
+    "spawnEffects": [
+     {
+      "joint": "BITMAP_JOINT_ENERGY",
+      "subType": 20,
+      "scale": 10
+     },
+     {
+      "joint": "BITMAP_JOINT_ENERGY",
+      "subType": 21,
+      "scale": 10
+     },
+     {
+      "joint": "BITMAP_JOINT_ENERGY",
+      "subType": 18,
+      "scale": 10
+     },
+     {
+      "joint": "BITMAP_JOINT_ENERGY",
+      "subType": 19,
+      "scale": 10
+     }
+    ],
+    "renderStyle": "nightmareSoldier",
+    "layers": [
+     {
+      "m": [
+       0
+      ],
+      "k": "base",
+      "tex": -1,
+      "light": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "m": [
+       1
+      ],
+      "k": "base",
+      "tex": -1
+     },
+     {
+      "m": [
+       2
+      ],
+      "k": "base",
+      "tex": -1
+     },
+     {
+      "m": [
+       3
+      ],
+      "k": "base",
+      "tex": -1
+     },
+     {
+      "m": [
+       0
+      ],
+      "k": "glow",
+      "tex": 4,
+      "light": [
+       0.35,
+       0.35,
+       0.35
+      ]
+     },
+     {
+      "m": [
+       1
+      ],
+      "k": "glow",
+      "tex": 5
+     }
+    ],
+    "aura": [
+     0.4,
+     0.4,
+     1
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6,
+    "appear": 7,
+    "attack3": 8,
+    "attack4": 9
+   },
+   "speeds": {
+    "stop1": 0.22,
+    "stop2": 0.22,
+    "walk": 0.25,
+    "attack1": 0.25,
+    "attack2": 0.25,
+    "shock": 0.5,
+    "die": 0.12,
+    "appear": 0.22,
+    "attack3": 0.25,
+    "attack4": 0.25
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 400,
+   "attack_fx": "lizard_king",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack3",
+    "attack4"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/monster122.bmd"
+  },
+  {
+   "key": "ice_walker",
+   "number": 454,
+   "name_en": "Ice Walker",
+   "name_vn": "Ice Walker",
+   "map": "raklion",
+   "level": 95,
+   "boss": false,
+   "golden": false,
+   "tier": 4,
+   "hp": 6,
+   "mub": "monsters/ice_walker.mub",
+   "scale": 1.2,
+   "box_max_z": 205.5,
+   "box_min": [
+    -41.1,
+    -135.0,
+    -2.7
+   ],
+   "box_max": [
+    41.0,
+    164.5,
+    205.5
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {},
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.6,
+    "attack1": 0.4,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.35
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 300,
+   "attack_fx": "ice",
+   "attack_anims": [
+    "attack1",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster146.bmd"
+  },
+  {
+   "key": "giant_mammoth",
+   "number": 455,
+   "name_en": "Giant Mammoth",
+   "name_vn": "Voi Ma Mút Khổng Lồ",
+   "map": "raklion",
+   "level": 102,
+   "boss": false,
+   "golden": false,
+   "tier": 5,
+   "hp": 7,
+   "mub": "monsters/giant_mammoth.mub",
+   "scale": 1.505,
+   "box_max_z": 172.8,
+   "box_min": [
+    -62.5,
+    -194.1,
+    -20.0
+   ],
+   "box_max": [
+    62.5,
+    171.2,
+    172.8
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {},
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.55
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 200,
+   "attack_fx": "tantalos",
+   "attack_anims": [
+    "attack1",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster147.bmd"
+  },
+  {
+   "key": "selupan",
+   "number": 459,
+   "name_en": "Selupan",
+   "name_vn": "Selupan",
+   "map": "raklion",
+   "level": 140,
+   "boss": true,
+   "golden": false,
+   "tier": 6,
+   "hp": 20,
+   "mub": "monsters/selupan.mub",
+   "scale": 1.477,
+   "box_max_z": 243.7,
+   "box_min": [
+    -139.6,
+    -178.9,
+    -0.3
+   ],
+   "box_max": [
+    131.0,
+    180.1,
+    243.7
+   ],
+   "client_box_max": [
+    150,
+    150,
+    400
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {
+    "aura": [
+     0.4,
+     0.8,
+     1
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6,
+    "appear": 7,
+    "attack3": 8,
+    "attack4": 9
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.2,
+    "attack1": 0.25,
+    "attack2": 0.25,
+    "shock": 0.35,
+    "die": 0.18,
+    "appear": 0.25,
+    "attack3": 0.25,
+    "attack4": 0.25
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 500,
+   "attack_fx": "ice_queen",
+   "attack_anims": [
+    "attack4",
+    "attack2",
+    "attack1",
+    "attack3"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster151.bmd"
+  },
+  {
+   "key": "shadow_knight",
+   "number": 445,
+   "name_en": "Shadow Knight",
+   "name_vn": "Hiệp Sĩ Bóng Tối",
+   "map": "swamp",
+   "level": 116,
+   "boss": false,
+   "golden": false,
+   "tier": 5,
+   "hp": 7,
+   "mub": "monsters/shadow_knight.mub",
+   "scale": 1.1,
+   "box_max_z": 216.2,
+   "box_min": [
+    -96.4,
+    -196.2,
+    0.1
+   ],
+   "box_max": [
+    62.7,
+    125.5,
+    216.2
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {},
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.45,
+    "attack2": 0.45,
+    "shock": 0.5,
+    "die": 0.25
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 200,
+   "attack_fx": "",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster141.bmd"
+  },
+  {
+   "key": "thunder_napin",
+   "number": 447,
+   "name_en": "Thunder Napin",
+   "name_vn": "Thunder Napin",
+   "map": "swamp",
+   "level": 120,
+   "boss": false,
+   "golden": false,
+   "tier": 6,
+   "hp": 8,
+   "mub": "monsters/thunder_napin.mub",
+   "scale": 0.891,
+   "box_max_z": 291.9,
+   "box_min": [
+    -126.5,
+    -67.5,
+    -1.5
+   ],
+   "box_max": [
+    157.8,
+    99.9,
+    291.9
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {},
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.25,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.2
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 400,
+   "attack_fx": "lightning",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster143.bmd"
+  },
+  {
+   "key": "medusa",
+   "number": 561,
+   "name_en": "Medusa",
+   "name_vn": "Medusa",
+   "map": "swamp",
+   "level": 145,
+   "boss": true,
+   "golden": false,
+   "tier": 6,
+   "hp": 20,
+   "mub": "monsters/medusa.mub",
+   "scale": 1.5,
+   "box_max_z": 239.8,
+   "box_min": [
+    -170.1,
+    -65.0,
+    -4.1
+   ],
+   "box_max": [
+    168.5,
+    294.3,
+    239.8
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {
+    "aura": [
+     0.3,
+     1,
+     0.4
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6,
+    "appear": 7,
+    "attack3": 8
+   },
+   "speeds": {
+    "stop1": 0.3,
+    "stop2": 0.3,
+    "walk": 0.3,
+    "attack1": 0.3,
+    "attack2": 0.3,
+    "shock": 0.3,
+    "die": 0.3,
+    "appear": 0.3,
+    "attack3": 0.3
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 500,
+   "attack_fx": "lizard_king",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack3"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/monster193.bmd"
+  },
+  {
+   "key": "orc_of_doom",
+   "number": 136,
+   "name_en": "Destructive ogre soldier",
+   "name_vn": "Destructive ogre soldier",
+   "map": "invasion",
+   "level": 70,
+   "boss": false,
+   "golden": false,
+   "tier": 3,
+   "hp": 5,
+   "mub": "monsters/orc_of_doom.mub",
+   "scale": 1.195,
+   "box_max_z": 217.5,
+   "box_min": [
+    -50.7,
+    -95.6,
+    -1.5
+   ],
+   "box_max": [
+    72.0,
+    21.2,
+    217.5
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": 20,
+   "link_bones": [
+    27,
+    38
+   ],
+   "weapons": [],
+   "look": {
+    "renderStyle": "orcSoldierOfDoom",
+    "hiddenMesh": 2,
+    "layers": [
+     {
+      "m": [
+       0
+      ],
+      "k": "base",
+      "tex": 3,
+      "light": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "m": [
+       1
+      ],
+      "k": "base",
+      "tex": 4
+     }
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6,
+    "appear": 7
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.55,
+    "appear": 0.25
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 200,
+   "attack_fx": "",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster48.bmd"
+  },
+  {
+   "key": "white_wizard",
+   "number": 135,
+   "name_en": "White wizard",
+   "name_vn": "Phù Thủy Trắng",
+   "map": "invasion",
+   "level": 75,
+   "boss": true,
+   "golden": false,
+   "tier": 3,
+   "hp": 14,
+   "mub": "monsters/white_wizard.mub",
+   "scale": 1.619,
+   "box_max_z": 222.3,
+   "box_min": [
+    -49.4,
+    -78.5,
+    0.3
+   ],
+   "box_max": [
+    43.2,
+    77.2,
+    222.3
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": 20,
+   "link_bones": [
+    32,
+    43
+   ],
+   "weapons": [],
+   "look": {
+    "renderStyle": "whiteWizard",
+    "layers": [
+     {
+      "m": {
+       "but": [
+        1
+       ]
+      },
+      "k": "base",
+      "tex": 2,
+      "light": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "m": "all",
+      "k": "glow",
+      "tex": -1,
+      "light": [
+       1.0,
+       0.5,
+       0.0
+      ]
+     }
+    ],
+    "aura": [
+     0.9,
+     0.9,
+     1
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.55
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 400,
+   "attack_fx": "meteorite",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster49.bmd"
+  },
+  {
+   "key": "red_dragon",
+   "number": 42,
+   "name_en": "Red Dragon",
+   "name_vn": "Rồng Đỏ",
+   "map": "invasion",
+   "level": 80,
+   "boss": true,
+   "golden": false,
+   "tier": 4,
+   "hp": 14,
+   "mub": "monsters/red_dragon.mub",
+   "scale": 0.86,
+   "box_max_z": 418.8,
+   "box_min": [
+    -154.5,
+    -185.7,
+    -4.0
+   ],
+   "box_max": [
+    154.5,
+    501.4,
+    418.8
+   ],
+   "client_box_max": [
+    70,
+    70,
+    250
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {
+    "aura": [
+     1,
+     0.2,
+     0.05
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6,
+    "appear": 7
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.8,
+    "walk": 0.34,
+    "attack1": 0.5,
+    "attack2": 0.7,
+    "shock": 0.5,
+    "die": 0.55,
+    "appear": 0.8
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "stop2",
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 300,
+   "attack_fx": "red_dragon",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster32.bmd"
+  },
+  {
+   "key": "golden_budge",
+   "number": 43,
+   "name_en": "Golden Budge Dragon",
+   "name_vn": "Golden Budge Dragon",
+   "map": "golden",
+   "level": 10,
+   "boss": false,
+   "golden": true,
+   "tier": 3,
+   "hp": 8,
+   "mub": "monsters/golden_budge.mub",
+   "scale": 0.7,
+   "box_max_z": 175.3,
+   "box_min": [
+    -48.6,
+    -74.5,
+    4.4
+   ],
+   "box_max": [
+    53.4,
+    111.6,
+    175.3
+   ],
+   "client_box_max": [
+    50,
+    50,
+    80
+   ],
+   "head_bone": 7,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {
+    "renderStyle": "goldenChrome"
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.7,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.55
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 150,
+   "attack_fx": "",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster03.bmd"
+  },
+  {
+   "key": "golden_soldier",
+   "number": 54,
+   "name_en": "Golden Soldier",
+   "name_vn": "Golden Soldier",
+   "map": "golden",
+   "level": 50,
+   "boss": false,
+   "golden": true,
+   "tier": 3,
+   "hp": 8,
+   "mub": "monsters/golden_soldier.mub",
+   "scale": 1.1,
+   "box_max_z": 193.4,
+   "box_min": [
+    -60.5,
+    -34.0,
+    -0.4
+   ],
+   "box_max": [
+    42.8,
+    65.2,
+    193.4
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": 6,
+   "link_bones": [
+    20,
+    33
+   ],
+   "weapons": [
+    {
+     "mub": "monsters/w_4_14.mub",
+     "bone": 33,
+     "hand": 1,
+     "group": 4,
+     "number": 14,
+     "level": 0
+    }
+   ],
+   "look": {
+    "renderStyle": "goldenShine",
+    "layers": [
+     {
+      "m": "all",
+      "k": "base",
+      "tex": -1
+     },
+     {
+      "m": "all",
+      "k": "refl",
+      "mode": 2,
+      "tex": 1,
+      "light": [
+       1.0,
+       0.5,
+       0.0
+      ]
+     }
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.55
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "stop2",
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 400,
+   "attack_fx": "arrow",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster41.bmd"
+  },
+  {
+   "key": "golden_lizard_king",
+   "number": 80,
+   "name_en": "Golden Lizard King",
+   "name_vn": "Golden Lizard King",
+   "map": "golden",
+   "level": 70,
+   "boss": false,
+   "golden": true,
+   "tier": 3,
+   "hp": 8,
+   "mub": "monsters/lizard_king.mub",
+   "scale": 1.4,
+   "box_max_z": 176.1,
+   "box_min": [
+    -58.1,
+    -54.3,
+    -11.1
+   ],
+   "box_max": [
+    46.8,
+    122.5,
+    176.1
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": 19,
+   "link_bones": [
+    52,
+    65
+   ],
+   "weapons": [
+    {
+     "mub": "monsters/w_5_7.mub",
+     "bone": 52,
+     "hand": 0,
+     "group": 5,
+     "number": 7,
+     "level": 0
+    }
+   ],
+   "look": {
+    "renderStyle": "goldenChrome"
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.34,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.55
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 300,
+   "attack_fx": "lizard_king",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster37.bmd"
+  },
+  {
+   "key": "golden_wheel",
+   "number": 83,
+   "name_en": "Golden Wheel",
+   "name_vn": "Golden Wheel",
+   "map": "golden",
+   "level": 80,
+   "boss": false,
+   "golden": true,
+   "tier": 4,
+   "hp": 8,
+   "mub": "monsters/iron_wheel.mub",
+   "scale": 1.22,
+   "box_max_z": 213.1,
+   "box_min": [
+    -114.7,
+    -90.0,
+    -15.6
+   ],
+   "box_max": [
+    123.3,
+    66.6,
+    213.1
+   ],
+   "client_box_max": [
+    50,
+    50,
+    150
+   ],
+   "head_bone": 3,
+   "link_bones": [
+    23
+   ],
+   "weapons": [
+    {
+     "mub": "monsters/w_4_14.mub",
+     "bone": 23,
+     "hand": 0,
+     "group": 4,
+     "number": 14,
+     "level": 0
+    }
+   ],
+   "look": {
+    "renderStyle": "goldenChrome",
+    "spawnEffects": [
+     {
+      "joint": "BITMAP_JOINT_ENERGY",
+      "subType": 2,
+      "scale": 30
+     },
+     {
+      "joint": "BITMAP_JOINT_ENERGY",
+      "subType": 3,
+      "scale": 30
+     }
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.18,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.55
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 400,
+   "attack_fx": "arrow_bomb",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster42.bmd"
+  },
+  {
+   "key": "golden_tantalos",
+   "number": 82,
+   "name_en": "Golden Tantalos",
+   "name_vn": "Golden Tantalos",
+   "map": "golden",
+   "level": 100,
+   "boss": false,
+   "golden": true,
+   "tier": 5,
+   "hp": 8,
+   "mub": "monsters/tantalos.mub",
+   "scale": 1.232,
+   "box_max_z": 211.0,
+   "box_min": [
+    -71.8,
+    -74.4,
+    -1.1
+   ],
+   "box_max": [
+    76.3,
+    48.1,
+    211.0
+   ],
+   "client_box_max": [
+    70,
+    70,
+    250
+   ],
+   "head_bone": 20,
+   "link_bones": [
+    43
+   ],
+   "weapons": [
+    {
+     "mub": "monsters/w_0_16.mub",
+     "bone": 43,
+     "hand": 0,
+     "group": 0,
+     "number": 16,
+     "level": 0
+    }
+   ],
+   "look": {
+    "renderStyle": "goldenChrome",
+    "glowMesh": 2,
+    "spawnEffects": [
+     {
+      "joint": "BITMAP_JOINT_ENERGY",
+      "subType": 2,
+      "scale": 30
+     },
+     {
+      "joint": "BITMAP_JOINT_ENERGY",
+      "subType": 3,
+      "scale": 30
+     }
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.1,
+    "stop2": 0.08,
+    "walk": 0.136,
+    "attack1": 0.35,
+    "attack2": 0.35,
+    "shock": 0.2,
+    "die": 0.55
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 200,
+   "attack_fx": "tantalos",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster43.bmd"
+  },
+  {
+   "key": "golden_derkon",
+   "number": 79,
+   "name_en": "Golden Derkon",
+   "name_vn": "Rồng Vàng",
+   "map": "golden",
+   "level": 90,
+   "boss": true,
+   "golden": true,
+   "tier": 4,
+   "hp": 16,
+   "mub": "monsters/red_dragon.mub",
+   "scale": 0.86,
+   "box_max_z": 418.8,
+   "box_min": [
+    -154.5,
+    -185.7,
+    -4.0
+   ],
+   "box_max": [
+    154.5,
+    501.4,
+    418.8
+   ],
+   "client_box_max": [
+    70,
+    70,
+    250
+   ],
+   "head_bone": -1,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {
+    "renderStyle": "goldenChrome",
+    "aura": [
+     1,
+     0.75,
+     0.2
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6,
+    "appear": 7
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.8,
+    "walk": 0.34,
+    "attack1": 0.5,
+    "attack2": 0.7,
+    "shock": 0.5,
+    "die": 0.55,
+    "appear": 0.8
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "stop2",
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 300,
+   "attack_fx": "red_dragon",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster32.bmd"
+  },
+  {
+   "key": "golden_titan",
+   "number": 53,
+   "name_en": "Golden Titan",
+   "name_vn": "Titan Vàng",
+   "map": "golden",
+   "level": 75,
+   "boss": true,
+   "golden": true,
+   "tier": 4,
+   "hp": 16,
+   "mub": "monsters/golden_titan.mub",
+   "scale": 1.8,
+   "box_max_z": 187.8,
+   "box_min": [
+    -76.4,
+    -67.4,
+    -2.3
+   ],
+   "box_max": [
+    84.0,
+    58.5,
+    187.8
+   ],
+   "client_box_max": [
+    70,
+    70,
+    250
+   ],
+   "head_bone": 19,
+   "link_bones": [
+    33,
+    42
+   ],
+   "weapons": [],
+   "look": {
+    "renderStyle": "goldenShine",
+    "glowMesh": 2,
+    "spawnEffects": [
+     {
+      "joint": "BITMAP_JOINT_ENERGY",
+      "subType": 2,
+      "scale": 30
+     },
+     {
+      "joint": "BITMAP_JOINT_ENERGY",
+      "subType": 3,
+      "scale": 30
+     }
+    ],
+    "layers": [
+     {
+      "m": "all",
+      "k": "base",
+      "tex": -1
+     },
+     {
+      "m": "all",
+      "k": "refl",
+      "mode": 2,
+      "tex": 3,
+      "light": [
+       1.0,
+       0.5,
+       0.0
+      ]
+     }
+    ],
+    "aura": [
+     1,
+     0.75,
+     0.2
+    ]
+   },
+   "anims": {
+    "stop1": 0,
+    "stop2": 1,
+    "walk": 2,
+    "attack1": 3,
+    "attack2": 4,
+    "shock": 5,
+    "die": 6
+   },
+   "speeds": {
+    "stop1": 0.25,
+    "stop2": 0.2,
+    "walk": 0.22,
+    "attack1": 0.33,
+    "attack2": 0.33,
+    "shock": 0.5,
+    "die": 0.55
+   },
+   "hit_frame": 5,
+   "hold_last": [
+    "stop2",
+    "die"
+   ],
+   "move_speed": 10,
+   "attack_range": 200,
+   "attack_fx": "death_gorgon",
+   "attack_anims": [
+    "attack1",
+    "attack2",
+    "attack2"
+   ],
+   "openmu_skill": null,
+   "model_file": "Data/Monster/Monster40.bmd"
   }
  ],
  "maps": [
-  {
-   "key": "lorencia",
-   "name_vn": "Lorencia",
-   "name_en": "Lorencia"
-  },
-  {
-   "key": "dungeon",
-   "name_vn": "Dungeon",
-   "name_en": "Dungeon"
-  },
-  {
-   "key": "devias",
-   "name_vn": "Devias",
-   "name_en": "Devias"
-  },
-  {
-   "key": "noria",
-   "name_vn": "Noria",
-   "name_en": "Noria"
-  },
   {
    "key": "lost_tower",
    "name_vn": "Lost Tower",
@@ -1896,6 +4089,51 @@
    "key": "icarus",
    "name_vn": "Icarus",
    "name_en": "Icarus"
+  },
+  {
+   "key": "kalima",
+   "name_vn": "Kalima",
+   "name_en": "Kalima"
+  },
+  {
+   "key": "land_of_trials",
+   "name_vn": "Vùng Đất Thử Thách",
+   "name_en": "Land of Trials"
+  },
+  {
+   "key": "aida",
+   "name_vn": "Aida",
+   "name_en": "Aida"
+  },
+  {
+   "key": "crywolf",
+   "name_vn": "Crywolf",
+   "name_en": "Crywolf"
+  },
+  {
+   "key": "kanturu",
+   "name_vn": "Kanturu",
+   "name_en": "Kanturu"
+  },
+  {
+   "key": "raklion",
+   "name_vn": "Raklion",
+   "name_en": "Raklion"
+  },
+  {
+   "key": "swamp",
+   "name_vn": "Đầm Lầy Yên Tĩnh",
+   "name_en": "Swamp of Calmness"
+  },
+  {
+   "key": "invasion",
+   "name_vn": "Sự kiện xâm lược",
+   "name_en": "Invasion"
+  },
+  {
+   "key": "golden",
+   "name_vn": "Quái Vàng",
+   "name_en": "Golden Invasion"
   }
  ]
 }
