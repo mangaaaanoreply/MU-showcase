@@ -9,12 +9,12 @@ Sáu project Godot 4.7 hiển thị nhân vật MU Online trên Windows, dùng c
 
 | # | Project | Nội dung | File chạy | Dung lượng chạy |
 |---|---|---|---|---|
-| 001 | [Dark Wizard](Godot_MU_DarkWizard_001/README.md) | Phù Thủy, 10 skill | `Godot_MU_DarkWizard_001\bin\MU_DarkWizard_Godot.exe` | 49 MB |
-| 002 | [Dark Knight](Godot_MU_DarkKnight_002/README.md) | Chiến Binh, 5 skill | `Godot_MU_DarkKnight_002\bin\MU_DarkKnight_Godot.exe` | 52 MB |
-| 003 | [Fairy Elf](Godot_MU_FairyElf_003/README.md) | Tiên Nữ, 6 skill | `Godot_MU_FairyElf_003\bin\MU_FairyElf_Godot.exe` | 57 MB |
-| 004 | [Magic Gladiator](Godot_MU_MagicGladiator_004/README.md) | Đấu Sĩ, 6 skill | `Godot_MU_MagicGladiator_004\bin\MU_MagicGladiator_Godot.exe` | 53 MB |
-| 005 | [Dark Lord](Godot_MU_DarkLord_005/README.md) | Chúa Tể, 5 skill | `Godot_MU_DarkLord_005\bin\MU_DarkLord_Godot.exe` | 51 MB |
-| 006 | [Desktop Live](Godot_MU_DesktopLive_006/README.md) | Cả 5 class, 25 loài quái, 8 map | `Godot_MU_DesktopLive_006\bin\MU_DesktopLive.exe` | 157 MB |
+| 001 | [Dark Wizard](Godot_MU_DarkWizard_001/README.md) | Phù Thủy, 10 skill | `Godot_MU_DarkWizard_001\bin\MU_DarkWizard_Godot.exe` | remove |
+| 002 | [Dark Knight](Godot_MU_DarkKnight_002/README.md) | Chiến Binh, 5 skill | `Godot_MU_DarkKnight_002\bin\MU_DarkKnight_Godot.exe` | remove |
+| 003 | [Fairy Elf](Godot_MU_FairyElf_003/README.md) | Tiên Nữ, 6 skill | `Godot_MU_FairyElf_003\bin\MU_FairyElf_Godot.exe` | remove |
+| 004 | [Magic Gladiator](Godot_MU_MagicGladiator_004/README.md) | Đấu Sĩ, 6 skill | `Godot_MU_MagicGladiator_004\bin\MU_MagicGladiator_Godot.exe` | remove |
+| 005 | [Dark Lord](Godot_MU_DarkLord_005/README.md) | Chúa Tể, 5 skill | `Godot_MU_DarkLord_005\bin\MU_DarkLord_Godot.exe` | remove |
+| 006 | [Desktop Live](Godot_MU_DesktopLive/README.md) | Cả 5 class, 25 loài quái, 8 map | `Godot_MU_DesktopLive_006\bin\MU_DesktopLive.exe` | 157 MB |
 
 Chi tiết phím tắt, cài đặt và tham số nằm trong README của từng project.
 
