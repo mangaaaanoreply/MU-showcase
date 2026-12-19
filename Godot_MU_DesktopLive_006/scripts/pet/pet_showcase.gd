@@ -2,13 +2,17 @@
 ## order, left to right) stand in one row facing the viewer, each in the equipment / levels saved for that class
 ## (settings "equip" / "levels"). Nobody walks.
 ## One character at a time, every few seconds, casts one of its class's support skills (skill_combat.json
-## "use": "buff", with its real effect) or does a chat emote (/dance, /hustle, /respect, /sir, /bye, /cry, /cold,
-## /good, /rush) -- never two at once, never the same action twice in a row. pet_main pauses the battle / walk
-## mode and hides the hero while this node lives (pet_main.set_showcase).
+## "use": "buff", with its real effect) or does a chat emote (every one of the client's, EMOTES) -- never two at once,
+## never the same action twice in a row. pet_main pauses the battle / walk mode and hides the hero while this node
+## lives (pet_main.set_showcase).
 ##
-## Emotes: the client's chat gestures (WSclient.cpp ReceiveAction AT_* -> SetAction PLAYER_*). Female classes (ELF)
-## use the _FEMALE1 variant except RESPECT1..RUSH1, which have none (ZzzInterface.cpp SetActionClass); "/dance" is
-## PLAYER_POINT_DANCE (UI::Chat::IsDanceCommand). player.mub (_dl/mumain_bin/player.bmd) was built without the 6
+## Emotes: the client's chat gestures. Chat text holding one of the words of a row of UI::Chat::CheckChatText
+## (MuMain src/source/UI/Chat/ChatInput.cpp; words case-sensitive, English Game.en.resx) plays its PLAYER_* action
+## (SetActionClass; other players: WSclient.cpp ReceiveAction AT_* -> SetAction). Female classes (ELF) use the
+## _FEMALE1 variant except RESPECT1..RUSH1, which have none (ZzzInterface.cpp SetActionClass); "/dance" is
+## PLAYER_POINT_DANCE (UI::Chat::IsDanceCommand). Not chat emotes, left out: SCISSORS / ROCK / PAPER and
+## KOREA_HANDCLAP (no chat word), JACK / SANTA (transformation rings), SIT / POSE / HEALING (seats / objects).
+## player.mub (_dl/mumain_bin/player.bmd) was built without the 6
 ## riding skill actions of YDG_ADD_SKILL_RIDING_ANIMATIONS (PLAYER_SKILL_GIGANTICSTORM_UNI .. ATTACK_SKILL_WHEEL_FENRIR,
 ## enum 186..191), so from PLAYER_DEFENSE1 on its action index is the enum value - 6 (284 actions = 290 - 6; checked on
 ## the poses: RESPECT1 217 kneels, SALUTE1 218 raises the hand to the head, SCISSORS/ROCK/PAPER 219-221 are 8 keys
@@ -18,7 +22,8 @@
 ## Weapons on the back: the client carries them on the back during PLAYER_GREETING1..PLAYER_SALUTE1 (bye, clap, cry,
 ## cold, respect, salute; newer sources also the point dance) and in safe zones during every action
 ## (ZzzCharacter.cpp RenderCharacterBackItem). The showcase plays the emotes as in town: weapons on the back
-## (MuCharacter.set_weapons_on_back) for all but /rush, which keeps them in hand outside a safe zone ("back": false).
+## (MuCharacter.set_weapons_on_back) for PLAYER_GREETING1..PLAYER_SALUTE1 and the point dance; the others (/hustle,
+## /come on, /look around, cheers, /rush) keep them in hand as outside a safe zone ("back": false).
 ##
 ## Attack skills: now and then (ATTACK_CHANCE of a turn) a character casts one of its class's most spectacular attack
 ## skills (SHOW_SKILLS) through the battle's code path (pet_battle.cast_fx / chain_casts), still facing the viewer,
@@ -26,8 +31,13 @@
 ## Normal attacks: NORMAL_CHANCE of a turn is a plain attack combo of 1-3 swings (SetPlayerAttack's action for the
 ## weapons, SwordCount stepping), so the weapons' attack trails (MuWeaponBlur) show; a bow / crossbow shoots one arrow
 ## per swing like the skills' arrows (fx_ELF.arrow). Mounted: the mount's attack action (Dark Horse / Fenrir).
-## Group moment: in every GROUP_PERIOD seconds, with GROUP_CHANCE, at one random moment all of them cast at once, each a
-## random one of its attack skills and buffs (test: --showcase_all_at=t1,t2 app seconds, --showcase_all_pick=DW:nova,..).
+## Synchronized moment ("đồng diễn", setting showcase_sync = % of the turns, showcase_sync_kind both / emote / skill):
+## instead of one character's turn, all of them act on the same frame -- either the same emote (EMOTES "w": /rush
+## most often, then the greeting /hello /hi /welcome; a mounted character, which the client lets do no emote outside
+## town, casts one of its buffs meanwhile) or each a random one of its attack skills and buffs (at most once per
+## SYNC_SKILL_GAP s: ~10-20 fps less while they play). Test: --showcase_all_at=t1,t2 (app seconds),
+## --showcase_all_pick=emote:rush | emote | skill | DW:nova,DK:impale (forces the kind / emote / skills),
+## --showcase_sync=N, --showcase_sync_kind=emote (override the settings for this run).
 extends Node3D
 
 const Battle := preload("res://scripts/pet/pet_battle.gd")
@@ -53,9 +63,9 @@ const BUFF_CHANCE := 0.5        # a class with support skills: share of its othe
 const ATTACK_CHANCE := 0.3      # share of a character's other turns spent on one of its SHOW_SKILLS
 const NORMAL_CHANCE := 0.18     # share of a character's turns spent on a normal attack combo (taken from the others)
 const NORMAL_MAX := 3           # swings per normal attack turn at most (1..NORMAL_MAX)
-const GROUP_PERIOD := 180.0     # s: in each period of this length ...
-const GROUP_CHANCE := 0.2       # ... with this chance, at one random moment of it, all five cast at the same time
-const GROUP_EDGE := 15.0        # s at both ends of a period kept free of the group moment
+const SYNC_DEFAULT := 10        # setting showcase_sync when missing: % of the turns that are a synchronized moment
+const SYNC_SKILL_GAP := 30.0    # s at least between two synchronized skill moments (heavy: many effects at once)
+const SYNC_EMOTE_SHARE := 0.5   # showcase_sync_kind "both": share of the synchronized moments that are emotes
 ## SHOW_SKILLS left out of the group moment: Nova alone is ~3000 sprites (group 46 -> 36 fps overlay, 31 -> 24 fps
 ## scenery on the Iris Xe test laptop) and blasts at 2.2 s, after the others are over. It still comes in solo turns.
 const GROUP_SKIP := ["nova"]
@@ -63,6 +73,8 @@ const GROUP_SKIP := ["nova"]
 ## Destruction leap ~1.5 m) would zoom a wide, low window out by a quarter; the user prefers the character to jump out
 ## of view for a moment and the row to keep its size.
 const FIT_SKIP := ["meteor_storm", "hellfire", "strike_of_destruction"]
+const MAKE_MS := 10.0           # the row's build: a character's items go on in the next frame past this many ms ...
+const MEASURE_MS := 12.0        # ... and its measuring past these (_measure spread over frames)
 const TARGET_FWD := 250.0       # MU units ahead (towards the viewer) of the invisible target of an attack skill
 ## The attack skills each class shows (skill keys of its catalog): picked by eye in the showcase for big, readable
 ## effects that need no monster and stay near the row (left out: Evil Spirit / Chaotic Diseier / Decay / Soul Seeker
@@ -75,18 +87,32 @@ const SHOW_SKILLS := {
 	"DL": ["fire_burst", "fire_scream", "earthshake", "electric_spike"],
 	"MG": ["gigantic_storm", "flame_strike", "spiral_slash", "twisting_slash"],
 }
-## key, chat command, player.mub id (male / female, -1 = same; enum - 6, see above), plays per turn, longest turn (s),
-## weapons on the back while it plays (see above)
+## key, chat words (CheckChatText), player.mub id (male / female, -1 = same; enum - 6, see above), plays per turn,
+## longest turn (s), weapons on the back while it plays (see above), weight in a synchronized emote moment
 const EMOTES := [
-	{"key": "dance", "cmd": "/dance", "id": 227, "f": -1, "plays": 1, "max": 6.5, "back": true},     # PLAYER_POINT_DANCE 233
-	{"key": "hustle", "cmd": "/hustle", "id": 222, "f": -1, "plays": 2, "max": 4.0, "back": false},  # PLAYER_HUSTLE 228 (pelvic thrust; weapon kept in hand outside town, as the client)
-	{"key": "respect", "cmd": "/respect", "id": 217, "f": -1, "plays": 1, "max": 4.0, "back": true}, # PLAYER_RESPECT1 223 (kneel)
-	{"key": "sir", "cmd": "/sir", "id": 218, "f": -1, "plays": 1, "max": 4.0, "back": true},         # PLAYER_SALUTE1 224
-	{"key": "bye", "cmd": "/bye", "id": 189, "f": 190, "plays": 2, "max": 4.0, "back": true},        # PLAYER_GOODBYE1 195 / _FEMALE1 (wave)
-	{"key": "cry", "cmd": "/cry", "id": 201, "f": 202, "plays": 2, "max": 4.0, "back": true},        # PLAYER_CRY1 207 / _FEMALE1
-	{"key": "cold", "cmd": "/cold", "id": 213, "f": 214, "plays": 2, "max": 4.0, "back": true},      # PLAYER_COLD1 219 / _FEMALE1 (shiver)
-	{"key": "good", "cmd": "/good", "id": 191, "f": 192, "plays": 2, "max": 4.0, "back": true},      # PLAYER_CLAP1 197 / _FEMALE1
-	{"key": "rush", "cmd": "/rush", "id": 228, "f": -1, "plays": 1, "max": 4.0, "back": false},       # PLAYER_RUSH1 234 (weapon forward)
+	{"key": "hello", "cmd": "/hello /hi /welcome /thanks", "id": 187, "f": 188, "plays": 2, "max": 4.0, "back": true, "w": 4.0},   # PLAYER_GREETING1 193 / _FEMALE1 (bow)
+	{"key": "bye", "cmd": "/bye /enjoy the game", "id": 189, "f": 190, "plays": 2, "max": 4.0, "back": true, "w": 0.5},   # PLAYER_GOODBYE1 195 / _FEMALE1 (wave)
+	{"key": "good", "cmd": "/good /wow /nice", "id": 191, "f": 192, "plays": 2, "max": 4.0, "back": true, "w": 0.5},      # PLAYER_CLAP1 197 / _FEMALE1
+	{"key": "great", "cmd": "/great /oh yeah /beat it", "id": 193, "f": 194, "plays": 2, "max": 4.0, "back": true, "w": 0.5},   # PLAYER_CHEER1 199 / _FEMALE1
+	{"key": "there", "cmd": "/there /that", "id": 195, "f": 196, "plays": 2, "max": 4.0, "back": true, "w": 0.5},         # PLAYER_DIRECTION1 201 / _FEMALE1 (points)
+	{"key": "come", "cmd": "/here /come", "id": 197, "f": 198, "plays": 2, "max": 4.0, "back": true, "w": 0.5},           # PLAYER_GESTURE1 203 / _FEMALE1 (beckons)
+	{"key": "no", "cmd": "/not /never /do not", "id": 199, "f": 200, "plays": 2, "max": 4.0, "back": true, "w": 0.5},     # PLAYER_UNKNOWN1 205 / _FEMALE1
+	{"key": "cry", "cmd": "/cry /sad T_T", "id": 201, "f": 202, "plays": 2, "max": 4.0, "back": true, "w": 0.5},          # PLAYER_CRY1 207 / _FEMALE1
+	{"key": "sorry", "cmd": "/sorry ;", "id": 203, "f": 204, "plays": 2, "max": 4.0, "back": true, "w": 0.5},             # PLAYER_AWKWARD1 209 / _FEMALE1
+	{"key": "huh", "cmd": "/huh /pooh -.-", "id": 205, "f": 206, "plays": 2, "max": 4.0, "back": true, "w": 0.5},         # PLAYER_SEE1 211 / _FEMALE1
+	{"key": "win", "cmd": "/win /victory", "id": 207, "f": 208, "plays": 2, "max": 4.0, "back": true, "w": 0.5},          # PLAYER_WIN1 213 / _FEMALE1
+	{"key": "haha", "cmd": "/haha /hehe ^^", "id": 209, "f": 210, "plays": 2, "max": 4.0, "back": true, "w": 0.5},        # PLAYER_SMILE1 215 / _FEMALE1
+	{"key": "sleep", "cmd": "/sleep /tired", "id": 211, "f": 212, "plays": 2, "max": 4.0, "back": true, "w": 0.5},        # PLAYER_SLEEP1 217 / _FEMALE1
+	{"key": "cold", "cmd": "/cold /hurt", "id": 213, "f": 214, "plays": 2, "max": 4.0, "back": true, "w": 0.5},           # PLAYER_COLD1 219 / _FEMALE1 (shiver)
+	{"key": "again", "cmd": "/again /ok", "id": 215, "f": 216, "plays": 3, "max": 4.0, "back": true, "w": 0.5},           # PLAYER_AGAIN1 221 / _FEMALE1 (7 keys)
+	{"key": "respect", "cmd": "/respect /defeated", "id": 217, "f": -1, "plays": 1, "max": 4.0, "back": true, "w": 0.5},  # PLAYER_RESPECT1 223 (kneel)
+	{"key": "sir", "cmd": "/sir", "id": 218, "f": -1, "plays": 1, "max": 4.0, "back": true, "w": 0.5},                    # PLAYER_SALUTE1 224
+	{"key": "hustle", "cmd": "/hustle", "id": 222, "f": -1, "plays": 2, "max": 4.0, "back": false, "w": 0.5},             # PLAYER_HUSTLE 228 (pelvic thrust; weapon kept in hand outside town, as the client)
+	{"key": "comeon", "cmd": "/come on", "id": 223, "f": -1, "plays": 1, "max": 4.0, "back": false, "w": 0.5},            # PLAYER_PROVOCATION 229
+	{"key": "look", "cmd": "/look around", "id": 224, "f": -1, "plays": 1, "max": 4.0, "back": false, "w": 0.5},          # PLAYER_LOOK_AROUND 230
+	{"key": "cheers", "cmd": "/great (cheers)", "id": 225, "f": -1, "plays": 1, "max": 4.0, "back": false, "w": 0.5},     # PLAYER_CHEERS 231 (its word is "Great", which CHEER1 takes first in CheckChatText)
+	{"key": "dance", "cmd": "/dance", "id": 227, "f": -1, "plays": 1, "max": 6.5, "back": true, "w": 0.5},                # PLAYER_POINT_DANCE 233
+	{"key": "rush", "cmd": "/rush /go go", "id": 228, "f": -1, "plays": 1, "max": 4.0, "back": false, "w": 6.0},          # PLAYER_RUSH1 234 (weapon forward)
 ]
 
 var main                        # pet_main.gd
@@ -121,12 +147,15 @@ var _attacks := {}              # class -> [[skill, combat entry]...] of its SHO
 var _queue: Array = []          # chained casts still to come: [seconds left, character, skill, aim]
 var _swings: Array = []         # normal attack swings still to come: [seconds left, character, action id]
 var _sword_count := {}          # index -> SwordCount (SetPlayerAttack's combo counter) of that character
-var _period_end := 0.0          # main._elapsed at which the current group period ends
-var _group_t := -1.0            # main._elapsed of this period's group moment (-1: none)
-var _group_at: Array = []       # test --showcase_all_at: app seconds of forced group moments
+var _sync_skill_t := -INF       # main._elapsed of the last synchronized skill moment
+var _sync_last_emote := ""      # key of the last synchronized emote (not twice in a row)
+var _emote_ends: Array = []     # synchronized emote: [seconds left, character] until it goes back to idle
+var _group_at: Array = []       # test --showcase_all_at: app seconds of forced synchronized moments
 var _group_pick := {}           # test --showcase_all_pick=DW:nova,...: class -> skill key in the group moment
-var _group_due := false         # the group moment is waiting for the current cast to end
-var _group_left := 0.0          # seconds until the group moment's casts end
+var _sync_force := ""           # test --showcase_all_pick=emote[:key] / skill: kind of the forced moments
+var _sync_force_emote := ""     # ... and the emote key
+var _group_due := ""            # kind ("emote" / "skill") of a forced synchronized moment waiting for the current action
+var _group_left := 0.0          # seconds until the synchronized moment's actions end
 var _perf := {}                 # --print_perf: frame times over the current action {label, left, n, sum, max}
 var _shots: Array = []          # test --showcase_shots=0.5,1.2: [app time, file] screenshots after each action start
 var _shot_n := 0
@@ -139,6 +168,10 @@ var _last_key := ""
 var _last_by := {}              # index -> last action key of that character
 var _bag: Array = []            # shuffled order of the next actors
 var _forced: Array = []         # test --showcase_seq=DW:soul_barrier,ELF:dance,...: [index, key] played first
+var _prefetch := -1             # WorkerThreadPool group task reading the characters' model files ahead (-1: none)
+var _jobs: Array = []           # _read_ahead's jobs and results (catalogs, sprite bitmaps held until the row is built)
+var _mgen: Array = []           # per order index: measure count (a newer _measure stops one spread over frames)
+static var _prefetch_owner := 0 # instance id of the showcase whose files Mub holds read ahead
 
 
 func _ready() -> void:
@@ -159,9 +192,14 @@ func _ready() -> void:
 		_group_at.append(float(t))
 	for e in String(main.args.get("showcase_all_pick", "")).split(",", false):
 		var kv: PackedStringArray = e.split(":")
-		if kv.size() == 2:
+		if kv[0] == "emote" or kv[0] == "skill":
+			_sync_force = kv[0]
+			if kv.size() == 2:
+				_sync_force_emote = kv[1]
+		elif kv.size() == 2:
 			_group_pick[kv[0]] = kv[1]
-	_new_period(float(main._elapsed))
+			if _sync_force == "":
+				_sync_force = "skill"
 	fx_root = Node3D.new()
 	fx_root.name = "ShowcaseFx"
 	main.add_child(fx_root)
@@ -170,6 +208,8 @@ func _ready() -> void:
 	reach.resize(order.size())
 	_keys.resize(order.size())
 	_nofit.resize(order.size())
+	_mgen.resize(order.size())
+	_mgen.fill(0)
 	_view = _view_basis()
 	_build()
 
@@ -177,6 +217,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if is_instance_valid(fx_root):
 		fx_root.queue_free()
+	_end_prefetch()
 
 
 ## The valid class keys of a showcase_classes value in its order, without repeats; all CLASSES when none is left.
@@ -189,46 +230,150 @@ static func classes_of(v) -> Array:
 	return out if not out.is_empty() else CLASSES.duplicate()
 
 
-## One character per frame, so entering the mode does not freeze the window for the whole set.
+## Builds the row a step at a time, so entering the mode never holds a frame for long (all at once it held ~2 s):
+## worker threads read ahead what the characters need (_read_ahead: catalogs, model files with their textures and
+## vertex arrays, sprite bitmaps), then each character is built over a frame or two (MAKE_MS) and measured over the
+## next frames (MEASURE_MS), while the effects' warm-up pauses. The row shows when all are measured.
 func _build() -> void:
-	preload("res://scripts/fx/fx_warm.gd").start(self, order)   # skill effects load meanwhile (first-cast hitch)
-	for i in order.size():
+	var t_build := Time.get_ticks_msec()
+	var warm: GDScript = preload("res://scripts/fx/fx_warm.gd")
+	warm.start(self, order)         # skill effects load meanwhile (first-cast hitch)
+	_jobs = []
+	for cls in order:
+		var eq: Dictionary = main.S.equip_of(cls)
+		_jobs.append([cls, eq.duplicate(), main.mount_def(String(eq.get("mount", ""))), {}, []])
+	_prefetch_owner = get_instance_id()
+	_prefetch = WorkerThreadPool.add_group_task(_read_ahead.bind(_jobs), _jobs.size() + 1, -1, true, "showcase read-ahead")
+	while not WorkerThreadPool.is_group_task_completed(_prefetch):
+		await get_tree().process_frame
 		if not is_inside_tree():
 			return
-		chars[i] = _make(order[i])
-		_buffs[order[i]] = _skills(chars[i])
-		_attacks[order[i]] = _show_attacks(chars[i])
+	WorkerThreadPool.wait_for_group_task_completion(_prefetch)
+	_prefetch = -1
+	for i in order.size():
+		warm.quiet_frame = Engine.get_process_frames() + 1   # the warm-up leaves the next frame to this character
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+		var c: MuCharacter = await _make(i)
+		if not is_inside_tree() or not is_instance_valid(c):
+			return
+		chars[i] = c
+		_buffs[order[i]] = _skills(c)
+		_attacks[order[i]] = _show_attacks(c)
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 		var t0 := Time.get_ticks_usec()
-		_measure(i)
+		await _measure(i, true)
+		if not is_inside_tree():
+			return
 		if main.args.has("print_fit"):
 			print("showcase %s stance %s reach %s (%.1f ms)" % [order[i], stance[i], reach[i], (Time.get_ticks_usec() - t0) / 1000.0])
 		if main.args.has("print_back"):
-			_print_back(chars[i], int(main.args["print_back"]))
-		await get_tree().process_frame
-	if not is_inside_tree():
-		return
+			_print_back(c, int(main.args["print_back"]))
+	_end_prefetch()
 	ready_all = true
 	layout()
+	if main.args.has("print_fit") or main.args.has("print_perf"):
+		print("showcase row shown %d ms after the start" % (Time.get_ticks_msec() - t_build))
 
 
-func _make(cls: String) -> MuCharacter:
+## Worker thread (one group task element each): job i < jobs.size() ([class, saved equip, mount def, out: catalog,
+## out: textures]) parses class i's catalog and reads the model files of its saved set and mount ahead
+## (Mub.read_ahead) and loads the sprite bitmaps its items name; the last element reads the files all share.
+static func _read_ahead(i: int, jobs: Array) -> void:
+	var dir := "res://data/"
+	if i >= jobs.size():
+		for f in ["player.mub", "player_local.mub", "items/class15.mub"]:
+			Mub.read_ahead(dir + f)
+		return
+	var cls: String = jobs[i][0]
+	var eq: Dictionary = jobs[i][1]
+	var cat = JSON.parse_string(FileAccess.get_file_as_string(dir + "classes/%s/catalog.json" % cls))
+	if not cat is Dictionary:
+		return
+	jobs[i][3] = cat
+	var items := {}
+	for slot in cat.get("slots", {}):
+		for it in cat["slots"][slot]:
+			items[String(it["id"])] = it
+	var body: Dictionary = cat.get("body_default", {})
+	var looks: Array = [["light", "Magic_Ground1", "flareRed", "shiny05", "pin_lights"]]   # +level effects
+	for slot in MuCharacter.SLOTS:   # the items MuCharacter.setup(eq) equips, and the files equip() opens for them
+		var id := ""
+		if eq.has(slot) and (String(eq[slot]) == "" or items.has(String(eq[slot]))):
+			id = String(eq[slot])
+		elif cat.get("default", {}).get(slot) != null:
+			id = String(cat["default"][slot])
+		if not items.has(id):
+			id = ""
+		if id != "":
+			Mub.read_ahead(dir + "items/%s.mub" % id)
+			looks.append_array([items[id], MuCharacter.WING_LOOKS.get(id, {}), MuCharacter.ITEM_LOOKS.get(id, {})])
+		if slot in MuCharacter.BODY_SLOTS and body.has(slot) and (id == "" or id in MuCharacter.SKIN_UNDER):
+			Mub.read_ahead(dir + "items/%s.mub" % body[slot])
+	var mount: Dictionary = jobs[i][2]
+	if not mount.is_empty():
+		Mub.read_ahead(dir + "mounts/" + String(mount.get("file", "")))
+	var files: Dictionary = cat.get("sprite_files", {})
+	var names := {}
+	_sprite_names(looks, files, names)
+	for n in names:   # MuCharacter.sprite_texture loads these: from the resource cache once loaded here
+		var path := dir + String(files[n])
+		if ResourceLoader.exists(path):
+			jobs[i][4].append(load(path))
+
+
+## Every string of v (nested arrays / dictionaries, keys too) that names a sprite of files.
+static func _sprite_names(v, files: Dictionary, out: Dictionary) -> void:
+	if v is String or v is StringName:
+		if files.has(String(v)):
+			out[String(v)] = true
+	elif v is Array:
+		for x in v:
+			_sprite_names(x, files, out)
+	elif v is Dictionary:
+		for k in v:
+			_sprite_names(k, files, out)
+			_sprite_names(v[k], files, out)
+
+
+## Waits for the read-ahead (if still running) and drops what it read.
+func _end_prefetch() -> void:
+	if _prefetch >= 0:
+		WorkerThreadPool.wait_for_group_task_completion(_prefetch)
+		_prefetch = -1
+	_jobs = []
+	if _prefetch_owner == get_instance_id():
+		Mub.clear_prefetch()
+		_prefetch_owner = 0
+
+
+## Builds character i (class order[i]) in its saved set, levels, mount and look, over a frame or two (MAKE_MS).
+func _make(i: int) -> MuCharacter:
+	var cls: String = order[i]
 	var c := MuCharacter.new()
 	c.data_dir = "res://data/"
 	c.catalog_file = "res://data/classes/%s/catalog.json" % cls
 	c.name = "Show" + cls
 	c.visible = false               # shown once layout() has placed it
+	if i < _jobs.size() and not (_jobs[i][3] as Dictionary).is_empty():
+		c.catalog = _jobs[i][3]     # parsed by _read_ahead
 	add_child(c)
-	c.setup()
+	c.scene_light = main.hero_light # the look of _apply_look, so the materials are built once, in setup
+	c.effects_enabled = bool(main.S.d["effects"])
+	c.excellent = bool(main.S.d["excellent"])
 	var eq: Dictionary = main.S.equip_of(cls)
-	var lv: Dictionary = main.S.levels_of(cls)
-	for slot in MuCharacter.SLOTS:
-		if eq.has(slot) and (eq[slot] == "" or not c.item(eq[slot]).is_empty()):
-			c.equip(slot, eq[slot])
-		if lv.has(slot):
-			c.set_level(slot, int(lv[slot]))
+	await c.setup(eq, main.S.levels_of(cls), MAKE_MS)   # the saved set (and levels) in place of the class defaults
+	if not is_instance_valid(c):
+		return null
 	var mid := String(eq.get("mount", ""))
-	c.equip_mount(mid, main.mount_def(mid))
-	_apply_look(c)
+	if mid != "":
+		c.equip_mount(mid, main.mount_def(mid))
+	if not c.effects_enabled:
+		c.set_effects(false)        # also hides the weapon / wing effect nodes built visible
+	_apply_shadow(c)
 	c.play_idle()
 	return c
 
@@ -239,6 +384,10 @@ func _apply_look(c: MuCharacter) -> void:
 	c.set_effects(bool(main.S.d["effects"]))
 	c.excellent = bool(main.S.d["excellent"])
 	c._refresh_excellent()
+	_apply_shadow(c)
+
+
+func _apply_shadow(c: MuCharacter) -> void:
 	var sh := c.enable_shadow(bool(main.S.d["shadow"]), main.shadow_opts())
 	if sh != null:
 		sh.set_shadow_alpha(main.shadow_alpha())
@@ -584,9 +733,14 @@ static func _extremes(p: PackedVector3Array) -> PackedVector3Array:
 ## loop, _clock_envelopes): stance[i] over its idle loop (what it shows most: spaces the row), reach[i] also over its
 ## buff casts, normal attacks and its emotes as far as the showcase plays them (a cast swings the staff out, the dance
 ## steps aside: keeps the row inside the window; emotes with the weapons where they play them, on the back or in hand).
-## Leaves it in its idle pose.
-func _measure(i: int) -> void:
+## Leaves it in its idle pose. spread: at most MEASURE_MS per frame (the character stays paused in between; a newer
+## measure of it stops this one).
+func _measure(i: int, spread := false) -> void:
+	_mgen[i] += 1
+	var gen: int = _mgen[i]
 	var c: MuCharacter = chars[i]
+	var was_paused := c.paused
+	var t := Time.get_ticks_usec()
 	c.play_idle()
 	var idle := c.action_id
 	var ids := [idle]
@@ -633,6 +787,14 @@ func _measure(i: int) -> void:
 			keys.append(int(round(float(s) * (nk - 1) / maxf(1.0, per - 1))))
 		var ab := AABB()
 		for k in keys:
+			if spread and Time.get_ticks_usec() - t > MEASURE_MS * 1000.0:
+				c.paused = true     # keeps the pose / weapons of this action until the next sample
+				await get_tree().process_frame
+				if not is_inside_tree() or not is_instance_valid(c) or chars[i] != c or _mgen[i] != gen:
+					if is_instance_valid(c):
+						c.paused = was_paused
+					return
+				t = Time.get_ticks_usec()
 			_pose(c, a, k)
 			var mb := _model_box(c, envs)
 			box = box.merge(mb)
@@ -643,6 +805,7 @@ func _measure(i: int) -> void:
 		if main.args.has("print_fit"):
 			print("showcase %s action %d box %s" % [order[i], id, ab])
 	c.set_weapons_on_back(false)
+	c.paused = was_paused
 	c.play_idle()
 	c._fade = 0.0               # no blend out of the last sampled pose
 	c.action_t = 0.0
@@ -773,9 +936,11 @@ func _row_offsets() -> Array:
 	return x
 
 
-## Window area the row's boxes must stay inside.
+## Window area the row's boxes must stay inside: the whole window, or with the window spanning several monitors
+## one monitor's part of it (main.showcase_region), so the row never straddles a bezel or a dead corner.
 func _avail(vs: Vector2) -> Rect2:
-	return Rect2(Vector2.ZERO, vs).grow(-(EDGE_PX + EDGE_FRAC * minf(vs.x, vs.y)))
+	var r: Rect2 = main.showcase_region() if main.spanning() else Rect2(Vector2.ZERO, vs)
+	return r.grow(-(EDGE_PX + EDGE_FRAC * minf(r.size.x, r.size.y)))
 
 
 ## Places the row so that every character's reach box -- weapons and wings included -- is inside the window:
@@ -787,7 +952,8 @@ func layout() -> void:
 		return
 	var vs: Vector2 = main.view_size()
 	var fy := 0.74 if main.mobile else clampf(float(main.S.d["home_y"]), 0.55, 0.85)
-	var target := Vector2(vs.x * 0.5, vs.y * fy)
+	var reg: Rect2 = main.showcase_region() if main.spanning() else Rect2(Vector2.ZERO, vs)
+	var target := reg.position + Vector2(reg.size.x * 0.5, reg.size.y * fy)
 	main._update_camera()
 	var vb := _view_basis()
 	_fit_px = -1.0
@@ -1179,14 +1345,39 @@ func _forced_action() -> Array:
 	return []
 
 
-## A new group period starting at app time t: rolls whether (and when) its group moment comes.
-func _new_period(t: float) -> void:
-	_period_end = t + GROUP_PERIOD
-	_group_t = -1.0
-	if _rng.randf() < GROUP_CHANCE:
-		_group_t = _rng.randf_range(t + GROUP_EDGE, _period_end - GROUP_EDGE)
-	if main.args.has("print_cast"):
-		print("showcase period until %.1f: group %s" % [_period_end, "at %.1f" % _group_t if _group_t >= 0.0 else "none"])
+## Setting showcase_sync as a share 0..1 (test: --showcase_sync=N, pet_main's overrides).
+func _sync_ratio() -> float:
+	return clampf(float(main.S.d.get("showcase_sync", SYNC_DEFAULT)) / 100.0, 0.0, 1.0)
+
+
+## Setting showcase_sync_kind: "both", "emote" or "skill" (test: --showcase_sync_kind=emote).
+func _sync_kind() -> String:
+	var k := String(main.S.d.get("showcase_sync_kind", "both"))
+	return k if k in ["emote", "skill"] else "both"
+
+
+## Whether the turn starting now is a synchronized moment, and which kind: "emote", "skill" or "" (a solo turn).
+## A skill moment comes at most once per SYNC_SKILL_GAP s ("both" then takes an emote instead).
+func _sync_roll(now: float) -> String:
+	if order.size() < 2 or _rng.randf() >= _sync_ratio():
+		return ""
+	var kind := _sync_kind()
+	var skill_ok := now - _sync_skill_t >= SYNC_SKILL_GAP
+	if kind == "skill":
+		return "skill" if skill_ok else ""
+	if kind == "emote" or not skill_ok:
+		return "emote"
+	return "emote" if _rng.randf() < SYNC_EMOTE_SHARE else "skill"
+
+
+## Kind of a forced moment (--showcase_all_at): --showcase_all_pick's, else by setting showcase_sync_kind.
+func _forced_kind() -> String:
+	if _sync_force != "":
+		return _sync_force
+	var kind := _sync_kind()
+	if kind == "both":
+		return "emote" if _rng.randf() < SYNC_EMOTE_SHARE else "skill"
+	return kind
 
 
 func _process(delta: float) -> void:
@@ -1226,22 +1417,23 @@ func _process(delta: float) -> void:
 		_watch = WATCH_S
 		_watch_i = (_watch_i + 1) % order.size()
 		_check_reach(_watch_i)
+	for q in _emote_ends.duplicate():   # a synchronized emote played out: back to idle
+		q[0] -= delta
+		if q[0] <= 0.0:
+			_emote_ends.erase(q)
+			_emote_done(q[1])
 	var now := float(main._elapsed)
-	while now >= _period_end:
-		_new_period(_period_end)
-	if (_group_t >= 0.0 and now >= _group_t) or (not _group_at.is_empty() and now >= float(_group_at[0])):
-		if _group_t >= 0.0 and now >= _group_t:
-			_group_t = -1.0
-		else:
-			_group_at.pop_front()
-		_group_due = _group_left <= 0.0
+	if not _group_at.is_empty() and now >= float(_group_at[0]):
+		_group_at.pop_front()
+		if _group_left <= 0.0:
+			_group_due = _forced_kind()
 	if _group_left > 0.0:
 		_group_left -= delta
 		if _group_left <= 0.0:
 			_end_action()
 		return
 	if _actor >= 0:
-		if _group_due and _emote_end:   # an emote gives way at once (the casts blend out of its pose)
+		if _group_due != "" and _emote_end:   # an emote gives way at once (the casts blend out of its pose)
 			_end_action()
 		else:
 			_act_left -= delta
@@ -1249,13 +1441,18 @@ func _process(delta: float) -> void:
 				_end_action()
 			if _actor >= 0:
 				return
-	if _group_due:
-		_group_due = false
-		_start_group()
+	if _group_due != "":
+		_start_sync(_group_due)
+		_group_due = ""
 		return
 	_wait -= delta
 	if _wait > 0.0:
 		return
+	if _forced.is_empty():
+		var kind := _sync_roll(now)
+		if kind != "":
+			_start_sync(kind)
+			return
 	var i := -1
 	var a: Array = []
 	var f := _forced_action()
@@ -1284,13 +1481,8 @@ func _start(i: int, a: Array) -> void:
 	if main.args.has("print_cast"):
 		print("showcase %.1f %s %s %s" % [main._elapsed, order[i], a[0], a[1]])
 	if a[0] == "emote":
-		var e: Dictionary = a[2]
-		var id := _emote_id(c, e)
-		c.play(id, true)
-		c.action_kps = EMOTE_KPS
-		_act_left = minf(c.act(id)["keys"] / EMOTE_KPS * int(e["plays"]) - 0.05, float(e["max"]))
+		_act_left = _play_emote(c, a[2])
 		_emote_end = true
-		c.set_weapons_on_back(bool(e.get("back", false)))
 	elif a[0] == "normal":
 		_act_left = _normal_attack(i)
 		_emote_end = false
@@ -1299,6 +1491,84 @@ func _start(i: int, a: Array) -> void:
 		_emote_end = false
 	_perf_begin("%s %s" % [order[i], a[1]], _act_left + 1.0)
 	_shots_begin("%s_%s" % [order[i], a[1]])
+
+
+## Emote e on character c (its male / female action, looping, weapons where the client has them). Returns how long it
+## plays (s): "plays" times its action, at most "max".
+func _play_emote(c: MuCharacter, e: Dictionary) -> float:
+	var id := _emote_id(c, e)
+	c.play(id, true)
+	c.action_kps = EMOTE_KPS
+	c.set_weapons_on_back(bool(e.get("back", false)))
+	return minf(c.act(id)["keys"] / EMOTE_KPS * int(e["plays"]) - 0.05, float(e["max"]))
+
+
+func _emote_done(c: MuCharacter) -> void:
+	if is_instance_valid(c):
+		c.set_weapons_on_back(false)
+		c.play_idle()
+
+
+## A synchronized moment of the given kind ("emote" / "skill") starting now.
+func _start_sync(kind: String) -> void:
+	if kind == "emote":
+		_start_sync_emote(_pick_sync_emote())
+	else:
+		_sync_skill_t = float(main._elapsed)
+		_start_group()
+
+
+## The emote of a synchronized moment: by the EMOTES weights "w", not the previous one again (test: the forced key).
+func _pick_sync_emote() -> Dictionary:
+	var pool := []
+	var sum := 0.0
+	for e in EMOTES:
+		if e["key"] == _sync_force_emote:
+			return e
+		if e["key"] != _sync_last_emote:
+			pool.append(e)
+			sum += float(e.get("w", 1.0))
+	var r := _rng.randf() * sum
+	for e in pool:
+		r -= float(e.get("w", 1.0))
+		if r <= 0.0:
+			return e
+	return pool[-1]
+
+
+## Everyone the same emote e on the same frame; a mounted character (no emotes while riding outside town:
+## CanUseChatEmote) casts one of its buffs meanwhile, else does a normal attack.
+func _start_sync_emote(e: Dictionary) -> void:
+	_sync_last_emote = String(e["key"])
+	var longest := 0.0
+	var names := []
+	for i in order.size():
+		var c: MuCharacter = chars[i]
+		c.rotation.y = _facing()
+		if not c.mounted() and c.has_act(_emote_id(c, e)):
+			var t := _play_emote(c, e)
+			_emote_ends.append([t, c])
+			longest = maxf(longest, t)
+			_last_by[i] = e["key"]
+			continue
+		var o := _options(i)
+		if not (o[0] as Array).is_empty():
+			var a: Array = o[0][_rng.randi() % (o[0] as Array).size()]
+			longest = maxf(longest, _cast(c, a[2][0], a[2][1], false))
+			names.append("%s:%s" % [order[i], a[1]])
+			_last_by[i] = a[1]
+		elif not (o[3] as Array).is_empty():
+			longest = maxf(longest, _normal_attack(i))
+			names.append("%s:attack" % order[i])
+			_last_by[i] = "attack"
+	_last_key = ""
+	_actor = -1
+	_group_left = maxf(longest, 0.5)
+	var label := "sync %s%s" % [e["key"], (" + " + ",".join(names)) if not names.is_empty() else ""]
+	if main.args.has("print_cast"):
+		print("showcase %.1f %s" % [main._elapsed, label])
+	_perf_begin(label, _group_left + 0.5)
+	_shots_begin("sync_" + String(e["key"]))
 
 
 ## All five at once, each one of its attack skills or buffs at random (test: --showcase_all_pick).
@@ -1346,6 +1616,9 @@ func _end_action() -> void:
 		if c != null:
 			c.set_weapons_on_back(false)
 			c.play_idle()
+	for q in _emote_ends:
+		_emote_done(q[1])
+	_emote_ends.clear()
 	_swings.clear()
 	_actor = -1
 	_emote_end = false
@@ -1430,13 +1703,22 @@ func _perf_begin(label: String, secs: float) -> void:
 		return
 	if not _perf.is_empty():
 		_perf_print()
-	_perf = {"label": label, "left": secs, "n": 0, "sum": 0.0, "max": 0.0, "objs": 0}
+	_perf = {"label": label, "left": secs, "n": 0, "sum": 0.0, "max": 0.0, "objs": 0, "draws": 0,
+		"t0": Time.get_ticks_usec(), "last": Time.get_ticks_usec(), "wmax": 0, "gpu": 0.0}
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	FxLib.prof_usec = 0
 
 
 func _perf_step(delta: float) -> void:
 	_perf["n"] += 1
 	_perf["sum"] += delta
 	_perf["max"] = maxf(_perf["max"], delta)
+	var now := Time.get_ticks_usec()
+	_perf["wmax"] = maxi(_perf["wmax"], now - int(_perf["last"]))
+	var vp := get_viewport().get_viewport_rid()
+	_perf["gpu"] += RenderingServer.viewport_get_measured_render_time_gpu(vp)
+	_perf["last"] = now
+	_perf["draws"] = maxi(_perf["draws"], int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 	var n := 0
 	for f in fx_root.get_children():
 		if f is FxLib:
@@ -1449,6 +1731,8 @@ func _perf_step(delta: float) -> void:
 
 func _perf_print() -> void:
 	var n := maxi(1, int(_perf["n"]))
-	print("showcase perf %s: avg %.2f ms (%.0f fps)  worst %.2f ms  fx objects %d" % [_perf["label"],
-		_perf["sum"] / n * 1000.0, n / maxf(0.001, _perf["sum"]), _perf["max"] * 1000.0, _perf["objs"]])
+	var wall := (int(_perf["last"]) - int(_perf["t0"])) / 1000.0
+	print("showcase perf %s: avg %.2f ms (%.0f fps)  worst %.2f ms  fx objects %d  | wall avg %.2f worst %.1f ms, fx cpu %.2f ms/frame, gpu %.2f ms/frame, draws max %d" % [
+		_perf["label"], _perf["sum"] / n * 1000.0, n / maxf(0.001, _perf["sum"]), _perf["max"] * 1000.0, _perf["objs"],
+		wall / n, int(_perf["wmax"]) / 1000.0, FxLib.prof_usec / 1000.0 / n, _perf["gpu"] / n, _perf["draws"]])
 	_perf = {}

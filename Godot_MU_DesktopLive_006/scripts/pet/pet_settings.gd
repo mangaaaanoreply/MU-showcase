@@ -26,6 +26,7 @@ var d := {
 	"damage_numbers": true,
 	"hp_bars": true,
 	"autostart": false,
+	"taskbar_hide": true,      # Windows: no taskbar button / Alt+Tab entry for the character window
 	"screen": -1,            # -1 = primary
 	"pitch": 30.0,           # camera pitch, degrees down (15..55; client about 40)
 	"hero_yaw": 0.0,         # hero facing while idle, degrees (0 = towards the viewer)
@@ -39,6 +40,8 @@ var d := {
 	"showcase": false,       # showcase mode: the chosen classes in a row, taking turns at buffs, emotes and attacks
 	"showcase_zoom": 1.0,    # showcase size, times the size that just fits the row in the window (0.3..2.5)
 	"showcase_classes": ["DW", "DK", "ELF", "DL", "MG"],   # showcase: the classes shown, left to right (at least one)
+	"showcase_sync": 10,     # showcase: % of the turns that are a synchronized moment (all at once), 0 = never
+	"showcase_sync_kind": "both",   # ... what they do together: "both", "emote" (same emote) or "skill" (skills)
 	"ui_opacity": 0.85,      # settings window background opacity, 0.3..1 (1 = opaque)
 	"equip": {},             # class -> {slot: item id or ""}
 	"levels": {},            # class -> {slot: 0..15}

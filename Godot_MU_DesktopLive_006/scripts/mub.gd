@@ -8,9 +8,66 @@ var geo: PackedByteArray
 var tex_blob: PackedByteArray
 var _textures := {}
 var _actions := {}
+var _arrays := []               # per mesh: its vertex arrays, built ahead by prefetch() (empty: built by build_meshes)
+
+## path -> Mub read ahead on a worker thread (read_ahead / prefetch; null while being read); open() hands these out
+## (shared) until clear_prefetch().
+static var _pre := {}
+static var _pre_lock := Mutex.new()
 
 
 static func open(path: String) -> Mub:
+	_pre_lock.lock()
+	var m: Mub = _pre.get(path)
+	_pre_lock.unlock()
+	return m if m != null else _read(path)
+
+
+## Reads files ahead on worker threads -- file, header, geometry, every texture (decoded, mipmapped, created) and the
+## mesh vertex arrays -- so that open() of these paths costs the main thread nothing. -> the WorkerThreadPool group
+## task (-1: nothing to read); wait for it before relying on the cache. clear_prefetch() drops what was read.
+static func prefetch(paths: Array) -> int:
+	var todo: Array = []
+	for p in paths:
+		if not todo.has(p):
+			todo.append(p)
+	if todo.is_empty():
+		return -1
+	return WorkerThreadPool.add_group_task(_prefetch_one.bind(todo), todo.size(), -1, true, "mub prefetch")
+
+
+static func _prefetch_one(i: int, paths: Array) -> void:
+	read_ahead(paths[i])
+
+
+## Reads one file fully for open() (any thread; a path already read or being read is skipped).
+static func read_ahead(path: String) -> void:
+	_pre_lock.lock()
+	var taken := _pre.has(path)
+	if not taken:
+		_pre[path] = null
+	_pre_lock.unlock()
+	if taken or not FileAccess.file_exists(path):
+		return
+	var m := _read(path)
+	if m == null:
+		return
+	for t in m.js.get("textures", []).size():
+		m.texture(t)
+	for e in m.js.get("meshes", []):
+		m._arrays.append(_mesh_arrays(m.geo, e))
+	_pre_lock.lock()
+	_pre[path] = m
+	_pre_lock.unlock()
+
+
+static func clear_prefetch() -> void:
+	_pre_lock.lock()
+	_pre.clear()
+	_pre_lock.unlock()
+
+
+static func _read(path: String) -> Mub:
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		push_error("cannot open " + path)
@@ -102,40 +159,53 @@ func texture(i: int) -> Texture2D:
 	return tex
 
 
+## Vertex arrays of mesh entry e: [positions, normals, uvs, indices, bone per vertex, bones, weights] (the last
+## three empty when it has no bones).
+static func _mesh_arrays(g: PackedByteArray, e: Dictionary) -> Array:
+	var n := int(e["n"])
+	var fp := g.slice(int(e["pos"]), int(e["pos"]) + n * 12).to_float32_array()
+	var fn := g.slice(int(e["nrm"]), int(e["nrm"]) + n * 12).to_float32_array()
+	var fu := g.slice(int(e["uv"]), int(e["uv"]) + n * 8).to_float32_array()
+	var idx := g.slice(int(e["idx"]), int(e["idx"]) + int(e["ni"]) * 4).to_int32_array()
+	var v := PackedVector3Array(); v.resize(n)
+	var nr := PackedVector3Array(); nr.resize(n)
+	var uv := PackedVector2Array(); uv.resize(n)
+	for i in n:
+		v[i] = Vector3(fp[i * 3], fp[i * 3 + 1], fp[i * 3 + 2])
+		nr[i] = Vector3(fn[i * 3], fn[i * 3 + 1], fn[i * 3 + 2])
+		uv[i] = Vector2(fu[i * 2], fu[i * 2 + 1])
+	var bi := PackedInt32Array()
+	var bones := PackedInt32Array()
+	var w := PackedFloat32Array()
+	if e.has("bone"):
+		bi = g.slice(int(e["bone"]), int(e["bone"]) + n * 4).to_int32_array()
+		bones.resize(n * 4)
+		w.resize(n * 4)
+		for i in n:
+			bones[i * 4] = bi[i]
+			w[i * 4] = 1.0
+	return [v, nr, uv, idx, bi, bones, w]
+
+
 ## -> Array of {mesh: ArrayMesh, blend: String, tex: Texture2D, texname: String, index: int}
 func build_meshes(skinned: bool) -> Array:
 	var out := []
 	var mi := 0
 	for e in js["meshes"]:
-		var n := int(e["n"])
-		var fp := geo.slice(int(e["pos"]), int(e["pos"]) + n * 12).to_float32_array()
-		var fn := geo.slice(int(e["nrm"]), int(e["nrm"]) + n * 12).to_float32_array()
-		var fu := geo.slice(int(e["uv"]), int(e["uv"]) + n * 8).to_float32_array()
-		var idx := geo.slice(int(e["idx"]), int(e["idx"]) + int(e["ni"]) * 4).to_int32_array()
-		var v := PackedVector3Array(); v.resize(n)
-		var nr := PackedVector3Array(); nr.resize(n)
-		var uv := PackedVector2Array(); uv.resize(n)
-		for i in n:
-			v[i] = Vector3(fp[i * 3], fp[i * 3 + 1], fp[i * 3 + 2])
-			nr[i] = Vector3(fn[i * 3], fn[i * 3 + 1], fn[i * 3 + 2])
-			uv[i] = Vector2(fu[i * 2], fu[i * 2 + 1])
+		var a: Array = _arrays[mi] if mi < _arrays.size() else _mesh_arrays(geo, e)
+		var v: PackedVector3Array = a[0]
 		# MU winding is clockwise for front faces in its GL setup; Godot culls none for MU materials anyway
 		var arr := []
 		arr.resize(Mesh.ARRAY_MAX)
 		arr[Mesh.ARRAY_VERTEX] = v
-		arr[Mesh.ARRAY_NORMAL] = nr
-		arr[Mesh.ARRAY_TEX_UV] = uv
-		arr[Mesh.ARRAY_INDEX] = idx
+		arr[Mesh.ARRAY_NORMAL] = a[1]
+		arr[Mesh.ARRAY_TEX_UV] = a[2]
+		arr[Mesh.ARRAY_INDEX] = a[3]
 		var bi := PackedInt32Array()
 		if skinned and e.has("bone"):
-			bi = geo.slice(int(e["bone"]), int(e["bone"]) + n * 4).to_int32_array()
-			var bones := PackedInt32Array(); bones.resize(n * 4)
-			var w := PackedFloat32Array(); w.resize(n * 4)
-			for i in n:
-				bones[i * 4] = bi[i]
-				w[i * 4] = 1.0
-			arr[Mesh.ARRAY_BONES] = bones
-			arr[Mesh.ARRAY_WEIGHTS] = w
+			bi = a[4]
+			arr[Mesh.ARRAY_BONES] = a[5]
+			arr[Mesh.ARRAY_WEIGHTS] = a[6]
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		mesh.set_meta("mu_src", [v, bi])   # CPU copy of the vertices (+ bone per vertex if skinned): posed bounds (pet_showcase)

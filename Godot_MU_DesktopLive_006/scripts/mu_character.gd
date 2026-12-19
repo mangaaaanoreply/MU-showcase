@@ -266,10 +266,17 @@ var _tex_chrome2: Texture2D = preload("res://textures/chrome02.png")
 var _tex_shiny: Texture2D = preload("res://textures/shiny01.png")
 var _sprite_tex := {}
 var _quad := QuadMesh.new()
+var _building := false       # setup() equips the first set: the +level effects are built once at its end
 
 
-func setup() -> void:
-	catalog = JSON.parse_string(FileAccess.get_file_as_string(catalog_file))
+## first: slot -> item id worn from the start instead of the class default ("" = none; unknown ids are skipped), lvls:
+## slot -> level, so a saved set is built once (no default parts first, no material / +level rebuild per change).
+## A catalog set before is used as it is (parsed elsewhere). budget_ms > 0: a coroutine (await it) that goes on in
+## the next frame once a frame has taken that long, between two items.
+func setup(first := {}, lvls := {}, budget_ms := 0.0) -> void:
+	var t0 := Time.get_ticks_usec()
+	if catalog.is_empty():
+		catalog = JSON.parse_string(FileAccess.get_file_as_string(catalog_file))
 	for slot in catalog["slots"]:
 		for it in catalog["slots"][slot]:
 			_items_by_id[it["id"]] = it
@@ -300,10 +307,19 @@ func setup() -> void:
 	if not fly.is_empty() and not gnd.is_empty():
 		hover_offset = _mean_root_z(fly) - _mean_root_z(gnd)
 	for s in SLOTS:
-		levels[s] = 15
+		levels[s] = clampi(int(lvls.get(s, 15)), 0, 15)
 	var d: Dictionary = catalog["default"]
+	_building = true
 	for s in SLOTS:
-		equip(s, d.get(s) if d.get(s) != null else "")
+		if budget_ms > 0.0 and Time.get_ticks_usec() - t0 > budget_ms * 1000.0 and is_inside_tree():
+			await get_tree().process_frame
+			t0 = Time.get_ticks_usec()
+		if first.has(s) and (String(first[s]) == "" or not item(String(first[s])).is_empty()):
+			equip(s, String(first[s]))
+		else:
+			equip(s, d.get(s) if d.get(s) != null else "")
+	_building = false
+	_refresh_level_fx()
 	play_idle()
 
 
@@ -569,7 +585,8 @@ func equip(slot: String, id: String) -> void:
 			add_child(_weapon_blur)
 	if player != null and (action_id < 0 or action_loop):
 		play_idle()
-	_refresh_level_fx()
+	if not _building:
+		_refresh_level_fx()
 	if shadow != null:
 		shadow.refresh()
 

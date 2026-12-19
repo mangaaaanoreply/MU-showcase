@@ -21,6 +21,7 @@ const HERO_HW := 0.55
 const EDGE_PX := 6.0           # actors keep this many pixels inside the window
 const SLOTS := MuCharacter.SLOTS
 const TERRAIN_SCRIPT := "res://scripts/mu_terrain.gd"
+const SHOWCASE_GD := "res://scripts/pet/pet_showcase.gd"
 const SHOWCASE_START_DELAY := 1.5   # s after start before a saved showcase mode is switched on
 
 var S := PetSettings.new()
@@ -69,6 +70,9 @@ var _perf_t := 0.0
 var _perf_n := 0
 var _perf_sum := 0.0
 var _perf_max := 0.0
+var _hitch_us := 0             # --print_hitch: wall clock of the last frame (usec)
+var _showcase_gd: GDScript      # pet_showcase.gd, compiled on a worker thread after start (on the main thread its
+                                # first load held the frame entering the showcase for ~0.1-0.4 s)
 
 
 var mobile := OS.has_feature("android")
@@ -91,7 +95,7 @@ func _ready() -> void:
 		S.d["scenery"] = true
 		get_tree().quit_on_go_back = false   # Back closes the settings / opens the menu instead
 	for k in ["class", "terrain_map:map", "spot", "scenery", "walk", "pitch", "size_px", "shadow_alpha", "wave_size", "wave_min", "wave_max", "waves", "fps", "shadow",
-			"home_x", "home_y", "excellent", "effects", "bloom", "bloom_strength", "hero_yaw", "bar_open", "showcase", "showcase_zoom", "showcase_classes"]:
+			"home_x", "home_y", "excellent", "effects", "bloom", "bloom_strength", "hero_yaw", "bar_open", "showcase", "showcase_zoom", "showcase_classes", "showcase_sync", "showcase_sync_kind", "screen", "taskbar_hide"]:
 		var pair: PackedStringArray = k.split(":")
 		var arg := pair[0]
 		var key := pair[-1]
@@ -118,6 +122,7 @@ func _ready() -> void:
 	_start_helper()
 	apply_mode()
 	S.changed.connect(_on_setting)
+	ResourceLoader.load_threaded_request(SHOWCASE_GD)   # compiled meanwhile (_showcase_script)
 	if bool(S.d["showcase"]):    # saved on (or --showcase): start in the showcase mode once the app has settled
 		_set_orientation(true)   # Android: turn the screen to landscape at once, the row follows after the delay
 		# (switching it on in the very first frames, with the map and the window still loading, coincided with a
@@ -190,28 +195,211 @@ func _apply_bloom() -> void:
 	RenderingServer.global_shader_parameter_set("mu_fx_bloom", BLOOM_FEED * k if on else 0.0)
 
 
+## Real index of the chosen screen (primary when spanning, or when the saved index no longer exists).
 func screen_id() -> int:
 	var s := int(S.d["screen"])
 	return s if s >= 0 and s < DisplayServer.get_screen_count() else DisplayServer.get_primary_screen()
 
 
+# ------------------------------------------------------------------ screens (multi-monitor)
+## Setting "screen": -1 = primary, >= 0 = that screen, SCREEN_ALL = every screen (one window over the bounding
+## box of their work areas; the actors only stand where some monitor shows them, see regions()).
+const SCREEN_ALL := -2
+const LAYOUT_CHECK_S := 2.0    # s between monitor layout checks (plugged / unplugged / moved)
+var _shown: Array = []          # work areas (desktop Rect2i) the window shows; [] or one = a single screen
+var _shown_primary := 0         # index in _shown of the primary screen (or of the only one)
+var _regions: Array = []        # _shown in viewport pixels (cached for _regions_vs)
+var _regions_vs := Vector2(-1, -1)
+var _layout_sig := ""
+var _layout_t := 0.0
+var _row_region := Rect2()      # showcase_region() at the last home change
+
+
+## Monitors: [{rect: work area Rect2i, size: full size, primary, scale (dpi / 96)}]. Test: --fake_screens=
+## x,y,w,h;x,y,w,h (first = primary) replaces the real list for the window, the regions and the settings list.
+func screens() -> Array:
+	var out := []
+	if args.has("fake_screens"):
+		for s in String(args["fake_screens"]).split(";", false):
+			var v := s.split(",")
+			if v.size() >= 4:
+				var r := Rect2i(int(v[0]), int(v[1]), int(v[2]), int(v[3]))
+				out.append({"rect": r, "size": r.size, "primary": out.is_empty(), "scale": 1.0})
+		if not out.is_empty():
+			return out
+	var prim := DisplayServer.get_primary_screen()
+	for i in DisplayServer.get_screen_count():
+		out.append({"rect": DisplayServer.screen_get_usable_rect(i), "size": DisplayServer.screen_get_size(i),
+				"primary": i == prim, "scale": DisplayServer.screen_get_dpi(i) / 96.0})
+	return out
+
+
+static func primary_of(ss: Array) -> int:
+	for i in ss.size():
+		if ss[i]["primary"]:
+			return i
+	return 0
+
+
+## Work area of the primary screen (the settings window always opens there).
+func primary_rect() -> Rect2i:
+	var ss := screens()
+	return ss[primary_of(ss)]["rect"] if not ss.is_empty() else DisplayServer.screen_get_usable_rect(DisplayServer.get_primary_screen())
+
+
+## True when the window spans several screens (setting SCREEN_ALL with more than one monitor).
+func spanning() -> bool:
+	return not mobile and _shown.size() > 1
+
+
+## Visible parts of the window: one rectangle per shown monitor, in viewport pixels (one = the whole view).
+## Spanning unequal monitors leaves dead corners in the bounding box that no monitor shows: nothing stands there.
+func regions() -> Array:
+	var vs := view_size()
+	if _shown.size() <= 1 or win_rect.size.x <= 0 or win_rect.size.y <= 0:
+		return [Rect2(Vector2.ZERO, vs)]
+	if vs != _regions_vs:
+		_regions_vs = vs
+		_regions = []
+		var k := vs / Vector2(win_rect.size)
+		for r: Rect2i in _shown:
+			_regions.append(Rect2(Vector2(r.position - win_rect.position) * k, Vector2(r.size) * k))
+	return _regions
+
+
+## True when window pixel `px` is on some monitor (regions grown by `grow`, negative = that far inside).
+func on_screen(px: Vector2, grow := 0.0) -> bool:
+	for r: Rect2 in regions():
+		if r.grow(grow).has_point(px):
+			return true
+	return false
+
+
+## True when the whole window rectangle `b` is shown by the monitors (exact for any union of rectangles: every
+## cell of the grid cut by the regions' edges inside `b` must lie in some region).
+func covered(b: Rect2) -> bool:
+	var regs := regions()
+	var xs := [b.position.x, b.end.x]
+	var ys := [b.position.y, b.end.y]
+	for r: Rect2 in regs:
+		for x in [r.position.x, r.end.x]:
+			if x > b.position.x and x < b.end.x:
+				xs.append(x)
+		for y in [r.position.y, r.end.y]:
+			if y > b.position.y and y < b.end.y:
+				ys.append(y)
+	xs.sort()
+	ys.sort()
+	for i in xs.size() - 1:
+		for j in ys.size() - 1:
+			var c := Vector2((xs[i] + xs[i + 1]) * 0.5, (ys[j] + ys[j + 1]) * 0.5)
+			var ok := false
+			for r: Rect2 in regs:
+				if r.grow(0.01).has_point(c):   # (a shared bezel edge never leaves a float gap)
+					ok = true
+					break
+			if not ok:
+				return false
+	return true
+
+
+## Region (viewport pixels) holding `px`, else the nearest one (-1 when there are none).
+func region_at(px: Vector2) -> int:
+	var regs := regions()
+	var best := -1
+	var bd := INF
+	for i in regs.size():
+		var r: Rect2 = regs[i]
+		var d := px.distance_to(px.clamp(r.position, r.end))
+		if d < bd:
+			bd = d
+			best = i
+	return best
+
+
+## Region of the showcase row: the one holding the saved home point, else the primary's (the row never spans a bezel).
+func showcase_region() -> Rect2:
+	var regs := regions()
+	if regs.size() == 1:
+		return regs[0]
+	var hp := Vector2(float(S.d["home_x"]), float(S.d["home_y"])) * view_size()
+	for r: Rect2 in regs:
+		if r.has_point(hp):
+			return r
+	return regs[clampi(_shown_primary, 0, regs.size() - 1)]
+
+
+## Signature of the monitor layout (count + work areas), to notice hotplug / rearranging.
+func _screens_sig(ss: Array) -> String:
+	var t := ""
+	for s in ss:
+		t += "%s%s;" % [s["rect"], "p" if s["primary"] else ""]
+	return t
+
+
+## What the window depends on: every screen when spanning, else the count and the chosen screen's work area.
+func _layout_key(ss: Array) -> String:
+	var sel := int(S.d["screen"])
+	if sel == SCREEN_ALL and ss.size() > 1:
+		return _screens_sig(ss)
+	if ss.is_empty():
+		return "0"
+	var i := sel if sel >= 0 and sel < ss.size() else primary_of(ss)
+	return "%d:%s" % [ss.size(), ss[i]["rect"]]
+
+
+## Every LAYOUT_CHECK_S: the monitor layout changed -> place the window again and re-lay the actors (and the row).
+func _check_layout(delta: float) -> void:
+	_layout_t += delta
+	if mobile or _layout_t < LAYOUT_CHECK_S:
+		return
+	_layout_t = 0.0
+	if _layout_key(screens()) != _layout_sig:
+		if args.has("print_screens"):
+			print("screens: layout changed")
+		_place_window()
+		_layout_actors()
+
+
 ## The window covers the work area (usable rect) of the chosen screen: everything but the taskbar.
+## Spanning: the bounding box of every screen's work area (regions() tell which parts are really shown).
 func _place_window() -> void:
-	var sid := screen_id()
-	win_rect = DisplayServer.screen_get_usable_rect(sid)
+	var ss := screens()
+	_layout_sig = _layout_key(ss)
+	var pri := primary_of(ss)
+	var sel := int(S.d["screen"])
+	_shown = []
+	_shown_primary = 0
+	_regions_vs = Vector2(-1, -1)
+	if sel == SCREEN_ALL and ss.size() > 1:
+		for i in ss.size():
+			_shown.append(ss[i]["rect"])
+		_shown_primary = pri
+		win_rect = _shown[0]
+		for r: Rect2i in _shown:
+			win_rect = win_rect.merge(r)
+	else:
+		var i := sel if sel >= 0 and sel < ss.size() else pri
+		win_rect = ss[i]["rect"] if not ss.is_empty() else DisplayServer.screen_get_usable_rect(screen_id())
 	var w := get_window()
 	if mobile:   # Android: the app window is the whole screen and can't be moved or resized
 		win_rect = Rect2i(Vector2i.ZERO, w.size)
+		_shown = []
 	elif wallpaper:
 		_helper_cmd("wallpaper 1 %d %d %d %d" % [win_rect.position.x, win_rect.position.y, win_rect.size.x, win_rect.size.y])
 	else:
 		w.borderless = true
 		w.always_on_top = true
 		w.transparent = true
-		DisplayServer.window_set_current_screen(sid)
+		if _shown.is_empty() and not args.has("fake_screens"):
+			DisplayServer.window_set_current_screen(screen_id())
 		w.size = win_rect.size
 		w.position = win_rect.position
+		_restyle.call_deferred()   # Godot re-styled the window: taskbar button and click-through are gone
+	if args.has("print_screens"):
+		print("screens: %d %s  setting=%d  window=%s  shown=%s  primary=%d" % [ss.size(), _screens_sig(ss), sel, win_rect, _shown, _shown_primary])
 	_update_camera()
+	_row_region = showcase_region()
 
 
 func _update_camera() -> void:
@@ -230,9 +418,21 @@ func _update_camera() -> void:
 
 
 ## Home ground point from the saved screen fractions.
+## Spanning: a home in a dead corner (between unequal monitors) is clamped into the nearest monitor, and the hero
+## is kept inside from the middle of that monitor.
 func home_point() -> Vector3:
-	var p := ground_at_px(Vector2(float(S.d["home_x"]) * win_rect.size.x, float(S.d["home_y"]) * win_rect.size.y))
-	return keep_inside(Vector3.ZERO, p, HERO_H, HERO_HW * 2.0)
+	var px := Vector2(float(S.d["home_x"]) * win_rect.size.x, float(S.d["home_y"]) * win_rect.size.y)
+	var from := Vector3.ZERO
+	if spanning():
+		var regs := regions()
+		px = Vector2(float(S.d["home_x"]), float(S.d["home_y"])) * view_size()
+		var r: Rect2 = regs[region_at(px)]
+		if not on_screen(px):   # in a dead corner: into that monitor, low enough to leave room for the fights
+			var m := Rect2(r.position + r.size * Vector2(0.08, 0.4), r.size * Vector2(0.84, 0.52))
+			px = px.clamp(m.position, m.end)
+		from = ground_at_px(r.get_center())
+	var p := ground_at_px(px)
+	return keep_inside(from, p, HERO_H, HERO_HW * 2.0)
 
 
 func view_size() -> Vector2:
@@ -296,11 +496,39 @@ func inside(p: Vector3, h: float, hw: float) -> bool:
 	if p.distance_to(cam.global_position) > max_dist:
 		return false
 	var r := cam.global_transform.basis.x * hw
-	var vp := Rect2(Vector2.ZERO, view_size()).grow(-EDGE_PX)
+	var regs := regions()
+	if regs.size() == 1:
+		var vp := (regs[0] as Rect2).grow(-EDGE_PX)
+		for q in [p - r, p + r, p - r + Vector3.UP * h, p + r + Vector3.UP * h]:
+			if cam.is_position_behind(q) or not vp.has_point(cam.unproject_position(q)):
+				return false
+		return true
+	# spanning: the actor's whole screen box (plus the edge margin) has to be shown by the monitors
+	var box := _stand_box(p, h, hw)
+	return box.has_area() and covered(box.grow(EDGE_PX))
+
+
+## Spanning: part of an actor standing at `p` is in the window but on no monitor (a dead corner).
+func in_dead_area(p: Vector3, h: float, hw: float) -> bool:
+	if not spanning():
+		return false
+	var inwin := _stand_box(p, h, hw).intersection(Rect2(Vector2.ZERO, view_size()))
+	return inwin.has_area() and not covered(inwin)
+
+
+## Window rectangle of the upright quad inside() tests (feet +-hw across the view, up to h); empty when a corner
+## is behind the camera.
+func _stand_box(p: Vector3, h: float, hw: float) -> Rect2:
+	var r := cam.global_transform.basis.x * hw
+	var box := Rect2()
+	var first := true
 	for q in [p - r, p + r, p - r + Vector3.UP * h, p + r + Vector3.UP * h]:
-		if cam.is_position_behind(q) or not vp.has_point(cam.unproject_position(q)):
-			return false
-	return true
+		if cam.is_position_behind(q):
+			return Rect2()
+		var px := cam.unproject_position(q)
+		box = Rect2(px, Vector2.ZERO) if first else box.expand(px)
+		first = false
+	return box
 
 
 ## Moves from `from` towards `to` but never leaves the visible region (once inside) or walks onto blocked
@@ -329,7 +557,7 @@ func keep_inside(from: Vector3, to: Vector3, h: float, hw: float) -> Vector3:
 
 ## Random visible ground point where an actor of the given size fits (near `near` within `radius` if radius > 0).
 func random_ground(rng: RandomNumberGenerator, h: float, hw: float, near := Vector3.ZERO, radius := 0.0) -> Vector3:
-	var vs := view_size()
+	var regs := regions()
 	for i in 40:
 		var p: Vector3
 		if radius > 0.0:
@@ -338,12 +566,25 @@ func random_ground(rng: RandomNumberGenerator, h: float, hw: float, near := Vect
 			else:
 				var a := rng.randf() * TAU
 				p = near + Vector3(cos(a), 0, sin(a)) * radius * sqrt(rng.randf())
-		else:
-			p = ground_at_px(Vector2(rng.randf_range(0.05, 0.95) * vs.x, rng.randf_range(0.2, 0.95) * vs.y))
+		else:   # spanning: a monitor picked by its area, then a point on it
+			var vr: Rect2 = regs[0] if regs.size() == 1 else regs[_pick_region(rng, regs)]
+			p = ground_at_px(vr.position + Vector2(rng.randf_range(0.05, 0.95) * vr.size.x, rng.randf_range(0.2, 0.95) * vr.size.y))
 		p = snap(p)
 		if inside(p, h, hw) and walkable(p):
 			return p
 	return keep_inside(home, snap(near) if radius > 0.0 else home, h, hw)
+
+
+static func _pick_region(rng: RandomNumberGenerator, regs: Array) -> int:
+	var total := 0.0
+	for r: Rect2 in regs:
+		total += r.get_area()
+	var x := rng.randf() * total
+	for i in regs.size():
+		x -= (regs[i] as Rect2).get_area()
+		if x <= 0.0:
+			return i
+	return regs.size() - 1
 
 
 ## Yaw that makes an actor face the camera (MU forward is Godot +Z at yaw 0).
@@ -420,7 +661,7 @@ func apply_mode() -> void:
 		if wallpaper:
 			wallpaper = false
 			_helper_cmd("wallpaper 0 %d %d %d %d" % [win_rect.position.x, win_rect.position.y, win_rect.size.x, win_rect.size.y])
-			_helper_cmd("tool")
+			_helper_cmd(_tool_cmd())
 			_helper_cmd("top")
 			_pt = -1
 		_update_camera()
@@ -569,7 +810,7 @@ func set_showcase(on: bool) -> void:
 		if bar_panel != null and bar_panel.visible and _bar_show.is_valid():
 			_bar_show.call(false)    # Android: fold the menu away, it would cover the end of the row
 			S.set_v("bar_open", false)
-		showcase = load("res://scripts/pet/pet_showcase.gd").new()
+		showcase = _showcase_script().new()
 		showcase.main = self
 		if battle != null:
 			battle.set_paused(true)
@@ -584,6 +825,16 @@ func set_showcase(on: bool) -> void:
 	_hide_hero(false)
 	if ch != null:
 		ch.play_idle()
+
+
+## pet_showcase.gd: the one compiled on a worker thread since start (ResourceLoader.load_threaded_request in _ready;
+## waits for it if still compiling), else loaded here.
+func _showcase_script() -> GDScript:
+	if _showcase_gd == null and ResourceLoader.load_threaded_get_status(SHOWCASE_GD) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		_showcase_gd = ResourceLoader.load_threaded_get(SHOWCASE_GD)
+	if _showcase_gd == null:
+		_showcase_gd = load(SHOWCASE_GD)
+	return _showcase_gd
 
 
 ## Setting showcase_classes changed while the showcase is on: a new row with the chosen classes in their order.
@@ -661,6 +912,10 @@ func _on_setting(k: String) -> void:
 			_layout_actors()
 		"home_x", "home_y":
 			home = home_point()
+			var rr := showcase_region()   # spanning: the home moved to another monitor -> the row follows it
+			if showcase != null and spanning() and rr != _row_region:
+				showcase.layout()
+			_row_region = rr
 		"pitch":
 			_update_camera()
 			_layout_actors()
@@ -700,6 +955,8 @@ func _on_setting(k: String) -> void:
 				showcase.apply_zoom()
 		"showcase_classes":
 			_restart_showcase()
+		"taskbar_hide":
+			_restyle()
 		"autostart":
 			_helper_cmd("autostart " + (OS.get_executable_path() if bool(S.d["autostart"]) else "off"))
 
@@ -758,7 +1015,7 @@ func set_dialog_open(on: bool) -> void:
 		return
 	_dialog_open = on
 	get_window().always_on_top = not on
-	_helper_cmd("tool")   # Godot re-styles the window: keep it off the taskbar
+	_helper_cmd(_tool_cmd())   # Godot re-styles the window: keep it off the taskbar
 	if not on:
 		_helper_cmd("top")
 
@@ -795,8 +1052,25 @@ func _start_helper() -> void:
 	if mobile or path == "" or args.has("nohelper"):
 		return
 	var hw := DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE)
-	helper = OS.execute_with_pipe(path, [str(hw), "tool", "top"], false)
+	helper = OS.execute_with_pipe(path, [str(hw), _tool_cmd().replace(" ", "_"), "top"], false)
 	_set_click_through(true)
+
+
+## Helper command for the taskbar button (setting taskbar_hide): "tool 1" hides it (and the Alt+Tab entry).
+func _tool_cmd() -> String:
+	return "tool %d" % (1 if bool(S.d["taskbar_hide"]) else 0)
+
+
+## Godot rewrites the window's extended style whenever it moves / resizes / changes a flag (e.g. another monitor
+## chosen), which brings back a taskbar button and drops the click-through: send both again (the helper skips
+## what is already so, so this is cheap and does not flicker).
+func _restyle() -> void:
+	if mobile or wallpaper:
+		return
+	_helper_cmd(_tool_cmd())
+	_pt = -1    # click-through is sent again next frame
+	if not _dialog_open:
+		_helper_cmd("top")
 
 
 func _helper_cmd(c: String) -> void:
@@ -1099,9 +1373,29 @@ func _process(delta: float) -> void:
 		_top_t += delta
 		if _top_t > 5.0 and not _dialog_open:
 			_top_t = 0.0
-			_helper_cmd("top")
+			_restyle()   # also catches re-styles we did not cause (DPI change on another monitor ...)
 	_elapsed += delta
+	if args.has("fake_screens_at") and _elapsed >= float(String(args["fake_screens_at"]).get_slice(":", 0)):
+		args["fake_screens"] = String(args["fake_screens_at"]).get_slice(":", 1)   # test: a monitor "plugged" in / out
+		args.erase("fake_screens_at")
+	if args.has("screen_at"):   # test: --screen_at=6:-1,10:-2 sets the screen setting live (saved, like the UI)
+		var sa: PackedStringArray = String(args["screen_at"]).split(",")
+		var sn := int(args.get("_screen_set", "0"))
+		if sn < sa.size() and _elapsed >= float(sa[sn].get_slice(":", 0)):
+			args["_screen_set"] = str(sn + 1)
+			S.set_v("screen", int(sa[sn].get_slice(":", 1)))
+	_check_layout(delta)
+	if args.has("print_screens") and _frames % 120 == 0:
+		_print_screens()
 	_update_occluders()
+	if _showcase_gd == null and ResourceLoader.load_threaded_get_status(SHOWCASE_GD) == ResourceLoader.THREAD_LOAD_LOADED:
+		_showcase_script()         # collect the compiled script (a plain load() of it meanwhile would wait for the thread)
+	if args.has("print_hitch"):    # test: --print_hitch=40 logs frames over 40 ms (wall clock: delta is capped at 8 physics steps)
+		var now := Time.get_ticks_usec()
+		var ms := (now - _hitch_us) / 1000.0
+		if _hitch_us > 0 and ms > float(args["print_hitch"]):
+			print("hitch frame %d at %.2f s: %.1f ms" % [Engine.get_process_frames(), _elapsed, ms])
+		_hitch_us = now
 	if args.has("print_perf"):
 		_perf(delta)
 	if args.has("print_hero") and _frames % 60 == 0:   # test: hero rect in screen pixels, for Win32 probes
@@ -1143,6 +1437,39 @@ func _process(delta: float) -> void:
 				quit()
 
 
+## --print_screens: where the actors stand on the monitors (test of the spanning mode: none in a dead corner).
+func _print_screens() -> void:
+	var regs := regions()
+	var line := "screens t=%.1f vp=%s window=%s regions=%s" % [_elapsed, view_size(), Rect2i(get_window().position, get_window().size), regs]
+	var acts := []
+	if showcase != null:
+		for c in showcase.chars:
+			if c != null and c.visible:
+				acts.append(["row", c.global_position, HERO_H, HERO_HW])
+	elif ch != null:
+		acts.append(["hero", ch.global_position, HERO_H, HERO_HW])
+	if battle != null and showcase == null:
+		for m in battle.alive():
+			acts.append(["mon", m.global_position, battle._mon_h(m.def), battle._mon_hw(m.def) * 0.8])
+	var bad := 0
+	for a in acts:
+		var rc := _stand_box(a[1], a[2], a[3])   # what inside() keeps on the monitors
+		var on := covered(rc)
+		var dead := in_dead_area(a[1], a[2], a[3])   # some part in the window but on no monitor
+		bad += 1 if dead else 0
+		line += "\n  %s px=%s rect=%s region=%d covered=%s in_dead_area=%s" % [a[0], Vector2i(to_px(a[1])), Rect2i(rc), region_at(rc.get_center()), on, dead]
+	if showcase != null:
+		var pos := []
+		for c in showcase.chars:
+			if c == null:
+				return
+			pos.append((c as Node3D).position)
+		var bb: Rect2 = showcase._screen_box(pos)
+		line += "\n  row box=%s region=%s inside_region=%s" % [Rect2i(bb), Rect2i(showcase_region()), showcase_region().encloses(bb)]
+	line += "\n  home=%s home_px=%s in_dead_area=%d" % [home, Vector2i(to_px(home)), bad]
+	print(line)
+
+
 ## --print_perf: average / worst frame time every 5 s (test: compare the showcase with the normal mode).
 func _perf(delta: float) -> void:
 	_perf_t += delta
@@ -1150,9 +1477,9 @@ func _perf(delta: float) -> void:
 	_perf_sum += delta
 	_perf_max = maxf(_perf_max, delta)
 	if _perf_t >= 5.0:
-		print("perf %s: avg %.2f ms (%.0f fps)  worst %.2f ms  process %.2f ms  draws %d  objects %d  nodes %d  mem %.0f MB" % [
+		print("perf %s: avg %.2f ms (%.0f fps)  worst %.2f ms  process %.2f ms  fx cpu %.2f ms  draws %d  objects %d  nodes %d  mem %.0f MB" % [
 			"showcase" if showcase != null else "normal", _perf_sum / _perf_n * 1000.0, _perf_n / _perf_sum, _perf_max * 1000.0,
-			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, FxLib.prof_usec / 1000.0 / _perf_n,
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 			Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
 			Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
@@ -1160,6 +1487,7 @@ func _perf(delta: float) -> void:
 		_perf_n = 0
 		_perf_sum = 0.0
 		_perf_max = 0.0
+		FxLib.prof_usec = 0
 
 
 func _autoshot() -> void:

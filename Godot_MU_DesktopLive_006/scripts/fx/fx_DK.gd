@@ -122,7 +122,7 @@ func _sprite(tex: String, o: Dictionary, cell := Vector4(0, 0, 1, 1)) -> Diction
 ## Joint ribbon: o.points is the tail (oldest first). The whole tail spans the texture once (MU u = tail index).
 func _ribbon(tex: String, o: Dictionary) -> Dictionary:
 	o["points"] = PackedVector3Array()
-	return lib.spawn_beam(tex, o)
+	return lib.spawn_batch_beam(tex, o)
 
 
 func _push_tail(o: Dictionary, p: Vector3, max_tails: int) -> void:
@@ -539,7 +539,7 @@ func _victim_bones() -> Array:
 
 ## BITMAP_JOINT_THUNDER sub 7: one-tick zig-zag JointThunder01 bolt a -> b (MaxTails 3), width 20, additive.
 func _thunder(a: Vector3, b: Vector3) -> void:
-	var o := lib.spawn_beam("JointThunder01", {"pos": a, "width": 20.0, "life": 2, "light": Color(0.5, 0.5, 1.0)})
+	var o := lib.spawn_batch_beam("JointThunder01", {"pos": a, "width": 20.0, "life": 2, "light": Color(0.5, 0.5, 1.0)})
 	var mid := a.lerp(b, 0.5) + Vector3(rand_f(-1, 1), rand_f(-1, 1), rand_f(-1, 1)) * a.distance_to(b) * 0.25
 	o["points"] = PackedVector3Array([a, mid, b])
 	o["tex_len"] = maxf(a.distance_to(mid) + mid.distance_to(b), 1.0)

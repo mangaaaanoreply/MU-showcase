@@ -119,13 +119,14 @@ func model(stem: String, o: Dictionary, add = null) -> Dictionary:
 	return m
 
 
-## CreateJoint ribbon: tail points (newest first) kept in o.tail, max `max_tails`; drawn as a camera-facing strip.
+## CreateJoint ribbon: tail points (newest first) kept in o.tail, max `max_tails`; drawn as a camera-facing strip,
+## batched per texture (FxLib.spawn_batch_beam: Infinity Arrow keeps ~360 alive).
 func joint(tex_name: String, o: Dictionary, max_tails: int) -> Dictionary:
 	o["life"] = int(o.get("life", 20)) + 1    # joints die below 0: LifeTime + 1 moves
 	o["tail"] = PackedVector3Array()
 	o["max_tails"] = max_tails
 	o["points"] = PackedVector3Array()
-	return lib.spawn_beam(tex_name, o)
+	return lib.spawn_batch_beam(tex_name, o)
 
 
 func push_tail(o: Dictionary, p: Vector3) -> void:

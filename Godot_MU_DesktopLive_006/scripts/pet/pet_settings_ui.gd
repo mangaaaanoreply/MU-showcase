@@ -47,7 +47,8 @@ func _ready() -> void:
 	if main.args.has("ui_opacity"):   # test override (saved only if a setting is changed during the run)
 		S.d["ui_opacity"] = clampf(float(main.args["ui_opacity"]), OPACITY_MIN, 1.0)
 	title = "MU Desktop Live — Cài đặt"
-	ui_scale = clampf(DisplayServer.screen_get_dpi(main.screen_id()) / 96.0, 1.0, 2.5)
+	# always on the primary screen (its DPI and work area), wherever the characters are shown
+	ui_scale = clampf(DisplayServer.screen_get_dpi(DisplayServer.get_primary_screen()) / 96.0, 1.0, 2.5)
 	size = Vector2i(int(780 * ui_scale), int(860 * ui_scale))
 	min_size = Vector2i(int(600 * ui_scale), int(520 * ui_scale))
 	wrap_controls = false
@@ -55,7 +56,7 @@ func _ready() -> void:
 	transparent_bg = true
 	always_on_top = false
 	close_requested.connect(hide)
-	var usable := DisplayServer.screen_get_usable_rect(main.screen_id())
+	var usable: Rect2i = main.primary_rect()
 	position = usable.position + (usable.size - size) / 2
 	var safe := Rect2i()
 	if main.mobile:   # Android: an embedded window filling the app screen, with its own close button
@@ -110,6 +111,11 @@ func _ready() -> void:
 	_tab_system()
 	if main.args.has("settings_tab"):   # test: open at this tab (0 = Nhân vật ... 4 = Hệ thống)
 		tabs.current_tab = clampi(int(main.args["settings_tab"]), 0, tabs.get_tab_count() - 1)
+	if main.args.has("settings_scroll"):   # test: scroll the open page down this many pixels once it is laid out
+		var page := tabs.get_current_tab_control() as ScrollContainer
+		get_tree().create_timer(1.0).timeout.connect(func():
+			if is_instance_valid(page):
+				page.scroll_vertical = int(main.args["settings_scroll"]))
 	S.changed.connect(_on_setting)
 	visibility_changed.connect(_on_visibility)
 	_on_visibility()
@@ -671,9 +677,8 @@ func _set_row(ch: MuCharacter) -> void:
 
 
 # ------------------------------------------------------------------ world (display mode, map scenery, walk mode)
-func _tab_world() -> void:
-	var p := _page("Thế giới")
-	var s := _section(p, "Chế độ hiển thị")
+## Desktop only: see-through overlay or MU map scenery (live wallpaper).
+func _mode_row(s: Control) -> void:
 	var hm0 := _row(s, "Chế độ")
 	mode_opt = _item_list()
 	mode_opt.add_item("Trong suốt — nhân vật trên màn hình")
@@ -685,6 +690,16 @@ func _tab_world() -> void:
 		"trừ khi trỏ vào nhân vật.\n" +
 		"• Phong cảnh MU: hình nền động — vẽ một vùng bản đồ MU như trong game, nằm sau cửa sổ và các biểu tượng desktop. " +
 		"Dùng biểu tượng ở khay hệ thống để mở cài đặt.")
+
+
+func _tab_world() -> void:
+	var p := _page("Thế giới")
+	var s := _section(p, "Chế độ hiển thị")
+	if main.mobile:   # an Android app can't float see-through over other apps: always the map scenery
+		_note(s, "Trên điện thoại chương trình luôn hiển thị phong cảnh MU (nền động); " +
+			"chế độ trong suốt chỉ có trên Windows.")
+	else:
+		_mode_row(s)
 	var sm := _section(p, "Bản đồ phong cảnh")
 	var maps: Array = main.terrain_maps()
 	var cur: Array = main.pick_map(String(S.d["map"]), String(S.d["spot"]))
@@ -732,9 +747,21 @@ func _tab_world() -> void:
 	sc_box.add_theme_constant_override("separation", int(6 * ui_scale))
 	sa.add_child(sc_box)
 	_fill_showcase_classes()
+	_num(sa, "Tỷ lệ đồng diễn", "showcase_sync", 0, 100, 1, "%")
+	var hk := _row(sa, "Đồng diễn")
+	var kind := _item_list()
+	kind.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var kinds := [["both", "Cả hai (biểu cảm hoặc kỹ năng)"], ["emote", "Chỉ biểu cảm"], ["skill", "Chỉ kỹ năng"]]
+	for i in kinds.size():
+		kind.add_item(kinds[i][1])
+		if String(S.d.get("showcase_sync_kind", "both")) == kinds[i][0]:
+			kind.select(i)
+	kind.item_selected.connect(func(i: int): S.set_v("showcase_sync_kind", kinds[i][0]))
+	hk.add_child(kind)
 	_note(sa, "• Dạo chơi: nhân vật đi dạo từ điểm này sang điểm khác, thỉnh thoảng sang bản đồ khác.")
 	_note(sa, "• Thu phóng trưng bày: 100% = cả hàng vừa khít màn hình; lớn hơn thì nhân vật to hơn, hai đầu hàng có thể ra ngoài màn hình. Lăn chuột (điện thoại: chụm hai ngón) trên nhân vật cũng chỉnh được.")
 	_note(sa, "• Nhân vật trưng bày: đánh dấu những nhân vật muốn xem (ít nhất một), ▲ / ▼ đổi thứ tự từ trái sang phải.")
+	_note(sa, "• Tỷ lệ đồng diễn: phần trăm số lượt mà tất cả nhân vật cùng lúc làm chung một biểu cảm (hay gặp nhất là /rush, rồi /hello /hi /welcome) hoặc cùng tung kỹ năng; 0% = không bao giờ. Cùng tung kỹ năng tối đa mỗi 30 giây một lần vì nặng máy. Nhân vật đang cưỡi thú không làm biểu cảm (như trong game) nên sẽ buff.")
 
 
 ## Rows of setting showcase_classes: [☑ class | ▲ | ▼] for every class, the chosen ones first in their order (the
@@ -795,19 +822,8 @@ func _tab_display() -> void:
 	_num(s, "Kích thước nhân vật", "size_px", 90, main.max_size_px(), 5, "px", 1.0, true)
 	_num(s, "Vị trí nhà (ngang)", "home_x", 3, 97, 1, "%", 100.0)
 	_num(s, "Vị trí nhà (dọc)", "home_y", 5, 98, 1, "%", 100.0)
-	var h3 := _row(s, "Màn hình")
-	var scr := _item_list()
-	scr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scr.add_item("Màn hình chính")
-	scr.set_item_metadata(0, -1)
-	for i in DisplayServer.get_screen_count():
-		var sz := DisplayServer.screen_get_size(i)
-		scr.add_item("Màn hình %d (%d×%d)" % [i + 1, sz.x, sz.y])
-		scr.set_item_metadata(i + 1, i)
-		if int(S.d["screen"]) == i:
-			scr.select(i + 1)
-	scr.item_selected.connect(func(i: int): S.set_v("screen", int(scr.get_item_metadata(i))))
-	h3.add_child(scr)
+	if not main.mobile:   # Android: one screen, the app fills it
+		_screen_row(s)
 	var sv := _section(p, "Góc nhìn")
 	_num(sv, "Góc nhìn từ trên xuống", "pitch", 15, 55, 1, "°")
 	_num(sv, "Hướng nhân vật khi đứng", "hero_yaw", -90, 90, 1, "°")
@@ -830,6 +846,53 @@ func _tab_display() -> void:
 	var sb := _section(p, "Chỉ số trận đấu")
 	_toggle(sb, "Số sát thương", "Hiện số sát thương", "damage_numbers")
 	_toggle(sb, "Thanh máu quái", "Hiện thanh máu trên đầu quái", "hp_bars")
+
+
+## Screen picker: the primary, each monitor (resolution, primary, scale) and all of them spanned; "Làm mới"
+## lists them again (a monitor plugged in / out). The settings window itself stays on the primary screen.
+func _screen_row(s: Control) -> void:
+	var h := _row(s, "Màn hình hiển thị")
+	var scr := _item_list()
+	scr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(scr)
+	var again := Button.new()
+	again.text = "Làm mới"
+	again.tooltip_text = "Liệt kê lại các màn hình (vừa cắm thêm hoặc rút bớt màn hình)"
+	h.add_child(again)
+	_fill_screens(scr)
+	again.pressed.connect(func(): _fill_screens(scr))
+	scr.item_selected.connect(func(i: int): S.set_v("screen", int(scr.get_item_metadata(i))))
+	_note(s, "Nhân vật, quái, phong cảnh và hàng trưng bày chỉ hiện trên màn hình đã chọn; cửa sổ cài đặt luôn mở ở " \
+			+ "màn hình chính. Trải dài vẽ tất cả màn hình mỗi khung hình nên nặng hơn; các màn hình cắm vào card đồ họa " \
+			+ "khác nhau hoặc có tỷ lệ phóng to khác nhau có thể bị giật.")
+
+
+func _fill_screens(scr: OptionButton) -> void:
+	scr.clear()
+	var ss: Array = main.screens()
+	var pri: int = main.primary_of(ss)
+	var cur := int(S.d["screen"])
+	scr.add_item("Màn hình chính (Màn hình %d)" % (pri + 1))
+	scr.set_item_metadata(0, -1)
+	var sel := 0
+	var all := Rect2i()
+	for i in ss.size():
+		var e: Dictionary = ss[i]
+		var sz: Vector2i = e["size"]
+		all = e["rect"] if i == 0 else all.merge(e["rect"])
+		scr.add_item("Màn hình %d — %d×%d%s, %d %%" % [i + 1, sz.x, sz.y, ", chính" if e["primary"] else "",
+				roundi(float(e["scale"]) * 100.0)])
+		scr.set_item_metadata(scr.item_count - 1, i)
+		if cur == i:
+			sel = scr.item_count - 1
+	scr.add_item("Tất cả màn hình (trải dài) — %d×%d" % [all.size.x, all.size.y])
+	scr.set_item_metadata(scr.item_count - 1, main.SCREEN_ALL)
+	if cur == main.SCREEN_ALL:
+		sel = scr.item_count - 1
+	scr.select(sel)
+	if main.args.has("print_screens"):   # test: the list as shown
+		for i in scr.item_count:
+			print("screen item %d: %s -> %d%s" % [i, scr.get_item_text(i), int(scr.get_item_metadata(i)), "  (selected)" if i == sel else ""])
 
 
 # ------------------------------------------------------------------ monsters
@@ -978,7 +1041,11 @@ func _tab_system() -> void:
 		"Chữ và nút luôn có nền / viền tối nên vẫn dễ đọc.")
 	_cfg_section(p)
 	var sp := _section(p, "Chương trình")
-	_toggle(sp, "Khởi động", "Khởi động cùng Windows", "autostart")
+	if not main.mobile:   # Windows only (registry Run key through the helper)
+		_toggle(sp, "Khởi động", "Khởi động cùng Windows", "autostart")
+		_toggle(sp, "Taskbar", "Ẩn khỏi thanh taskbar (và Alt+Tab)", "taskbar_hide")
+		_note(sp, "Khi ẩn, mở lại cài đặt bằng biểu tượng MU ở khay hệ thống (góc phải taskbar, có thể nằm trong ^) " +
+			"hoặc chuột phải vào nhân vật.")
 	var h := _row(sp, "")
 	var q := Button.new()
 	q.text = "Thoát chương trình"
@@ -987,8 +1054,16 @@ func _tab_system() -> void:
 	var su := _section(p, "Cách dùng")
 	var l := Label.new()
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if main.mobile:
+		l.text = "• Kéo nhân vật để đổi vị trí.\n" + \
+			"• Chụm / mở hai ngón để thu nhỏ / phóng to (khi trưng bày: thu phóng cả hàng).\n" + \
+			"• Chạm đúp vào nhân vật: thi triển một skill.\n" + \
+			"• Giữ ngón tay trên nhân vật: mở menu (Cài đặt, Gọi quái, Thoát).\n" + \
+			"• Nút ☰ Menu ở góc màn hình: các công tắc nhanh và Cài đặt."
+		su.add_child(l)
+		return
 	l.text = "• Kéo nhân vật bằng chuột trái để đổi vị trí (chế độ trong suốt).\n" + \
-		"• Lăn chuột trên nhân vật để phóng to / thu nhỏ.\n" + \
+		"• Lăn chuột trên nhân vật để phóng to / thu nhỏ (khi trưng bày: thu phóng cả hàng).\n" + \
 		"• Nhấp đúp vào nhân vật: thi triển một skill.\n" + \
 		"• Chuột phải vào nhân vật hoặc biểu tượng ở khay hệ thống: menu (Cài đặt, Gọi quái, Thoát).\n" + \
 		"• Ngoài vùng nhân vật, chuột đi xuyên qua — desktop và taskbar dùng bình thường.\n" + \

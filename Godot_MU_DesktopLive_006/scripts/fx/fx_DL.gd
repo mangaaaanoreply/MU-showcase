@@ -585,7 +585,7 @@ func _bomb(at: Vector3) -> void:
 func _spark(p: Vector3) -> void:
 	var sc := 2.0 * rand_f(0.4, 0.7)
 	var v := FxLib.angle_basis(Vector3(rand_i(150, 209), 0, rand_i(0, 359))) * Vector3(0, 3.0 * rand_f(2.0, 3.9), 0)
-	var o := lib.spawn_beam("Spark02", {"pos": p, "life": rand_i(24, 39), "width": 3.0 * sc, "sv": v,
+	var o := lib.spawn_batch_beam("Spark02", {"pos": p, "life": rand_i(24, 39), "width": 3.0 * sc, "sv": v,
 		"g": float(rand_i(6, 21)), "points": PackedVector3Array([p, p - v * 2.0]), "tex_len": 1000.0})
 	o["update"] = func(d: Dictionary) -> void:
 		var q: Vector3 = d["pos"] + d["sv"]
@@ -807,7 +807,7 @@ func _flare_blue_dot(p: Vector3) -> void:
 ## BITMAP_FLARE_BLUE joint sub 19 (ZzzEffectJoint.cpp:1917, 5593): flareBlue ribbon, width 40, MaxTails 20, LifeTime
 ## 25..74; hangs until LifeTime 25, then falls (Direction z -(35..54), -5 per tick).
 func _flare_blue_fall(p: Vector3) -> void:
-	var o := lib.spawn_beam("flareBlue", {"pos": p, "width": 40.0, "life": 25 + rand_i(0, 49) + 1,
+	var o := lib.spawn_batch_beam("flareBlue", {"pos": p, "width": 40.0, "life": 25 + rand_i(0, 49) + 1,
 		"dz": -float(rand_i(35, 54)), "points": PackedVector3Array([p])})
 	o["update"] = func(d: Dictionary) -> void:
 		var q: Vector3 = d["pos"]
@@ -872,7 +872,7 @@ func _lord_skill(p: Vector3, sub: int) -> void:
 ## ribbon width 20, Light (1,0.8,1) /1.5 per tick below LifeTime 7, a Flare sprite (scale 0.5) on every 2nd segment.
 func _flare_force_burst(lb: int) -> void:
 	for sub: int in [5, 6, 7]:
-		var o := lib.spawn_beam("Fire04", {"pos": Vector3.ZERO, "width": 20.0, "life": 16, "light": Color(1, 0.8, 1),
+		var o := lib.spawn_batch_beam("Fire04", {"pos": Vector3.ZERO, "width": 20.0, "life": 16, "light": Color(1, 0.8, 1),
 			"n": 1, "r": 30.0, "points": PackedVector3Array()})
 		o["update"] = func(d: Dictionary) -> void:
 			var bx: Transform3D = ch.skel.get_bone_global_pose(lb)

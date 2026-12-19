@@ -85,13 +85,23 @@ func _mesh_obj(tex: String, o: Dictionary = {}) -> Dictionary:
 func _strip(im: ImmediateMesh, edges: Array, us: Array, a := 0, b := -1) -> void:
 	if b < 0:
 		b = edges.size() - 1
-	for j in range(a, b):
+	for j in range(a, b):   # two triangles per segment, written out (no temporary arrays: bolts redraw every tick)
 		var e0: Array = edges[j]
 		var e1: Array = edges[j + 1]
-		var q := [[e0[0], us[j], 0.0], [e0[1], us[j], 1.0], [e1[1], us[j + 1], 1.0], [e0[0], us[j], 0.0], [e1[1], us[j + 1], 1.0], [e1[0], us[j + 1], 0.0]]
-		for p in q:
-			im.surface_set_uv(Vector2(p[1], p[2]))
-			im.surface_add_vertex(p[0])
+		var u0: float = us[j]
+		var u1: float = us[j + 1]
+		im.surface_set_uv(Vector2(u0, 0.0))
+		im.surface_add_vertex(e0[0])
+		im.surface_set_uv(Vector2(u0, 1.0))
+		im.surface_add_vertex(e0[1])
+		im.surface_set_uv(Vector2(u1, 1.0))
+		im.surface_add_vertex(e1[1])
+		im.surface_set_uv(Vector2(u0, 0.0))
+		im.surface_add_vertex(e0[0])
+		im.surface_set_uv(Vector2(u1, 1.0))
+		im.surface_add_vertex(e1[1])
+		im.surface_set_uv(Vector2(u1, 0.0))
+		im.surface_add_vertex(e1[0])
 
 
 ## Joint cross-section edges: face 0 = head local X +-w/2, face 1 = local Z +-w/2. rows: [pos, basis].
@@ -523,15 +533,18 @@ func _ghost_copy(alpha: float) -> Array:
 
 ## BITMAP_JOINT_SPARK SubType 0 (Joint.cpp): Spark01, width 2, Velocity rand(6..25) along its local -Y, LifeTime
 ## rand(8..15) (alive while >= 0), MaxTails 2: one quad from last tick's head to this tick's, U 1 at the head.
-## Plus 25 % (dense 32.5 %) a BITMAP_SPARK particle.
+## Plus 25 % (dense 32.5 %) a BITMAP_SPARK particle. Drawn batched: the two crossed faces of _draw_joint as fixed quads.
 func _joint_spark(p: Vector3, a: Vector3) -> void:
 	var b := FxLib.angle_basis(a)
 	var v := b * Vector3(0, -rand_i(6, 25), 0)
-	var r := _mesh_obj("Spark01", {"life": rand_i(8, 15) + 1, "head": p})
+	var ax := b.x.normalized()        # _face_edges, width 2: face 0 along local X, face 1 along local Z, +-1
+	var az := b.z.normalized()
+	var r := lib.spawn_batch_beam("Spark01", {"life": rand_i(8, 15) + 1, "head": p, "quad_u": Vector2(1, 0)})
 	r["update"] = func(o: Dictionary) -> void:
 		var prev: Vector3 = o["head"]
-		o["head"] = prev + v
-		_draw_joint(o, [[o["head"], b], [prev, b]], 2.0, [0, 1], [1.0, 0.0])
+		var h: Vector3 = prev + v
+		o["head"] = h
+		o["quads"] = PackedVector3Array([h - ax, h + ax, prev - ax, prev + ax, h - az, h + az, prev - az, prev + az])
 	r["update"].call(r)
 	if _chance(0.25):
 		_spark(p)

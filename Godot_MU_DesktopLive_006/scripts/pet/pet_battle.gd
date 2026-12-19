@@ -235,26 +235,34 @@ func _mon_hw(d: Dictionary) -> float:
 ## Ground point just outside the visible region on `side`, so the monster walks in.
 func _spawn_point(d: Dictionary, side: String) -> Vector3:
 	var vs: Vector2 = main.view_size()
+	var regs: Array = main.regions()
+	var vr := Rect2(Vector2.ZERO, vs)
 	var cb: Basis = main.cam.global_transform.basis
 	var right := Vector3(cb.x.x, 0, cb.x.z).normalized()
 	var fwd := Vector3(-cb.z.x, 0, -cb.z.z).normalized()
 	var out := Vector3.ZERO
 	var best := Vector3.ZERO
 	for i in 8:
-		var px := Vector2.ZERO
 		match side:
 			"left":
-				px = Vector2(-20.0, _rng.randf_range(0.3, 0.95) * vs.y)
 				out = -right
 			"right":
-				px = Vector2(vs.x + 20.0, _rng.randf_range(0.3, 0.95) * vs.y)
 				out = right
 			"far":
-				px = Vector2(_rng.randf_range(0.08, 0.92) * vs.x, _rng.randf_range(0.0, 0.12) * vs.y)
 				out = fwd
 			_:
-				px = Vector2(_rng.randf_range(0.12, 0.88) * vs.x, vs.y + 20.0)
 				out = -fwd
+		var px: Vector2
+		if regs.size() == 1:
+			px = _edge_px(vr, side)
+		else:
+			# spanning: in over that edge of the hero's monitor, straight from off screen or from a dead corner; where
+			# that edge borders another monitor, in over the window's edge instead (never seen popping up mid-screen)
+			var hr: Rect2 = regs[main.region_at(main.to_px(main.ch.global_position))]
+			px = _edge_px(hr, side)
+			var probe := Vector2(px.x, hr.position.y - 20.0) if side == "far" else px
+			if main.on_screen(probe):
+				px = _edge_px(_edge_region(regs, side), side)
 		var p: Vector3 = main.ground_at_px(px) + out * (_mon_hw(d) + 1.0)
 		if main.terrain != null:
 			var b: AABB = main.terrain.bounds()
@@ -264,6 +272,35 @@ func _spawn_point(d: Dictionary, side: String) -> Vector3:
 		if main.walkable(best):
 			break
 	return best
+
+
+## Window pixel just past the `side` edge of rectangle `vr` (far: its top strip, pushed out along the view later).
+func _edge_px(vr: Rect2, side: String) -> Vector2:
+	match side:
+		"left":
+			return Vector2(vr.position.x - 20.0, vr.position.y + _rng.randf_range(0.3, 0.95) * vr.size.y)
+		"right":
+			return Vector2(vr.end.x + 20.0, vr.position.y + _rng.randf_range(0.3, 0.95) * vr.size.y)
+		"far":
+			return vr.position + Vector2(_rng.randf_range(0.08, 0.92) * vr.size.x, _rng.randf_range(0.0, 0.12) * vr.size.y)
+	return Vector2(vr.position.x + _rng.randf_range(0.12, 0.88) * vr.size.x, vr.end.y + 20.0)
+
+
+## A monitor region touching the window's `side` edge (a random one when several do).
+func _edge_region(regs: Array, side: String) -> Rect2:
+	var keys := []
+	for r: Rect2 in regs:
+		match side:
+			"left": keys.append(r.position.x)
+			"right": keys.append(-r.end.x)
+			"far": keys.append(r.position.y)
+			_: keys.append(-r.end.y)
+	var lo: float = keys.min()
+	var cand := []
+	for i in regs.size():
+		if float(keys[i]) <= lo + 1.0:
+			cand.append(regs[i])
+	return cand[0] if cand.size() == 1 else cand[_rng.randi() % cand.size()]
 
 
 func _spawn(d: Dictionary, side: String) -> void:
@@ -287,7 +324,7 @@ func _spawn(d: Dictionary, side: String) -> void:
 	monsters.append(m)
 	# spawned where it can already be seen (far side at a low pitch): fade in instead of popping up
 	var px: Vector2 = main.to_px(m.global_position + Vector3.UP * _mon_h(d) * 0.5)
-	if not main.cam.is_position_behind(m.global_position) and Rect2(Vector2.ZERO, main.view_size()).has_point(px):
+	if not main.cam.is_position_behind(m.global_position) and main.on_screen(px):
 		_set_actor_alpha(m, 0.0)
 		var tw: Tween = m.create_tween()
 		tw.tween_method(func(a: float): _set_actor_alpha(m, a), 0.0, 1.0, 0.8)
@@ -386,7 +423,8 @@ func _monster_ai(m, delta: float) -> void:
 	var move := goal - mp
 	var speed: float = float(d.get("move_speed", 10.0)) * 25.0 * MU_M
 	var vel := Vector2.ZERO
-	if (dist > reach * 0.9 or move.length() > 0.3) and move.length() > 0.03:
+	var hidden: bool = main.in_dead_area(m.position, mh, mhw)   # spanning: partly in a dead corner, step out of it
+	if (dist > reach * 0.9 or move.length() > 0.3 or hidden) and move.length() > 0.03:
 		vel = move.normalized() * speed
 	# spacing: push apart from the other monsters (and off the hero)
 	var sep := Vector2.ZERO
@@ -569,10 +607,9 @@ func _combat_buff() -> bool:
 ## Monsters the hero may fight: alive and at least partly on screen (the ones still walking in are ignored).
 func _visible_foes() -> Array:
 	var out := []
-	var vp := Rect2(Vector2.ZERO, main.view_size()).grow(-20.0)
 	for m in alive():
 		var c: Vector3 = m.global_position + Vector3.UP * minf(m.height_m() * 0.5, 1.2)
-		if not main.cam.is_position_behind(c) and vp.has_point(main.to_px(c)) \
+		if not main.cam.is_position_behind(c) and main.on_screen(main.to_px(c), -20.0) \
 				and c.distance_to(main.cam.global_position) < main.max_dist:
 			out.append(m)
 	return out

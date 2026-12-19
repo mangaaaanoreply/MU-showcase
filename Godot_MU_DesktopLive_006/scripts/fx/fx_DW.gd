@@ -114,8 +114,11 @@ func _sprite(tex: String, o: Dictionary, quad := Vector2.ONE, sub := false) -> D
 	return _swap(lib.spawn_sprite(tex, o), "spr_sub" if sub else "spr_add", {"quad": quad})
 
 
+## Additive beams go through FxLib's per-texture batch (same "beam_add" look: colour clamped to 0..1).
 func _beam(tex: String, o: Dictionary, sub := false) -> Dictionary:
-	return _swap(lib.spawn_beam(tex, o), "beam_sub" if sub else "beam_add")
+	if not sub:
+		return lib.spawn_batch_beam(tex, o, true)
+	return _swap(lib.spawn_beam(tex, o), "beam_sub")
 
 
 func _model(name: String, o: Dictionary, kind := "add") -> Dictionary:

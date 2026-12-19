@@ -26,6 +26,8 @@ static func dense(n: int) -> int:
 static func dense_p(p: float) -> float:
 	return minf(1.0, p * density)
 
+## CPU time spent in _process of every FxLib, usec (test: showcase --print_perf reads / resets it).
+static var prof_usec := 0
 var paused := false
 var objects: Array = []          # Array[Dictionary]
 var timers: Array = []           # [[ticks_left, Callable]]
@@ -44,6 +46,23 @@ var rng := RandomNumberGenerator.new()
 ## sprite, for effects that spawn thousands of tiny flares (Nova's charge). tex name -> {mmi, mm, objs, buf, cap}
 var _batches := {}
 var _batch_dirty := false
+## Batched beams (spawn_batch_beam): every beam of one texture in one mesh rebuilt per tick, instead of a node,
+## an ImmediateMesh and a material per beam (Infinity Arrow keeps ~360 joints alive). tex name -> {mi, mesh, objs}
+var _beam_batches := {}
+var _beam_dirty := false
+static var _batch_beam_shaders := {}   # clamped colour (bool) -> Shader
+const _BATCH_BEAM := """shader_type spatial;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled;
+uniform sampler2D tex : source_color, filter_linear, repeat_enable;
+varying vec3 v_col;
+void vertex() {
+	v_col = CUSTOM0.rgb;
+}
+void fragment() {
+	ALPHA = 0.0;
+	ALBEDO = texture(tex, UV).rgb * %s;
+}
+"""
 var _cam_xf := Transform3D()
 static var _batch_shader: Shader
 const _BATCH_SPR := """shader_type spatial;
@@ -197,6 +216,176 @@ func spawn_batch_sprite(tex_name: String, o: Dictionary) -> Dictionary:
 	return o
 
 
+## Beam (spawn_beam's look: texture stretched along o.points, o.width wide, facing the camera, colour Light * Alpha,
+## additive) drawn in one shared per-texture mesh. No node or material of its own (o["node"] null, o["mats"] empty);
+## o.points / light / alpha / width / tex_len / uv_scroll / uv_off are read each tick. clamp_light: the colour is
+## clamped to 0..1 (the DW / monster "beam_add" look). o.quads (PackedVector3Array, 4 points per quad: near edge
+## 0/1, far edge 0/1) replaces the camera-facing strip with fixed quads, U o.quad_u.x at the near edge and .y at
+## the far one (the _strip quads of fx_MG joints).
+func spawn_batch_beam(tex_name: String, o: Dictionary, clamp_light := false) -> Dictionary:
+	o = _defaults(o)
+	o["kind"] = "bbeam"
+	o["node"] = null
+	o["mats"] = []
+	var key := tex_name + ("|clamp" if clamp_light else "")
+	var b: Dictionary = _beam_batches.get(key, {})
+	if b.is_empty():
+		var mi := MeshInstance3D.new()
+		mi.mesh = ArrayMesh.new()
+		mi.custom_aabb = AABB(Vector3.ONE * -100000.0, Vector3.ONE * 200000.0)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := ShaderMaterial.new()
+		m.shader = batch_beam_shader(clamp_light)
+		m.set_shader_parameter("tex", texture(tex_name))
+		m.render_priority = 4
+		mi.material_override = m
+		add_child(mi)
+		b = {"mi": mi, "objs": []}
+		_beam_batches[key] = b
+	b["objs"].append(o)
+	objects.append(o)
+	_beam_dirty = true
+	return o
+
+
+static func batch_beam_shader(clamp_light := false) -> Shader:
+	if not _batch_beam_shaders.has(clamp_light):
+		var sh := Shader.new()
+		sh.code = MuGamma.patch(_BATCH_BEAM % ("clamp(v_col, 0.0, 1.0)" if clamp_light else "v_col"))
+		_batch_beam_shaders[clamp_light] = sh
+	return _batch_beam_shaders[clamp_light]
+
+
+## Re-meshes every beam batch: per beam the triangle strip _draw_beam builds, as indexed triangles, with its colour
+## and UV offset per vertex.
+func _flush_beams() -> void:
+	_beam_dirty = false
+	var cam := get_viewport().get_camera_3d()
+	var eye := global_transform.affine_inverse() * cam.global_position if cam else Vector3(0, -1000, 100)
+	var eye_ok := eye.is_finite()
+	for k in _beam_batches:
+		var b: Dictionary = _beam_batches[k]
+		var live: Array = []
+		for o in b["objs"]:
+			if o["life"] > 0:
+				live.append(o)
+		b["objs"] = live
+		var mesh: ArrayMesh = (b["mi"] as MeshInstance3D).mesh
+		mesh.clear_surfaces()
+		if live.is_empty() or not eye_ok:
+			continue
+		var use: Array = []         # drawable beams, and how many vertices / indices they make
+		var nv := 0
+		var ni := 0
+		for o in live:
+			var qv = o.get("quads")
+			if qv != null:
+				var okq: bool = qv.size() >= 4
+				for p in qv:
+					if not p.is_finite():
+						okq = false
+						break
+				if okq:
+					use.append(o)
+					nv += qv.size() / 4 * 4
+					ni += qv.size() / 4 * 6
+				continue
+			var pts: PackedVector3Array = o.get("points", PackedVector3Array())
+			if pts.size() < 2 or not is_finite(float(o["width"])):
+				continue
+			var ok := true
+			for p in pts:   # never hand NaN / INF vertices to the GPU (as _draw_beam)
+				if not p.is_finite():
+					ok = false
+					break
+			if ok:
+				use.append(o)
+				nv += pts.size() * 2
+				ni += (pts.size() - 1) * 6
+		var verts := PackedVector3Array()
+		var uvs := PackedVector2Array()
+		var cols := PackedFloat32Array()
+		var idx := PackedInt32Array()
+		verts.resize(nv)
+		uvs.resize(nv)
+		cols.resize(nv * 4)
+		idx.resize(ni)
+		var vi := 0
+		var ii := 0
+		for o in use:
+			var c: Color = o["light"]
+			var a := float(o["alpha"])
+			var r := c.r * a
+			var g := c.g * a
+			var bl := c.b * a
+			if o.has("quads"):   # fixed quads: two triangles each, as _strip (near 0, near 1, far 1 / near 0, far 1, far 0)
+				var qv: PackedVector3Array = o["quads"]
+				var qu: Vector2 = o.get("quad_u", Vector2(0, 1))
+				for q in qv.size() / 4:
+					for j in 4:
+						verts[vi + j] = qv[q * 4 + j]
+						uvs[vi + j] = Vector2(qu.x if j < 2 else qu.y, float(j & 1))
+						var ck := (vi + j) * 4
+						cols[ck] = r
+						cols[ck + 1] = g
+						cols[ck + 2] = bl
+						cols[ck + 3] = 1.0
+					idx[ii] = vi
+					idx[ii + 1] = vi + 1
+					idx[ii + 2] = vi + 3
+					idx[ii + 3] = vi
+					idx[ii + 4] = vi + 3
+					idx[ii + 5] = vi + 2
+					ii += 6
+					vi += 4
+				continue
+			var pts: PackedVector3Array = o["points"]
+			var n := pts.size()
+			var w: float = float(o["width"]) * 0.5
+			var uv0 := Vector2.ZERO
+			if o["uv_scroll"] != 0.0 or o.has("uv_off"):
+				uv0 = o.get("uv_off", Vector2(0, o["age"] * o["uv_scroll"]))
+			var tl := maxf(1.0, float(o.get("tex_len", 200.0)))
+			var total := 0.0
+			for i in n:
+				var d := (pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]).normalized()
+				var side := d.cross((eye - pts[i]).normalized()).normalized() * w
+				var v := total / tl
+				verts[vi] = pts[i] - side
+				verts[vi + 1] = pts[i] + side
+				uvs[vi] = uv0 + Vector2(v, 0)
+				uvs[vi + 1] = uv0 + Vector2(v, 1)
+				var ci := vi * 4
+				cols[ci] = r
+				cols[ci + 1] = g
+				cols[ci + 2] = bl
+				cols[ci + 3] = 1.0
+				cols[ci + 4] = r
+				cols[ci + 5] = g
+				cols[ci + 6] = bl
+				cols[ci + 7] = 1.0
+				if i + 1 < n:
+					total += pts[i].distance_to(pts[i + 1])
+					idx[ii] = vi
+					idx[ii + 1] = vi + 1
+					idx[ii + 2] = vi + 2
+					idx[ii + 3] = vi + 1
+					idx[ii + 4] = vi + 3
+					idx[ii + 5] = vi + 2
+					ii += 6
+				vi += 2
+		if idx.is_empty():
+			continue
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = verts
+		arr[Mesh.ARRAY_TEX_UV] = uvs
+		arr[Mesh.ARRAY_CUSTOM0] = cols
+		arr[Mesh.ARRAY_INDEX] = idx
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {},
+			Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+
+
 static func batch_shader() -> Shader:
 	if _batch_shader == null:
 		_batch_shader = Shader.new()
@@ -207,7 +396,7 @@ static func batch_shader() -> Shader:
 ## Every shader FxLib draws with (FxWarm compiles them before the first cast).
 static func warm_shaders() -> Array:
 	return [preload("res://shaders/mu_fx_sprite.gdshader"), preload("res://shaders/mu_fx_model.gdshader"),
-		preload("res://shaders/mu_fx_model_normal.gdshader"), batch_shader()]
+		preload("res://shaders/mu_fx_model_normal.gdshader"), batch_shader(), batch_beam_shader(), batch_beam_shader(true)]
 
 
 func _flush_batches() -> void:
@@ -306,6 +495,9 @@ func clear() -> void:
 	for k in _batches:
 		_batches[k]["objs"] = []
 	_batch_dirty = true
+	for k in _beam_batches:
+		_beam_batches[k]["objs"] = []
+	_beam_dirty = true
 	timers.clear()
 	tick_hooks.clear()
 
@@ -328,6 +520,12 @@ static func forward(a: Vector3, speed: float) -> Vector3:
 func _process(delta: float) -> void:
 	if paused:
 		return
+	var t0 := Time.get_ticks_usec()
+	_process_fx(delta)
+	prof_usec += Time.get_ticks_usec() - t0
+
+
+func _process_fx(delta: float) -> void:
 	_acc += delta
 	var ticked := false
 	while _acc >= TICK:
@@ -335,17 +533,21 @@ func _process(delta: float) -> void:
 		_tick()
 		ticked = true
 		_batch_dirty = true
+		_beam_dirty = true
 	# object state only changes on ticks (spawns apply themselves), so re-apply only then; beams are re-meshed
 	# every frame while the camera moves, so they keep facing it
 	var cam := get_viewport().get_camera_3d()
 	var cam_xf := cam.global_transform if cam else Transform3D()
 	var cam_moved := cam_xf != _cam_xf
 	_cam_xf = cam_xf
-	for o in objects:
-		if o["node"] != null and (ticked or (cam_moved and o["kind"] == "beam")):
-			_apply(o)
+	if ticked or cam_moved:
+		for o in objects:
+			if o["node"] != null and (ticked or o["kind"] == "beam"):
+				_apply(o)
 	if _batch_dirty and not _batches.is_empty():   # batched sprites only move on ticks
 		_flush_batches()
+	if (_beam_dirty or cam_moved) and not _beam_batches.is_empty():   # batched beams: on ticks and camera moves
+		_flush_beams()
 
 
 ## Run `fn` after `ticks` client ticks (0 = next tick).
@@ -391,25 +593,47 @@ func _tick() -> void:
 	objects = alive
 
 
+## Pushes o's state to its node and materials. A value equal to the one set last time is not set again (most
+## objects keep their colour / size / place for many ticks); new or swapped materials (o.mats) get every value.
 func _apply(o: Dictionary) -> void:
 	var n: Node3D = o["node"]
 	var c: Color = o["light"]
 	var normal: bool = o.get("blend", "add") == "normal"
 	var col := Vector3(c.r, c.g, c.b) * (1.0 if normal else float(o["alpha"]))
-	for m in o["mats"]:
-		m.set_shader_parameter("color", col)
-		if normal:
+	var mats: Array = o["mats"]
+	var fresh: bool = o.get("_am") != mats
+	if fresh:
+		o["_am"] = mats.duplicate()
+	if fresh or o.get("_ac") != col:
+		o["_ac"] = col
+		for m in mats:
+			m.set_shader_parameter("color", col)
+	if normal and (fresh or o.get("_aa") != o["alpha"]):
+		o["_aa"] = o["alpha"]
+		for m in mats:
 			m.set_shader_parameter("alpha", float(o["alpha"]))
-		if o["uv_scroll"] != 0.0 or o.has("uv_off"):
-			m.set_shader_parameter("uv_offset", o.get("uv_off", Vector2(0, o["age"] * o["uv_scroll"])))
+	if o["uv_scroll"] != 0.0 or o.has("uv_off"):
+		var uv: Vector2 = o.get("uv_off", Vector2(0, o["age"] * o["uv_scroll"]))
+		if fresh or o.get("_au") != uv:
+			o["_au"] = uv
+			for m in mats:
+				m.set_shader_parameter("uv_offset", uv)
 	match o["kind"]:
 		"model":
 			n.transform = Transform3D(angle_basis(o["angle"]).scaled(Vector3.ONE * float(o["scale"])), o["pos"])
 		"sprite":
-			n.position = o["pos"]
-			for m in o["mats"]:
-				m.set_shader_parameter("size_m", float(o["tex_w"]) * float(o["scale"]) * 0.01)
-				m.set_shader_parameter("rotation", deg_to_rad(float(o["rotation"])))
+			if fresh or o.get("_ap") != o["pos"]:
+				o["_ap"] = o["pos"]
+				n.position = o["pos"]
+			var sz := float(o["tex_w"]) * float(o["scale"]) * 0.01
+			if fresh or o.get("_as") != sz:
+				o["_as"] = sz
+				for m in mats:
+					m.set_shader_parameter("size_m", sz)
+			if fresh or o.get("_ar") != o["rotation"]:
+				o["_ar"] = o["rotation"]
+				for m in mats:
+					m.set_shader_parameter("rotation", deg_to_rad(float(o["rotation"])))
 		"ground":
 			var s := float(o["scale"])
 			n.transform = Transform3D(Basis(Vector3(0, 0, 1), deg_to_rad(float(o["rotation"]))).scaled(Vector3(s, s, 1)), o["pos"])

@@ -312,6 +312,14 @@ func _spr(tex: String, pos: Vector3, scale: float, col: Vector3, rot := 0.0) -> 
 	b.add(pos, s * b.w, s * b.h, deg_to_rad(rot), col)
 
 
+## _spr with separate width / height scales (an ellipse of a ring sprite, a stretched star).
+func _spr2(tex: String, pos: Vector3, sx: float, sy: float, col: Vector3, rot := 0.0) -> void:
+	var b := _batch(tex)
+	if b == null or b.n >= MAX_SPRITES:
+		return
+	b.add(pos, absf(sx) * _unit * b.w, absf(sy) * _unit * b.h, deg_to_rad(rot), col)
+
+
 ## Direction of the character's MU axes in global space (metres per MU unit): particles move in o->Angle space.
 func _dir(v: Vector3) -> Vector3:
 	return ch.skel.global_basis * v
@@ -556,9 +564,8 @@ func _rot(k := 0.0006) -> float:                       # (WorldTime * k) * 360
 ## Spots of a newer weapon (weapon_looks.json): no client code to port, so each kind is a modest, steady effect:
 ##  glow  soft light breathing (2-3 s); flare  light + rotating Shiny02 cross, twinkling; eye  small flare
 ##  flickering per tick; spark  tiny stars popping off the bone; elec  a lightning flash on some ticks;
-##  wisp  smoke puffs rising off the bone; orb  a sphere of smoke swirling round the bone (cloud64 layers turning
-##  opposite ways in a lightmarks haze, energy02 strands, a pink ShockWave rim; Imperial Wizard Staff head, video
-##  TOESveUg3SA). size scales the sprite (light / flare / cloud64 are 64 px: 1.0 = 64 MU units).
+##  wisp  smoke puffs rising off the bone; orb  a bounded violet ball of swirling smoke, rings and a white star
+##  (_orb, Imperial Wizard Staff head). size scales the sprite (light / flare / cloud64 are 64 px: 1.0 = 64 MU units).
 func _auto() -> void:
 	var t := _wt * 0.001
 	for i in _spots.size():
@@ -589,13 +596,33 @@ func _auto() -> void:
 				if _ri(2) == 0:
 					_part("wisp", pos, c, sz)
 			"orb":
-				var f := 0.9 + 0.1 * sin(t * 2.3 + ph)
-				_spr("lightmarks", pos, sz * 0.9, c * f)
-				_spr("cloud64", pos, sz * 1.05, c * f, t * 50.0 + ph * 30.0)
-				_spr("cloud64", pos, sz * 0.9, c * f, 120.0 - t * 70.0)
-				_spr("cloud64", pos, sz * 0.7, c * f, 240.0 + t * 90.0)
-				_spr("energy02", pos, sz, (c + Vector3(0.45, 0.25, 0.0)) * 0.6, t * 110.0)
-				_spr("ShockWave", pos, sz * 0.5, (c + Vector3(0.35, 0.2, 0.0)) * 0.55 * f, t * 30.0)
+				_orb(pos, c, sz, t, ph)
+
+
+## The Imperial Wizard Staff sphere (video TOESveUg3SA 25-35 s): a clearly bounded translucent violet ball, not a
+## haze. Deep violet cloud64 body turning both ways over a lightmarks fill, a sharp Magic_Ground1 shell over a
+## soft ShockWave rim, three Magic_Ground1 rings spinning round tilted axes (ellipses |cos| wide) as the bright
+## swirl streaks, energy02 strands and a white shiny05 star stretched sideways at the core. sz 1.0 = 64 MU across.
+func _orb(pos: Vector3, c: Vector3, sz: float, t: float, ph: float) -> void:
+	var f := 0.93 + 0.07 * sin(t * 2.3 + ph)
+	var d := 64.0 * sz * f                       # ball diameter, MU
+	var rim := c + Vector3(0.2, 0.18, 0.0)       # lavender of the shell and streaks
+	_spr("lightmarks", pos, d / 128.0 * 0.9, c)
+	_spr("cloud64", pos, d / 64.0 * 0.97, c, t * 50.0 + ph * 30.0)
+	_spr("cloud64", pos, d / 64.0 * 0.9, c, 180.0 - t * 40.0)
+	_spr("cloud64", pos, d / 64.0 * 0.8, c, 120.0 - t * 70.0)
+	_spr("cloud64", pos, d / 64.0 * 0.6, c * 0.8, 240.0 + t * 90.0)
+	_spr("ShockWave", pos, d / 128.0 * 1.1, c * 0.6, t * 30.0)
+	_spr("Magic_Ground1", pos, d / 128.0 * 1.04, rim * 0.55)
+	for k in 3:
+		var a := t * (1.3 + 0.4 * float(k)) + float(k) * 2.1 + ph
+		var w := d / 128.0 * 0.92
+		_spr2("Magic_Ground1", pos, w * maxf(absf(cos(a)), 0.06), w, rim * 0.6, float(k) * 62.0 + 25.0 + t * 12.0)
+	_spr("energy02", pos, d / 64.0 * 0.9, rim * 0.75, t * 110.0)
+	var s := d / 64.0 * (0.85 + 0.1 * sin(t * 3.1 + ph))
+	_spr2("shiny05", pos, s * 1.5, s * 0.65, Vector3(1.0, 0.95, 1.0))
+	_spr2("shiny05", pos, s * 0.8, s * 0.45, Vector3(1.0, 0.95, 1.0))
+	_spr("light", pos, d / 64.0 * 0.35, Vector3(0.6, 0.5, 0.9))
 
 
 # ---------------------------------------------------------------------------------------------- weapons

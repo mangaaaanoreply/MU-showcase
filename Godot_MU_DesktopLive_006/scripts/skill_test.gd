@@ -183,8 +183,10 @@ func _process(delta: float) -> void:
 		for c in fx_root.get_children():
 			if c is FxLib:
 				n += c.objects.size()
-		print("perf t=%.2f ms=%.1f objs=%d weapon_fx_ms=%.3f" % [_t, delta * 1000.0, n, MuWeaponFx.prof_usec / 1000.0])
+		print("perf t=%.2f ms=%.1f objs=%d weapon_fx_ms=%.3f fx_ms=%.3f draws=%d" % [_t, delta * 1000.0, n, MuWeaponFx.prof_usec / 1000.0,
+			FxLib.prof_usec / 1000.0, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
 		MuWeaponFx.prof_usec = 0
+		FxLib.prof_usec = 0
 	if ch.action_id >= 0 and not ch.action_loop and ch.action_t >= ch.action_duration(ch.action_id):
 		ch.play_idle()
 	for c in fx_root.get_children():

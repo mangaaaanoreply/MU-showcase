@@ -19,6 +19,8 @@ const MAIN_THREAD := ["res://scripts/fx/fx_monsters.gd"]
 
 ## Scripts loaded here stay referenced, so a cast never compiles them again.
 static var _scripts := {}
+## A frame the warm-up leaves alone (Engine.get_process_frames()): the showcase builds a character in it.
+static var quiet_frame := -1
 
 var classes: Array = []         # fx_<key>.gd files to warm: class keys and "monsters"
 var _worst := 0.0               # --print_warm: longest frame while warming (s)
@@ -80,7 +82,7 @@ func _run() -> void:
 				_scripts[path] = scr
 				queue.append_array(_script_shaders(scr))
 		var n := 0
-		while not queue.is_empty() and n < SHADERS_PER_FRAME:
+		while not queue.is_empty() and n < SHADERS_PER_FRAME and Engine.get_process_frames() != quiet_frame:
 			var sh: Shader = queue.pop_front()
 			if sh == null or sh in shaders:
 				continue
@@ -116,6 +118,11 @@ func _run() -> void:
 	var t0 := Time.get_ticks_usec()
 	var held := 0
 	for job in names.size() + models.size():
+		while Engine.get_process_frames() == quiet_frame:
+			if not await _next_frame():
+				lib.free()
+				return
+			t0 = Time.get_ticks_usec()
 		if job < names.size():
 			lib.texture(names[job])
 		else:
@@ -152,7 +159,8 @@ func _next_frame() -> bool:
 
 
 ## One tiny mesh per vertex layout the effects draw with: QuadMesh (sprites, ground), an effect-model ArrayMesh
-## (position, normal, UV) and ImmediateMesh ribbons with UV, with and without vertex colour.
+## (position, normal, UV), a batched-beam ArrayMesh (UV, CUSTOM0) and ImmediateMesh ribbons with UV, with and
+## without vertex colour.
 func _meshes() -> Array:
 	var q := QuadMesh.new()
 	q.size = Vector2(0.001, 0.001)
@@ -164,7 +172,16 @@ func _meshes() -> Array:
 	arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2])
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	var out: Array = [q, am]
+	var bm := ArrayMesh.new()   # FxLib batched beams: position, UV, float colour in CUSTOM0
+	var arr2 := []
+	arr2.resize(Mesh.ARRAY_MAX)
+	arr2[Mesh.ARRAY_VERTEX] = arr[Mesh.ARRAY_VERTEX]
+	arr2[Mesh.ARRAY_TEX_UV] = arr[Mesh.ARRAY_TEX_UV]
+	arr2[Mesh.ARRAY_CUSTOM0] = PackedFloat32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1])
+	arr2[Mesh.ARRAY_INDEX] = arr[Mesh.ARRAY_INDEX]
+	bm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr2, [], {},
+		Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	var out: Array = [q, am, bm]
 	for colour in [false, true]:
 		var im := ImmediateMesh.new()
 		im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
