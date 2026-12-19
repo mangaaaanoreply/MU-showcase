@@ -42,6 +42,7 @@ var d := {
 	"showcase_classes": ["DW", "DK", "ELF", "DL", "MG"],   # showcase: the classes shown, left to right (at least one)
 	"showcase_sync": 10,     # showcase: % of the turns that are a synchronized moment (all at once), 0 = never
 	"showcase_sync_kind": "both",   # ... what they do together: "both", "emote" (same emote) or "skill" (skills)
+	"showcase_formation": "v",   # showcase: the row's formation, pet_showcase.FORMATIONS (v, inv_v, m, w, o, pentagon, line)
 	"ui_opacity": 0.85,      # settings window background opacity, 0.3..1 (1 = opaque)
 	"equip": {},             # class -> {slot: item id or ""}
 	"levels": {},            # class -> {slot: 0..15}

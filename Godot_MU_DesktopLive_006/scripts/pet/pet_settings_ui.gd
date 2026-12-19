@@ -25,6 +25,7 @@ var nums := {}               # setting key -> {"sl": HSlider (optional), "sp": S
 var checks := {}             # setting key -> CheckBox
 var mode_opt: OptionButton
 var sc_box: VBoxContainer    # rows of setting showcase_classes
+var form_opt: OptionButton   # setting showcase_formation (its items' metadata: the keys)
 var _sc_order: Array = []    # every class in the order its row is listed (the chosen ones first)
 var _bg: StyleBoxFlat        # window background: alpha = ui_opacity
 var _card: StyleBoxFlat      # section cards
@@ -465,6 +466,10 @@ func _on_setting(k: String) -> void:
 		mode_opt.select(1 if bool(S.d["scenery"]) else 0)
 	if k == "showcase_classes":
 		_fill_showcase_classes()
+	if k == "showcase_formation" and is_instance_valid(form_opt):
+		for i in form_opt.item_count:
+			if String(form_opt.get_item_metadata(i)) == String(S.d["showcase_formation"]):
+				form_opt.select(i)
 	if nums.has(k):
 		var n: Dictionary = nums[k]
 		var v := float(S.d[k]) * float(n["div"])
@@ -747,6 +752,19 @@ func _tab_world() -> void:
 	sc_box.add_theme_constant_override("separation", int(6 * ui_scale))
 	sa.add_child(sc_box)
 	_fill_showcase_classes()
+	var hf := _row(sa, "Đội hình")
+	var form := _item_list()
+	form_opt = form
+	form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var forms := [["v", "Chữ V (mặc định)"], ["inv_v", "Chữ V ngược"], ["m", "Chữ M"], ["w", "Chữ W"], ["o", "Chữ O"], ["pentagon", "Ngũ giác đều"], ["line", "Hàng ngang"]]
+	var cur_form := String(S.d.get("showcase_formation", "v"))
+	for i in forms.size():
+		form.add_item(forms[i][1])
+		form.set_item_metadata(i, forms[i][0])
+		if cur_form == forms[i][0]:
+			form.select(i)
+	form.item_selected.connect(func(i: int): S.set_v("showcase_formation", forms[i][0]))
+	hf.add_child(form)
 	_num(sa, "Tỷ lệ đồng diễn", "showcase_sync", 0, 100, 1, "%")
 	var hk := _row(sa, "Đồng diễn")
 	var kind := _item_list()
@@ -761,6 +779,7 @@ func _tab_world() -> void:
 	_note(sa, "• Dạo chơi: nhân vật đi dạo từ điểm này sang điểm khác, thỉnh thoảng sang bản đồ khác.")
 	_note(sa, "• Thu phóng trưng bày: 100% = cả hàng vừa khít màn hình; lớn hơn thì nhân vật to hơn, hai đầu hàng có thể ra ngoài màn hình. Lăn chuột (điện thoại: chụm hai ngón) trên nhân vật cũng chỉnh được.")
 	_note(sa, "• Nhân vật trưng bày: đánh dấu những nhân vật muốn xem (ít nhất một), ▲ / ▼ đổi thứ tự từ trái sang phải.")
+	_note(sa, "• Đội hình: cách các nhân vật trưng bày đứng. Chữ V, V ngược, M, W: giữ khoảng cách như hàng ngang, người đứng sau lùi ra sau (trên màn hình cao hơn) theo góc nghiêng camera; chữ O và ngũ giác đều: đứng thành vòng, đủ rộng để người phía sau vẫn lộ đầu và thân trên. Ít nhân vật hơn thì đội hình tự thu gọn.")
 	_note(sa, "• Tỷ lệ đồng diễn: phần trăm số lượt mà tất cả nhân vật cùng lúc làm chung một biểu cảm (hay gặp nhất là /rush, rồi /hello /hi /welcome) hoặc cùng tung kỹ năng; 0% = không bao giờ. Cùng tung kỹ năng tối đa mỗi 30 giây một lần vì nặng máy. Nhân vật đang cưỡi thú không làm biểu cảm (như trong game) nên sẽ buff.")
 
 

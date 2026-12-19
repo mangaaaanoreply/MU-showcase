@@ -76,6 +76,26 @@ const FIT_SKIP := ["meteor_storm", "hellfire", "strike_of_destruction"]
 const MAKE_MS := 10.0           # the row's build: a character's items go on in the next frame past this many ms ...
 const MEASURE_MS := 12.0        # ... and its measuring past these (_measure spread over frames)
 const TARGET_FWD := 250.0       # MU units ahead (towards the viewer) of the invisible target of an attack skill
+## Formations (setting showcase_formation, _place_formation): the row's feet on the ground, x along the window's right,
+## depth away from the viewer (on screen: higher up). Letters as read on screen: "v" the middle character nearest the
+## viewer and both arms going back, "inv_v" (Λ) the middle furthest back, "m" / "w" two arms each, "o" a ring (an
+## ellipse wider than deep, evenly spaced, a pair in front), "pentagon" a regular polygon with a corner towards the
+## viewer, "line" the plain row. The letters keep the line's sideways spacing (no one hides a neighbour) and step
+## back by a depth computed from the camera pitch; the rings are made just large enough that everyone stays visible.
+const FORMATIONS := ["v", "inv_v", "m", "w", "o", "pentagon", "line"]
+const FORMATION_DEFAULT := "v"
+const RISE_FRAC := 0.3          # letters: one step back lifts the feet on screen by this share of the mean stance height
+const ARM_MIN := 15.0           # letters: arm angle on the ground from the row line, degrees, at least (steep camera) ...
+const ARM_MAX := 45.0           # ... and at most (low camera: a deep formation shrinks the back characters a lot)
+const O_SCREEN := 0.6           # "o": depth / width of its ellipse in the window (a flat O; a regular pentagon: ~0.95 x sin pitch)
+const O_ASPECT_MIN := 0.75      # ... from a ground ellipse this many times as deep as wide at least (steep camera) ...
+const O_ASPECT_MAX := 1.2       # ... and at most (low camera: deeper, the back one gets tiny in perspective)
+const CORE_HW := 0.35           # metres: half the width of a character's head and upper body ...
+const CORE_LO := 0.95           # ... from this height above the feet ...
+const CORE_HI := 1.95           # ... up to the top of the head (pet_main.CHAR_H_M 1.9 plus a helmet)
+const CORE_COVER := 0.2         # rings: share of a back character's head / upper body nearer stance boxes may cover ...
+const BOX_COVER := 0.5          # ... and of its whole stance box (its wings stay mostly visible)
+const RING_CLEAR := 1.2         # rings: metres between two characters' feet at least
 ## The attack skills each class shows (skill keys of its catalog): picked by eye in the showcase for big, readable
 ## effects that need no monster and stay near the row (left out: Evil Spirit / Chaotic Diseier / Decay / Soul Seeker
 ## look like dark smudges without a target, Aqua Beam / Twister / most arrows shoot off the screen at the viewer,
@@ -136,6 +156,11 @@ var _keys: Array = []
 var _nofit: Array = []          # per order index: action ids of FIT_SKIP skills (no live reach check while they play)
 var _view := Basis()
 var _offs: Array = []           # per order index: feet offset along the row (metres; the row's boxes centred on 0)
+var _deps: Array = []           # per order index: feet offset away from the viewer (metres, the nearest at 0; formation)
+var _form_note := ""            # --print_fit: how the formation was laid out
+var _ring_dist := INF           # rings: camera distance for the perspective of _hidden (INF: orthographic, layout's 1st pass)
+var _sym := false               # a symmetric formation (all but "line"): its axis (x = 0) stands at the window centre
+var _axis_c := Vector3.ZERO     # ground point of that axis in the last _row_at (offset 0, depth 0)
 var _watch := 0.0
 var _remeasure_t := 0.0        # > 0: seconds until the boxes are measured again for a new camera pitch
 var _watch_i := 0
@@ -926,6 +951,11 @@ func _row_offsets() -> Array:
 		var a: AABB = stance[i - 1]
 		var b: AABB = stance[i]
 		x.append(float(x[i - 1]) + maxf(STEP_MIN, a.end.x - b.position.x + gap))
+	return _centred(x)
+
+
+## Sideways feet offsets x shifted so that the union of the reach boxes is centred on 0.
+func _centred(x: Array) -> Array:
 	var lo := INF
 	var hi := -INF
 	for i in order.size():
@@ -934,6 +964,207 @@ func _row_offsets() -> Array:
 	for i in order.size():
 		x[i] = float(x[i]) - (lo + hi) * 0.5
 	return x
+
+
+## Sideways feet offsets of a symmetric formation, mirror-symmetric about its axis x = 0 (the middle character, or
+## the middle of the middle pair): the step between ranks k and k + 1 from the centre is the larger of the two the
+## line needs there on the left and on the right (stance boxes, GAP), so the shape is symmetric on the ground.
+func _sym_offsets() -> Array:
+	var n := order.size()
+	var gap := GAP_MOBILE if main.mobile else GAP
+	var st := []
+	for i in range(1, n):
+		var a: AABB = stance[i - 1]
+		var b: AABB = stance[i]
+		st.append(maxf(STEP_MIN, a.end.x - b.position.x + gap))
+	var x := [0.0]
+	for i in range(n - 1):
+		x.append(float(x[i]) + maxf(float(st[i]), float(st[n - 2 - i])))
+	var mid := (float(x[0]) + float(x[n - 1])) * 0.5
+	for i in n:
+		x[i] = float(x[i]) - mid
+	return x
+
+
+## Setting showcase_formation (FORMATION_DEFAULT when missing or unknown).
+func formation() -> String:
+	var f := String(main.S.d.get("showcase_formation", FORMATION_DEFAULT))
+	return f if FORMATIONS.has(f) else FORMATION_DEFAULT
+
+
+## Window metres up per metre of depth (sin of the camera pitch) and per metre of height (its cos).
+func _rise_per_m() -> Vector2:
+	var cb: Basis = main.cam.global_transform.basis
+	return Vector2(maxf(0.05, cb.y.dot(_row_axes()[1])), cb.y.y)
+
+
+## Feet offsets of the chosen formation: _offs sideways (centred as the line), _deps in depth (the nearest at 0).
+## Letters: the line's sideways steps, and a step back of depth d chosen on screen: it lifts the feet by RISE_FRAC of
+## the mean stance height (clearly higher, yet the formation adds little height to fit: two steps of the V add about
+## one character height), d = rise / sin(pitch); the arm angle atan(d / mean step) is kept within ARM_MIN..ARM_MAX
+## (a low camera would otherwise put the back characters far away and small). The outer strokes of M and W rise one
+## step like the V's arms, their middle half a step. 4 characters: V / Λ with two at the point, M / W a zigzag;
+## 2: the second half a step behind the first; 1: just stands. Rings (3+ characters): _place_ring.
+func _place_formation() -> void:
+	var n := order.size()
+	var f := formation()
+	_offs = _row_offsets()
+	_deps = []
+	_deps.resize(n)
+	_deps.fill(0.0)
+	_form_note = "line"
+	_sym = f != "line"
+	if not _sym:
+		return
+	_offs = _sym_offsets()
+	if n < 2:
+		return
+	var rise := _rise_per_m()
+	if (f == "o" or f == "pentagon") and n >= 3:
+		_place_ring(f, n, rise)
+		return
+	var c := (n - 1) * 0.5
+	var pat := []
+	for i in n:
+		var v := absf(i - c)                    # V: depth grows with the distance from the middle
+		if n == 2:
+			v = 0.5 if (i == 0) == (f == "inv_v" or f == "w") else 0.0
+		elif f == "inv_v":
+			v = c - v
+		elif f == "m" or f == "w":
+			v = [0.0, 1.0, 0.5, 1.0, 0.0][i] if n == 5 else float(i % 2)   # M; W is its mirror in depth
+			if f == "w":
+				v = 1.0 - v
+		pat.append(v)
+	var lo: float = pat.min()
+	var hs := 0.0
+	for i in n:
+		hs += (stance[i] as AABB).size.y
+	hs /= n
+	var step := (float(_offs[n - 1]) - float(_offs[0])) / (n - 1)   # mean sideways step (_sym_offsets)
+	var d := RISE_FRAC * hs / rise.x
+	var arm := clampf(rad_to_deg(atan2(d, step)), ARM_MIN, ARM_MAX)
+	d = step * tan(deg_to_rad(arm))
+	for i in n:
+		_deps[i] = (float(pat[i]) - lo) * d
+	_form_note = "%s step back %.2f m per %.2f m sideways: arm %.1f deg on the ground, %.1f deg in the window (feet %.2f m higher, stance height %.2f m), hidden %.2f" % [
+		f, d, step, arm, rad_to_deg(atan2(d * rise.x, step)), d * rise.x, hs, _hidden(_offs, _deps, rise)]
+
+
+## Rings: the unit shape (_ring_shape) scaled from the size where two feet are RING_CLEAR apart up by 3 % steps until
+## every character further back shows its head and upper body (at most CORE_COVER of it behind nearer characters'
+## stance boxes, in the window) and most of its stance box (BOX_COVER): as small as it can be while nobody hides.
+## Perspective (_ring_dist, from layout's first fit) shrinks the back characters towards the window centre, so a low
+## camera needs a larger ring. A ring never gets wider than the line's feet (its size where the least is hidden then).
+func _place_ring(f: String, n: int, rise: Vector2) -> void:
+	var asp := clampf(O_SCREEN / rise.x, O_ASPECT_MIN, O_ASPECT_MAX)
+	var u := _ring_shape(f, n, asp)
+	var ux := 0.0
+	for p: Vector2 in u:
+		ux = maxf(ux, absf(p.x))
+	var s_max := (float(_offs[n - 1]) - float(_offs[0])) / (2.0 * ux)   # _offs: still the letters' (_sym_offsets)
+	var dmin := INF
+	for i in n:
+		for j in range(i + 1, n):
+			dmin = minf(dmin, (u[i] as Vector2).distance_to(u[j]))
+	var s0 := RING_CLEAR / maxf(dmin, 0.01)
+	var s := s0
+	var hid := INF
+	for k in 120:
+		var t := s0 * pow(1.03, k)
+		if k > 0 and t > s_max:
+			break
+		var xs := []
+		var ds := []
+		for p: Vector2 in u:
+			xs.append(p.x * t)
+			ds.append(p.y * t)
+		var h := _hidden(xs, ds, rise, _ring_dist)
+		if h <= 1.0 or h < hid - 0.02:   # visible enough; else the smallest of about the least hidden sizes
+			hid = h
+			s = t
+		if h <= 1.0:
+			break
+	var x := []
+	var dp := []
+	for p: Vector2 in u:
+		x.append(p.x * s)
+		dp.append(p.y * s)
+	var lo: float = dp.min()
+	for i in n:
+		_deps[i] = float(dp[i]) - lo
+	_offs = x                   # the shape is symmetric about x = 0 (its front corner / pair centred)
+	_form_note = "%s size %.2f m (%s), width %.2f m, depth %.2f m, hidden %.2f (cap %.2f m%s)" % [f, s, "circumradius" if f == "pentagon" else "half width, depth / width %.2f" % asp,
+		float(x.max()) - float(x.min()), float(dp.max()) - lo, hid, s_max, ", perspective %.1f m" % _ring_dist if is_finite(_ring_dist) else ""]
+
+
+## Unit ring for n characters, [x, depth] left to right (an order index each). "pentagon": the regular n-gon of
+## circumradius 1 with a corner nearest the viewer. "o": n points evenly spaced (equal arc length) on the ellipse of
+## half width 1 and half depth asp; odd n: one at the back, so a pair stands in front (a flat front, unlike the
+## pentagon's corner); even n: a pair at the back and a pair in front (mirror-symmetric; _place_ring makes it large
+## enough that the back pair shows above the front one).
+static func _ring_shape(f: String, n: int, asp: float) -> Array:
+	var pts := []
+	if f == "pentagon":
+		for k in n:
+			var a := TAU * k / n
+			pts.append(Vector2(sin(a), -cos(a)))
+	else:
+		const M := 360
+		var cum := [0.0]            # arc length from t = 0 (the point nearest the viewer)
+		var prev := Vector2(0.0, -asp)
+		for k in range(1, M + 1):
+			var t := TAU * k / M
+			var p := Vector2(sin(t), -asp * cos(t))
+			cum.append(float(cum[k - 1]) + p.distance_to(prev))
+			prev = p
+		var total: float = cum[M]
+		var start := 0.5 + (0.0 if n % 2 == 1 else 0.5 / n)   # share of the perimeter: 0.5 = the back point
+		for k in n:
+			var l := fmod(total * (start + float(k) / n), total)
+			var j := clampi(cum.bsearch(l), 1, M)
+			var w := (l - float(cum[j - 1])) / maxf(float(cum[j]) - float(cum[j - 1]), 1e-9)
+			var t := TAU * (j - 1 + w) / M
+			pts.append(Vector2(sin(t), -asp * cos(t)))
+	pts.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x - 1e-4 or (absf(a.x - b.x) <= 1e-4 and a.y < b.y))
+	return pts
+
+
+## How hidden the row at feet offsets x (sideways) / dp (depth) would be: for each character, the share of its head
+## and upper body (CORE_*) and of its stance box covered in the window by the stance boxes of nearer characters
+## (rise = _rise_per_m; seen from `dist` metres before the nearest feet, a character further back shrinks towards
+## the window centre; INF: orthographic), over CORE_COVER / BOX_COVER; the worst one (<= 1: everyone visible enough).
+func _hidden(x: Array, dp: Array, rise: Vector2, dist := INF) -> float:
+	var worst := 0.0
+	var rc := []                # per character: [stance rectangle, head / upper body rectangle] in the window (metres)
+	for i in x.size():
+		var k := 1.0 if is_inf(dist) else dist / (dist + float(dp[i]) * rise.y)
+		var b: AABB = stance[i]
+		var o := Vector2(float(x[i]), float(dp[i]) * rise.x) * k
+		rc.append([Rect2(o + Vector2(b.position.x, b.position.y) * k, Vector2(b.size.x, b.size.y) * k),
+			Rect2(o + Vector2(-CORE_HW, CORE_LO * rise.y) * k, Vector2(CORE_HW * 2.0, (CORE_HI - CORE_LO) * rise.y) * k)])
+	for j in x.size():
+		var fronts := []
+		for i in x.size():
+			if i != j and float(dp[i]) < float(dp[j]) - 0.05:
+				fronts.append(rc[i][0])
+		if not fronts.is_empty():
+			worst = maxf(worst, maxf(_covered(rc[j][1], fronts) / CORE_COVER, _covered(rc[j][0], fronts) / BOX_COVER))
+	return worst
+
+
+## Share of rectangle r inside any of the rectangles `by` (sampled on a grid).
+static func _covered(r: Rect2, by: Array) -> float:
+	const G := 8
+	var hit := 0
+	for a in G:
+		for b in G:
+			var p := r.position + r.size * Vector2((a + 0.5) / G, (b + 0.5) / G)
+			for q: Rect2 in by:
+				if q.has_point(p):
+					hit += 1
+					break
+	return float(hit) / (G * G)
 
 
 ## Window area the row's boxes must stay inside: the whole window, or with the window spanning several monitors
@@ -970,7 +1201,7 @@ func layout() -> void:
 			_keys[i] = ks
 		_view = vb
 		_remeasure_t = 0.6
-	_offs = _row_offsets()
+	_place_formation()
 	var pos: Array = []
 	if vs.x < 64.0 or vs.y < 64.0:   # window not laid out yet (Android start): no limit until it is
 		px_cap = INF
@@ -980,10 +1211,15 @@ func layout() -> void:
 		var av := _avail(vs)
 		var lo := Vector2(INF, INF)
 		var hi := -lo
+		var up: float = _rise_per_m().x   # a formation's characters further back stand higher in the window
 		for i in order.size():
 			var r: AABB = reach[i]
-			lo = lo.min(Vector2(r.position.x + float(_offs[i]), r.position.y))
-			hi = hi.max(Vector2(r.end.x + float(_offs[i]), r.end.y))
+			lo = lo.min(Vector2(r.position.x + float(_offs[i]), r.position.y + float(_deps[i]) * up))
+			hi = hi.max(Vector2(r.end.x + float(_offs[i]), r.end.y + float(_deps[i]) * up))
+		if _sym:                 # the axis at the centre: the side sticking out more sets the width
+			var hx := maxf(-lo.x, hi.x)
+			lo.x = -hx
+			hi.x = hx
 		var sz := (hi - lo).max(Vector2(0.5, 0.5))
 		px_cap = maxf(PX_MIN, minf(av.size.x / sz.x, av.size.y / sz.y))
 		var best := -1.0         # largest pixels per metre found that fits
@@ -1016,8 +1252,20 @@ func layout() -> void:
 		_fit_px = main.px_per_m
 		_fit_t = best_t if best > 0.0 else target
 		_fit_vs = vs
+		if is_inf(_ring_dist) and _form_note.begins_with(formation() + " size"):
+			# a ring: once more with the perspective of this fit's camera (always from the orthographic pass: the same
+			# window gives the same ring)
+			_ring_dist = main.cam_dist
+			layout()
+			_ring_dist = INF
+			return
 		if main.args.has("print_fit"):
 			print("showcase fit %s px/m %.1f box %s avail %s" % [vs, main.px_per_m, _screen_box(pos), av])
+			print("showcase formation %s" % _form_note)
+			var fx := []
+			for q in pos:
+				fx.append(int(round(main.to_px(q).x - av.get_center().x)))
+			print("showcase feet x from the centre %s px (centre x %.0f)" % [fx, av.get_center().x])
 		if not is_equal_approx(zoom(), 1.0):
 			pos = _zoomed(av, vs)
 	_set_row(pos)
@@ -1072,15 +1320,26 @@ func _place(target: Vector2, av: Rect2, vs: Vector2) -> Array:
 	var bb := Rect2()
 	for k in 4:
 		pos = _row_at(main.ground_at_px(target))
-		bb = _screen_box(pos)
+		bb = _fit_box(_screen_box(pos))
 		var nt := _recentre(target, bb, av, vs)
 		if nt.distance_to(target) < 0.5:
 			break
 		target = nt
 	if main.terrain != null:
 		pos = _row_on_ground(target, av)
-		bb = _screen_box(pos)
+		bb = _fit_box(_screen_box(pos))
 	return [pos, bb, target]
+
+
+## The window box the row must fit in: a symmetric formation's box made mirror-symmetric about its axis (the window x
+## of _axis_c), so centring it puts the middle character (middle pair) at the window centre and whichever side sticks
+## out more decides the zoom. The line: its own box.
+func _fit_box(bb: Rect2) -> Rect2:
+	if not _sym or bb.size.x > 1e5:
+		return bb
+	var ax: float = main.to_px(_axis_c).x
+	var h := maxf(ax - bb.position.x, bb.end.x - ax)
+	return Rect2(ax - h, bb.position.y, h * 2.0, bb.size.y)
 
 
 ## Next window point for the row's feet anchor: the boxes centred sideways; vertically moved only as far as needed
@@ -1132,11 +1391,17 @@ func _row_axes() -> Array:
 	return [right, fwd]
 
 
+## Feet of the row (formation) around the ground point `centre`: _offs along the window's right, _deps away from it.
 func _row_at(centre: Vector3) -> Array:
-	var right: Vector3 = _row_axes()[0]
+	var axes := _row_axes()
+	var right: Vector3 = axes[0]
+	_axis_c = centre
 	var out := []
 	for i in order.size():
-		out.append(main.snap(centre + right * float(_offs[i])))
+		var p: Vector3 = centre + right * float(_offs[i])
+		if float(_deps[i]) != 0.0:
+			p += (axes[1] as Vector3) * float(_deps[i])
+		out.append(main.snap(p))
 	return out
 
 
@@ -1146,9 +1411,10 @@ func _row_on_ground(target: Vector2, av: Rect2) -> Array:
 	var centre: Vector3 = main.ground_at_px(target)
 	var axes := _row_axes()
 	var best: Array = _row_at(centre)
+	var best_c := centre
 	var best_s := -INF
 	for df in [0.0, -0.8, 0.8, -1.6, 1.6, -2.4, 2.4, -3.2, 3.2]:
-		for dr in [0.0, -0.9, 0.9, -1.8, 1.8]:
+		for dr in ([0.0] if _sym else [0.0, -0.9, 0.9, -1.8, 1.8]):   # a formation keeps its axis centred
 			var c: Vector3 = centre + axes[1] * df + axes[0] * dr
 			var pos := _row_at(c)
 			var s := -absf(df) - absf(dr) * 0.7
@@ -1159,13 +1425,15 @@ func _row_on_ground(target: Vector2, av: Rect2) -> Array:
 			for p in pos:
 				ys.append((p as Vector3).y)
 			s -= (ys.max() - ys.min()) * 2.0          # prefer level ground
-			if not av.encloses(_screen_box(pos)) or not _row_ok(pos):
+			if not av.encloses(_fit_box(_screen_box(pos))) or not _row_ok(pos):
 				s -= 100.0
 			if s > best_s:
 				best_s = s
 				best = pos
+				best_c = c
 		if best_s >= 50.0 - 0.01:
 			break
+	_axis_c = best_c
 	return best
 
 

@@ -95,7 +95,7 @@ func _ready() -> void:
 		S.d["scenery"] = true
 		get_tree().quit_on_go_back = false   # Back closes the settings / opens the menu instead
 	for k in ["class", "terrain_map:map", "spot", "scenery", "walk", "pitch", "size_px", "shadow_alpha", "wave_size", "wave_min", "wave_max", "waves", "fps", "shadow",
-			"home_x", "home_y", "excellent", "effects", "bloom", "bloom_strength", "hero_yaw", "bar_open", "showcase", "showcase_zoom", "showcase_classes", "showcase_sync", "showcase_sync_kind", "screen", "taskbar_hide"]:
+			"home_x", "home_y", "excellent", "effects", "bloom", "bloom_strength", "hero_yaw", "bar_open", "showcase", "showcase_zoom", "showcase_classes", "showcase_sync", "showcase_sync_kind", "showcase_formation", "screen", "taskbar_hide"]:
 		var pair: PackedStringArray = k.split(":")
 		var arg := pair[0]
 		var key := pair[-1]
@@ -955,6 +955,9 @@ func _on_setting(k: String) -> void:
 				showcase.apply_zoom()
 		"showcase_classes":
 			_restart_showcase()
+		"showcase_formation":
+			if showcase != null:   # the same characters and boxes, only placed anew
+				showcase.layout()
 		"taskbar_hide":
 			_restyle()
 		"autostart":
@@ -1424,6 +1427,13 @@ func _process(delta: float) -> void:
 			args["_classes_set"] = str(cd + 1)
 			S.d["showcase_classes"] = Array(ct[cd].get_slice(":", 1).split("+", false))
 			S.changed.emit("showcase_classes")
+	if args.has("showcase_formation_at"):   # test: --showcase_formation_at=8:w,16:o changes showcase_formation (not saved)
+		var ft: PackedStringArray = String(args["showcase_formation_at"]).split(",")
+		var fd := int(args.get("_formation_set", "0"))
+		if fd < ft.size() and _elapsed >= float(ft[fd].get_slice(":", 0)):
+			args["_formation_set"] = str(fd + 1)
+			S.d["showcase_formation"] = ft[fd].get_slice(":", 1)
+			S.changed.emit("showcase_formation")
 	if args.has("autoshot") and _elapsed >= float(args.get("t", "3")) and not _shot_done:
 		_shot_done = true
 		_autoshot()
